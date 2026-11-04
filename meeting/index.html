@@ -41,7 +41,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
 .demo{background:var(--warn-bg);color:var(--warn-ink);font-size:13px;padding:10px 14px;border-radius:10px;margin:14px 0 0}
 .section-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px;font-weight:600}
 .seg{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:12px;box-shadow:var(--shadow);overflow-x:auto}
-.seg button{flex:1 0 auto;border:0;background:transparent;padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button{flex:1 0 auto;font-size:14px;border:0;background:transparent;padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .days button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px;cursor:pointer;text-align:center;line-height:1.2}
@@ -117,8 +117,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
   <div class="section-label">Room</div>
   <div class="seg" id="rooms" role="group" aria-label="Room"></div>
 
-  <div class="section-label" id="weekLabel">This week</div>
-  <div class="days" id="days" role="group" aria-label="Day"></div>
+  <div class="section-label">Week</div>
+  <div class="seg" id="weeks" role="group" aria-label="Week"></div>
+  <div class="days" id="days" role="group" aria-label="Day" style="margin-top:8px"></div>
 
   <div class="legend">
     <span><i style="background:var(--free);border:1px solid var(--free-line)"></i>Available</span>
@@ -136,10 +137,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
       <li>Tap free slots to select them (30 minutes each), then press Book.</li>
       <li>Maximum 2 hours per person per day.</li>
       <li>Name, mobile and a 4-digit PIN are required.</li>
-      <li>Only the person who booked can cancel: tap the booked slot and enter the same mobile and PIN.</li>
+      <li>Only the person who booked can cancel: tap any slot of the meeting and enter the same mobile and PIN. The whole meeting is cancelled.</li>
     </ul>
   </div>
-  <footer>Saturday – Thursday · 7:30 AM – 9:00 PM</footer>
+  <footer>Saturday – Thursday · 7:30 AM – 9:00 PM · this week and next week</footer>
 </main>
 
 <div class="bar" id="bar">
@@ -196,7 +197,7 @@ function weekDates() {
   const p = riyadhParts();
   const base = Date.UTC(p.y, p.m, p.d);
   const offset = p.dow === 5 ? 1 : -((p.dow + 1) % 7); // Saturday start; on Friday show the coming week
-  return Array.from({ length: 6 }, (_, i) => toDateStr(base + (offset + i) * 86400000));
+  return Array.from({ length: 13 }, (_, i) => toDateStr(base + (offset + i) * 86400000)).filter((_, i) => i !== 6); // this week + next week (Sat-Thu)
 }
 function todayStr() { const p = riyadhParts(); return toDateStr(Date.UTC(p.y, p.m, p.d)); }
 function slotStartMs(date, slot) {
@@ -318,7 +319,7 @@ function demoLayer() {
 
 /* ---------- state + rendering ---------- */
 const urlRoom = new URLSearchParams(location.search).get("room");
-const state = { room: ROOMS.some(r => r.id === urlRoom) ? urlRoom : ROOMS[0].id, dates: weekDates(), date: null, selected: new Set(), bookings: {} };
+const state = { week: 0, room: ROOMS.some(r => r.id === urlRoom) ? urlRoom : ROOMS[0].id, dates: weekDates(), date: null, selected: new Set(), bookings: {} };
 state.date = state.dates.includes(todayStr()) ? todayStr() : state.dates[0];
 let api;
 // Mobile keys used on this phone (to show "Booked by you" in amber). Stored only in this browser.
@@ -333,8 +334,9 @@ function renderRooms() {
 }
 function renderDays() {
   const t = todayStr();
-  $("#weekLabel").textContent = state.dates.includes(t) ? "This week" : "Coming week";
-  $("#days").innerHTML = state.dates.map(d => { const p = dayParts(d); return `<button data-date="${d}" class="${d === t ? "today" : ""}" aria-pressed="${d === state.date}"><b>${p.dow}</b><span>${p.dm}</span></button>`; }).join("");
+  const names = state.dates.includes(t) ? ["This week", "Next week"] : ["Coming week", "Week after"];
+  $("#weeks").innerHTML = names.map((n, i) => { const w = state.dates.slice(i * 6, i * 6 + 6); const a = dayParts(w[0]).dm, z = dayParts(w[5]).dm; return `<button data-week="${i}" aria-pressed="${i === state.week}" style="flex:1 1 0;white-space:normal;line-height:1.25">${n}<span style="display:block;font-weight:400;font-size:12px;opacity:.85">${a} – ${z}</span></button>`; }).join("");
+  $("#days").innerHTML = state.dates.slice(state.week * 6, state.week * 6 + 6).map(d => { const p = dayParts(d); return `<button data-date="${d}" class="${d === t ? "today" : ""}" aria-pressed="${d === state.date}"><b>${p.dow}</b><span>${p.dm}</span></button>`; }).join("");
 }
 function renderSlots() {
   const now = Date.now(); let html = "";
@@ -362,6 +364,7 @@ function renderBar() {
 function clearSelection() { state.selected.clear(); renderSlots(); }
 
 $("#rooms").addEventListener("click", e => { const b = e.target.closest("button[data-room]"); if (!b) return; state.room = b.dataset.room; state.selected.clear(); renderRooms(); renderSlots(); });
+$("#weeks").addEventListener("click", e => { const b = e.target.closest("button[data-week]"); if (!b) return; state.week = Number(b.dataset.week); const w = state.dates.slice(state.week * 6, state.week * 6 + 6); state.date = w.includes(todayStr()) ? todayStr() : w[0]; state.selected.clear(); renderDays(); renderSlots(); });
 $("#days").addEventListener("click", e => { const b = e.target.closest("button[data-date]"); if (!b) return; state.date = b.dataset.date; state.selected.clear(); renderDays(); renderSlots(); });
 $("#slots").addEventListener("click", e => {
   const el = e.target.closest("button[data-slot]"); if (!el) return;
@@ -421,16 +424,35 @@ function openBook() {
   };
 }
 
+// A meeting = back-to-back slots in the same room and day booked with the same mobile
+function meetingOf(id) {
+  const b = state.bookings[id]; const ids = [id];
+  for (const dir of [-1, 1]) {
+    for (let s = b.slot + dir; s >= 0 && s < SLOT_COUNT; s += dir) {
+      const id2 = bookingId(b.room, b.date, s); const b2 = state.bookings[id2];
+      if (!b2 || b2.pk !== b.pk) break;
+      ids.push(id2);
+    }
+  }
+  return ids.sort((a, c) => state.bookings[a].slot - state.bookings[c].slot);
+}
+
 function openCancel(id) {
   const b = state.bookings[id]; if (!b) return;
-  const started = slotStartMs(b.date, b.slot) <= Date.now();
-  show(`<h2>Booked slot</h2><p class="sub">${started ? "This meeting has already started." : "Only the person who booked this slot can cancel it."}</p>
-    ${summaryHtml(b.room, b.date, `${slotLabel(b.slot)} – ${slotEnd(b.slot)}`, `<div><span>Booked by</span><b>${escapeHtml(b.name)}</b></div>`)}
+  const all = meetingOf(id);
+  const slotsAll = all.map(x => state.bookings[x].slot);
+  const future = all.filter(x => slotStartMs(b.date, state.bookings[x].slot) > Date.now());
+  const started = future.length === 0;
+  const partStarted = !started && future.length < all.length;
+  const timeText = rangesText(slotsAll);
+  const cancelText = rangesText(future.map(x => state.bookings[x].slot));
+  show(`<h2>Booked meeting</h2><p class="sub">${started ? "This meeting has already started." : "Only the person who booked can cancel. The whole meeting will be cancelled."}</p>
+    ${summaryHtml(b.room, b.date, timeText, `<div><span>Booked by</span><b>${escapeHtml(b.name)}</b></div>${partStarted ? `<div><span>Will be freed</span><b>${cancelText}</b></div>` : ""}`)}
     ${started ? `<div class="actions"><button class="btn" id="xBtn">Close</button></div>` : `
     <div class="field"><label for="fPhone">Mobile number used for the booking</label><div class="phone"><select id="fCc" aria-label="Country code">${ccOptions()}</select><input id="fPhone" type="tel" inputmode="tel" placeholder="05X XXX XXXX"></div></div>
     <div class="field"><label for="fPin">Your 4-digit PIN</label><input id="fPin" class="otp" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></div>
     <div class="err" id="err"></div>
-    <div class="actions"><button class="btn ghost" id="xBtn">Close</button><button class="btn danger" id="goBtn">Cancel booking</button></div>`}`);
+    <div class="actions"><button class="btn ghost" id="xBtn">Close</button><button class="btn danger" id="goBtn">Cancel meeting</button></div>`}`);
   $("#xBtn").onclick = close;
   if (started) return;
   $("#goBtn").onclick = async () => {
@@ -439,13 +461,20 @@ function openCancel(id) {
     if (!phone) return ($("#err").textContent = "Please enter a valid mobile number.");
     if (!/^\d{4}$/.test(pin)) return ($("#err").textContent = "Please enter your 4-digit PIN.");
     const btn = $("#goBtn"); busy(btn, true, "Cancelling…"); $("#err").textContent = "";
+    let done = 0;
     try {
-      const cur = state.bookings[id]; if (!cur) throw new AppError("This booking no longer exists.");
-      await api.cancel(phone, pin, id, cur);
-      delete state.bookings[id];
+      for (const x of future) {
+        const cur = state.bookings[x]; if (!cur) continue;
+        await api.cancel(phone, pin, x, cur);
+        delete state.bookings[x]; done++;
+      }
       await rememberMe(phone); renderSlots();
-      close(); toast("Booking cancelled. The slot is now available.");
-    } catch (e) { busy(btn, false, "Cancel booking"); $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e); }
+      close(); toast("Meeting cancelled. The time is now available.");
+    } catch (e) {
+      if (done) renderSlots();
+      busy(btn, false, "Cancel meeting");
+      $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e);
+    }
   };
 }
 
