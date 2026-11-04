@@ -109,7 +109,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
 </header>
 
 <main class="wrap">
-  <div id="demoNote" class="demo" hidden>Demo mode: bookings are saved on this device only and the OTP is shown on screen. Add the Firebase settings to go live with real SMS.</div>
+  <div id="demoNote" class="demo" hidden>Demo mode: bookings are saved on this device only. Add the Firebase settings to go live.</div>
 
   <div class="section-label">Room</div>
   <div class="seg" id="rooms" role="group" aria-label="Room"></div>
@@ -131,8 +131,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
     <ul>
       <li>Tap free slots to select them (30 minutes each), then press Book.</li>
       <li>Maximum 2 hours per person per day.</li>
-      <li>Name and mobile are required. The mobile is verified by an SMS code.</li>
-      <li>Only the person who booked can cancel. Tap a booked slot to cancel it.</li>
+      <li>Name, mobile and a 4-digit PIN are required.</li>
+      <li>Only the person who booked can cancel: tap the booked slot and enter the same mobile and PIN.</li>
     </ul>
   </div>
   <footer>Saturday – Thursday · 7:30 AM – 9:00 PM</footer>
@@ -148,7 +148,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
 
 <div id="scrim"></div>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
-<div id="recaptcha"></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -220,6 +219,10 @@ function toE164(cc, raw) {
   if (d.length < 6 || d.length > 14) return null;
   return cc + d;
 }
+async function phoneKey(phone) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("wph-meeting:" + phone));
+  return [...new Uint8Array(h)].slice(0, 10).map(x => x.toString(16).padStart(2, "0")).join("");
+}
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 let toastTimer;
@@ -229,24 +232,10 @@ function toast(msg, ms = 3500) { const t = $("#toast"); t.textContent = msg; t.c
 async function firebaseLayer() {
   const V = "10.12.2";
   const appM = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-  const authM = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
   const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const app = appM.initializeApp(FIREBASE_CONFIG);
-  const auth = authM.getAuth(app);
-  await authM.setPersistence(auth, authM.inMemoryPersistence); // OTP is needed for every booking / cancellation
   const db = fs.getFirestore(app);
-  let verifier = null;
-
-  const authMsg = e => ({
-    "auth/invalid-verification-code": "Incorrect code. Please check the SMS and try again.",
-    "auth/code-expired": "The code has expired. Please request a new one.",
-    "auth/invalid-phone-number": "That mobile number is not valid.",
-    "auth/too-many-requests": "Too many attempts from this device. Please try again later.",
-    "auth/quota-exceeded": "SMS limit reached for today. Please contact the site admin.",
-    "auth/operation-not-allowed": "SMS to this country is not enabled. Please contact the site admin.",
-    "auth/billing-not-enabled": "SMS service is not active yet. Please contact the site admin.",
-    "auth/captcha-check-failed": "The picture check failed. Please try again."
-  }[e && e.code]);
+  const quotaRef = (date, pk) => fs.doc(db, "quotas", `${date}_${pk}`);
 
   return {
     subscribe(dates, cb) {
@@ -254,30 +243,19 @@ async function firebaseLayer() {
       return fs.onSnapshot(q, snap => { const m = {}; snap.forEach(d => { m[d.id] = d.data(); }); cb(m); },
         err => toast("Could not load bookings: " + err.message, 6000));
     },
-    async sendOtp(phone) {
-      try { if (verifier) verifier.clear(); } catch {}
-      $("#recaptcha").innerHTML = "";
-      verifier = new authM.RecaptchaVerifier(auth, "recaptcha", { size: "invisible" });
-      let conf;
-      try { conf = await authM.signInWithPhoneNumber(auth, phone, verifier); }
-      catch (e) { throw new AppError(authMsg(e) || "Could not send the SMS: " + (e.message || e)); }
-      return async code => {
-        try { const cred = await conf.confirm(code.trim()); return { uid: cred.user.uid, phone: cred.user.phoneNumber }; }
-        catch (e) { throw new AppError(authMsg(e) || "Verification failed: " + (e.message || e)); }
-      };
-    },
-    async book(user, name, room, date, slots) {
-      const qref = fs.doc(db, "quotas", `${date}_${user.uid}`);
+    async book(name, phone, pin, room, date, slots) {
+      const pk = await phoneKey(phone);
+      const qref = quotaRef(date, pk);
       const qs = await fs.getDoc(qref);
       const existing = qs.exists() ? (qs.data().slots || []) : [];
       const ids = slots.map(s => bookingId(room, date, s));
       if (existing.length + ids.length > MAX_SLOTS_PER_DAY)
-        throw new AppError(`You already have ${hoursText(existing.length)} booked on this day. The limit is 2 hours per person per day.`);
+        throw new AppError(`This mobile already has ${hoursText(existing.length)} booked on this day. The limit is 2 hours per person per day.`);
       const b = fs.writeBatch(db);
-      b.set(qref, { uid: user.uid, date, slots: [...existing, ...ids], removed: "" });
+      b.set(qref, { pk, date, slots: [...existing, ...ids], removed: "" });
       slots.forEach((s, i) => {
-        b.set(fs.doc(db, "bookings", ids[i]), { room, date, slot: s, start: fs.Timestamp.fromMillis(slotStartMs(date, s)), name, uid: user.uid, createdAt: fs.serverTimestamp() });
-        b.set(fs.doc(db, "contacts", ids[i]), { uid: user.uid, name, phone: user.phone, bookingId: ids[i] });
+        b.set(fs.doc(db, "bookings", ids[i]), { room, date, slot: s, start: fs.Timestamp.fromMillis(slotStartMs(date, s)), name, pk, createdAt: fs.serverTimestamp() });
+        b.set(fs.doc(db, "secrets", ids[i]), { name, phone, pin, pk });
       });
       try { await b.commit(); }
       catch (e) {
@@ -285,26 +263,27 @@ async function firebaseLayer() {
         throw e;
       }
     },
-    async cancel(user, id, booking) {
-      if (booking.uid !== user.uid) throw new AppError("This mobile number did not make this booking. Only the person who booked can cancel it.");
-      const qref = fs.doc(db, "quotas", `${booking.date}_${user.uid}`);
+    async cancel(phone, pin, id, booking) {
+      const pk = await phoneKey(phone);
+      if (pk !== booking.pk) throw new AppError("This mobile number did not make this booking. Only the person who booked can cancel it.");
+      const qref = quotaRef(booking.date, pk);
       const qs = await fs.getDoc(qref);
       const b = fs.writeBatch(db);
+      b.set(fs.doc(db, "cancels", id), { pin, pk });
       if (qs.exists()) b.update(qref, { slots: (qs.data().slots || []).filter(x => x !== id), removed: id });
       b.delete(fs.doc(db, "bookings", id));
-      b.delete(fs.doc(db, "contacts", id));
+      b.delete(fs.doc(db, "secrets", id));
       try { await b.commit(); }
-      catch (e) { if (e.code === "permission-denied") throw new AppError("This booking can no longer be cancelled (it may have already started)."); throw e; }
-    },
-    async signOut() { try { await authM.signOut(auth); } catch {} }
+      catch (e) { if (e.code === "permission-denied") throw new AppError("Wrong PIN, or the meeting has already started."); throw e; }
+    }
   };
 }
 
 /* ---------- data layer: demo (this device only) ---------- */
 function demoLayer() {
-  const KEY = "mrb-demo-v1";
+  const KEY = "mrb-demo-v2";
   const listeners = [];
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { bookings: {}, contacts: {} }; } catch { return { bookings: {}, contacts: {} }; } };
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { bookings: {}, secrets: {} }; } catch { return { bookings: {}, secrets: {} }; } };
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
   const emit = () => listeners.forEach(f => f());
   return {
@@ -312,25 +291,21 @@ function demoLayer() {
       const fn = () => { const s = load(); const m = {}; for (const [id, b] of Object.entries(s.bookings)) if (dates.includes(b.date)) m[id] = b; cb(m); };
       listeners.push(fn); window.addEventListener("storage", fn); fn(); return () => {};
     },
-    async sendOtp(phone) {
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      await sleep(600); toast(`Demo mode – your OTP is ${code}`, 10000);
-      return async c => { await sleep(300); if (c.trim() !== code) throw new AppError("Incorrect code. Please check the SMS and try again."); return { uid: "demo:" + phone, phone }; };
-    },
-    async book(user, name, room, date, slots) {
-      await sleep(300); const s = load();
-      const mine = Object.values(s.bookings).filter(b => b.uid === user.uid && b.date === date).length;
-      if (mine + slots.length > MAX_SLOTS_PER_DAY) throw new AppError(`You already have ${hoursText(mine)} booked on this day. The limit is 2 hours per person per day.`);
+    async book(name, phone, pin, room, date, slots) {
+      await sleep(300); const s = load(); const pk = await phoneKey(phone);
+      const mine = Object.values(s.bookings).filter(b => b.pk === pk && b.date === date).length;
+      if (mine + slots.length > MAX_SLOTS_PER_DAY) throw new AppError(`This mobile already has ${hoursText(mine)} booked on this day. The limit is 2 hours per person per day.`);
       for (const sl of slots) { if (s.bookings[bookingId(room, date, sl)] || slotStartMs(date, sl) <= Date.now()) throw new AppError("One of the selected slots was just booked by someone else or is no longer available. Please choose again."); }
-      for (const sl of slots) { const id = bookingId(room, date, sl); s.bookings[id] = { room, date, slot: sl, name, uid: user.uid }; s.contacts[id] = { name, phone: user.phone }; }
+      for (const sl of slots) { const id = bookingId(room, date, sl); s.bookings[id] = { room, date, slot: sl, name, pk }; s.secrets[id] = { name, phone, pin, pk }; }
       save(s); emit();
     },
-    async cancel(user, id, booking) {
-      await sleep(300);
-      if (booking.uid !== user.uid) throw new AppError("This mobile number did not make this booking. Only the person who booked can cancel it.");
-      const s = load(); delete s.bookings[id]; delete s.contacts[id]; save(s); emit();
-    },
-    async signOut() {}
+    async cancel(phone, pin, id, booking) {
+      await sleep(300); const pk = await phoneKey(phone);
+      if (pk !== booking.pk) throw new AppError("This mobile number did not make this booking. Only the person who booked can cancel it.");
+      const s = load();
+      if (!s.secrets[id] || s.secrets[id].pin !== pin) throw new AppError("Wrong PIN, or the meeting has already started.");
+      delete s.bookings[id]; delete s.secrets[id]; save(s); emit();
+    }
   };
 }
 
@@ -389,7 +364,6 @@ $("#bookBtn").addEventListener("click", openBook);
 
 /* ---------- dialogs ---------- */
 const dlg = $("#dlg");
-// Non-modal dialog so the reCAPTCHA picture check can appear on top of it
 function show(html) { $("#sheet").innerHTML = html; $("#scrim").classList.add("show"); if (!dlg.open) dlg.show(); }
 function close() { $("#scrim").classList.remove("show"); if (dlg.open) dlg.close(); }
 $("#scrim").addEventListener("click", close);
@@ -405,25 +379,31 @@ function summaryHtml(room, date, slotsText, extra = "") {
 function openBook() {
   if (!state.selected.size) return;
   const room = state.room, date = state.date, slots = [...state.selected].sort((a, b) => a - b);
-  show(`<h2>Book meeting room</h2><p class="sub">We'll send a code by SMS to verify your mobile.</p>
+  show(`<h2>Book meeting room</h2><p class="sub">Choose a 4-digit PIN. You will need your mobile number and this PIN to cancel.</p>
     ${summaryHtml(room, date, rangesText(slots))}
     <div class="field"><label for="fName">Full name</label><input id="fName" autocomplete="name" maxlength="60" placeholder="e.g. Ahmed Ali"></div>
     <div class="field"><label for="fPhone">Mobile number</label><div class="phone"><select id="fCc" aria-label="Country code">${ccOptions()}</select><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="05X XXX XXXX"></div></div>
+    <div class="field"><label for="fPin">4-digit PIN (to cancel later)</label><input id="fPin" class="otp" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></div>
     <div class="err" id="err"></div>
-    <div class="actions"><button class="btn ghost" id="xBtn">Cancel</button><button class="btn" id="goBtn">Send OTP</button></div>`);
+    <div class="actions"><button class="btn ghost" id="xBtn">Cancel</button><button class="btn" id="goBtn">Confirm booking</button></div>`);
   $("#xBtn").onclick = close;
   $("#fName").focus();
   $("#goBtn").onclick = async () => {
     const name = $("#fName").value.trim().replace(/\s+/g, " ");
     const phone = toE164($("#fCc").value, $("#fPhone").value);
+    const pin = $("#fPin").value.trim();
     if (name.length < 2) return ($("#err").textContent = "Please enter your full name.");
     if (!phone) return ($("#err").textContent = "Please enter a valid mobile number (e.g. 05XXXXXXXX).");
+    if (!/^\d{4}$/.test(pin)) return ($("#err").textContent = "Please choose a 4-digit PIN.");
     if (slots.some(s => state.bookings[bookingId(room, date, s)])) { close(); clearSelection(); return toast("Sorry, a selected slot was just booked. Please choose again."); }
-    await otpStep({
-      phone, title: "Confirm booking", confirmLabel: "Confirm booking", summary: summaryHtml(room, date, rangesText(slots), `<div><span>Name</span><b>${escapeHtml(name)}</b></div>`),
-      action: async user => { await api.book(user, name, room, date, slots); },
-      done: () => { state.selected.clear(); renderSlots(); show(`<div class="ok">✅</div><h2 style="text-align:center">Room booked</h2><p class="sub" style="text-align:center">${escapeHtml(roomName(room))} · ${dayParts(date).dow} ${dayParts(date).dm}<br>${rangesText(slots)}</p><p class="sub" style="text-align:center">To cancel, tap your booked slot and verify the same mobile number.</p><div class="actions" style="justify-content:center"><button class="btn" id="okBtn">Done</button></div>`); $("#okBtn").onclick = close; }
-    }, $("#goBtn"));
+    const btn = $("#goBtn"); busy(btn, true, "Booking…"); $("#err").textContent = "";
+    try {
+      await api.book(name, phone, pin, room, date, slots);
+      state.selected.clear(); renderSlots();
+      const p = dayParts(date);
+      show(`<div class="ok">✅</div><h2 style="text-align:center">Room booked</h2><p class="sub" style="text-align:center">${escapeHtml(roomName(room))} · ${p.dow} ${p.dm}<br>${rangesText(slots)}</p><p class="sub" style="text-align:center">Remember your PIN. To cancel, tap your booked slot and enter your mobile number and PIN.</p><div class="actions" style="justify-content:center"><button class="btn" id="okBtn">Done</button></div>`);
+      $("#okBtn").onclick = close;
+    } catch (e) { busy(btn, false, "Confirm booking"); $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e); }
   };
 }
 
@@ -433,43 +413,24 @@ function openCancel(id) {
   show(`<h2>Booked slot</h2><p class="sub">${started ? "This meeting has already started." : "Only the person who booked this slot can cancel it."}</p>
     ${summaryHtml(b.room, b.date, `${slotLabel(b.slot)} – ${slotEnd(b.slot)}`, `<div><span>Booked by</span><b>${escapeHtml(b.name)}</b></div>`)}
     ${started ? `<div class="actions"><button class="btn" id="xBtn">Close</button></div>` : `
-    <div class="field"><label for="fPhone">Your mobile number (used for this booking)</label><div class="phone"><select id="fCc" aria-label="Country code">${ccOptions()}</select><input id="fPhone" type="tel" inputmode="tel" placeholder="05X XXX XXXX"></div></div>
+    <div class="field"><label for="fPhone">Mobile number used for the booking</label><div class="phone"><select id="fCc" aria-label="Country code">${ccOptions()}</select><input id="fPhone" type="tel" inputmode="tel" placeholder="05X XXX XXXX"></div></div>
+    <div class="field"><label for="fPin">Your 4-digit PIN</label><input id="fPin" class="otp" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></div>
     <div class="err" id="err"></div>
     <div class="actions"><button class="btn ghost" id="xBtn">Close</button><button class="btn danger" id="goBtn">Cancel booking</button></div>`}`);
   $("#xBtn").onclick = close;
   if (started) return;
   $("#goBtn").onclick = async () => {
     const phone = toE164($("#fCc").value, $("#fPhone").value);
+    const pin = $("#fPin").value.trim();
     if (!phone) return ($("#err").textContent = "Please enter a valid mobile number.");
-    await otpStep({
-      phone, title: "Cancel booking", confirmLabel: "Verify & cancel", danger: true, summary: summaryHtml(b.room, b.date, `${slotLabel(b.slot)} – ${slotEnd(b.slot)}`),
-      action: async user => { const cur = state.bookings[id]; if (!cur) throw new AppError("This booking no longer exists."); await api.cancel(user, id, cur); },
-      done: () => { close(); toast("Booking cancelled. The slot is now available."); }
-    }, $("#goBtn"));
+    if (!/^\d{4}$/.test(pin)) return ($("#err").textContent = "Please enter your 4-digit PIN.");
+    const btn = $("#goBtn"); busy(btn, true, "Cancelling…"); $("#err").textContent = "";
+    try {
+      const cur = state.bookings[id]; if (!cur) throw new AppError("This booking no longer exists.");
+      await api.cancel(phone, pin, id, cur);
+      close(); toast("Booking cancelled. The slot is now available.");
+    } catch (e) { busy(btn, false, "Cancel booking"); $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e); }
   };
-}
-
-async function otpStep(o, triggerBtn) {
-  busy(triggerBtn, true, "Sending…");
-  let confirm;
-  try { confirm = await api.sendOtp(o.phone); }
-  catch (e) { busy(triggerBtn, false, o.danger ? "Cancel booking" : "Send OTP"); $("#err").textContent = e instanceof AppError ? e.message : "Could not send the code. Please try again."; return; }
-  const masked = o.phone.slice(0, -4).replace(/\d(?=\d{2})/g, "•") + o.phone.slice(-4);
-  show(`<h2>${o.title}</h2><p class="sub">Enter the 6-digit code sent to <b>${masked}</b></p>${o.summary}
-    <div class="field"><input id="fOtp" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
-    <div class="err" id="err"></div>
-    <div class="actions"><button class="btn ghost" id="xBtn">Back</button><button class="btn ${o.danger ? "danger" : ""}" id="okBtn">${o.confirmLabel}</button></div>`);
-  $("#fOtp").focus();
-  $("#xBtn").onclick = close;
-  const run = async () => {
-    const code = $("#fOtp").value.replace(/\D/g, "");
-    if (code.length !== 6) return ($("#err").textContent = "Please enter the 6-digit code.");
-    const btn = $("#okBtn"); busy(btn, true, "Please wait…"); $("#err").textContent = "";
-    try { const user = await confirm(code); await o.action(user); await api.signOut(); o.done(); }
-    catch (e) { await api.signOut().catch(() => {}); busy(btn, false, o.confirmLabel); $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e); }
-  };
-  $("#okBtn").onclick = run;
-  $("#fOtp").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
 }
 
 /* ---------- start ---------- */
