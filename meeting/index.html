@@ -279,6 +279,9 @@ async function firebaseLayer() {
       b.delete(fs.doc(db, "secrets", id));
       try { await b.commit(); }
       catch (e) { if (e.code === "permission-denied") throw new AppError("Wrong PIN, or the meeting has already started."); throw e; }
+      // Tidy up: remove the cancellation record, and the day counter if it is now empty
+      try { await fs.deleteDoc(fs.doc(db, "cancels", id)); } catch {}
+      try { const q2 = await fs.getDoc(qref); if (q2.exists() && !(q2.data().slots || []).length) await fs.deleteDoc(qref); } catch {}
     }
   };
 }
@@ -439,6 +442,7 @@ function openCancel(id) {
     try {
       const cur = state.bookings[id]; if (!cur) throw new AppError("This booking no longer exists.");
       await api.cancel(phone, pin, id, cur);
+      delete state.bookings[id];
       await rememberMe(phone); renderSlots();
       close(); toast("Booking cancelled. The slot is now available.");
     } catch (e) { busy(btn, false, "Cancel booking"); $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e); }
@@ -452,11 +456,20 @@ try {
   api = DEMO ? demoLayer() : await firebaseLayer();
 } catch (e) { console.error(e); api = demoLayer(); toast("Could not connect to the booking server. Showing demo mode.", 6000); $("#demoNote").hidden = false; }
 if (DEMO) $("#demoNote").hidden = false;
-api.subscribe(state.dates, m => {
-  state.bookings = m;
-  for (const s of [...state.selected]) if (m[bookingId(state.room, state.date, s)]) state.selected.delete(s);
-  renderSlots();
-});
+let unsub = null;
+function startLive() {
+  try { if (typeof unsub === "function") unsub(); } catch {}
+  unsub = api.subscribe(state.dates, m => {
+    state.bookings = m;
+    for (const s of [...state.selected]) if (m[bookingId(state.room, state.date, s)]) state.selected.delete(s);
+    renderSlots();
+  });
+}
+startLive();
+// Phones pause live updates in the background: reconnect whenever the page is shown again
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") startLive(); });
+window.addEventListener("pageshow", e => { if (e.persisted) startLive(); });
+window.addEventListener("online", startLive);
 setInterval(() => { if (state.dates[0] !== weekDates()[0]) location.reload(); else renderSlots(); }, 60000);
 </script>
 </body>
