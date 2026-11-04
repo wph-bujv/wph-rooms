@@ -10,7 +10,8 @@
   --bg:#f3f4f1;--card:#ffffff;--ink:#1b1f1d;--muted:#5f6a65;--line:#e0e3de;
   --brand:#0f5c4d;--brand-ink:#ffffff;
   --free:#e6f3ec;--free-ink:#0f5c4d;--free-line:#bfe0cf;
-  --taken:#eceeeb;--taken-ink:#6b746f;
+  --taken:#fde3e1;--taken-ink:#b3261e;--taken-line:#f3b4ae;
+  --mine:#fff0c7;--mine-ink:#8a5300;--mine-line:#f2c25c;
   --past:#f6f7f5;--past-ink:#b3bab6;
   --danger:#b3261e;--warn-bg:#fff4dc;--warn-ink:#7a5200;
   --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06);
@@ -20,7 +21,8 @@
     --bg:#111413;--card:#1a1e1c;--ink:#e7ebe8;--muted:#9aa5a0;--line:#2b312e;
     --brand:#3fb38f;--brand-ink:#07130f;
     --free:#15302a;--free-ink:#86dcbd;--free-line:#22493f;
-    --taken:#232826;--taken-ink:#8d9792;
+    --taken:#3a1d1b;--taken-ink:#ff9b91;--taken-line:#5c2b27;
+    --mine:#3a2e10;--mine-ink:#ffd27a;--mine-line:#5e4a17;
     --past:#161a18;--past-ink:#4a524e;
     --danger:#ff8a80;--warn-bg:#3a2e12;--warn-ink:#f5d38a;--shadow:none;
   }
@@ -59,7 +61,8 @@ header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
 .slot .s{font-size:12px;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot.free{background:var(--free);color:var(--free-ink);border-color:var(--free-line)}
 .slot.sel{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.slot.taken{background:var(--taken);color:var(--taken-ink)}
+.slot.taken{background:var(--taken);color:var(--taken-ink);border-color:var(--taken-line)}
+.slot.mine{background:var(--mine);color:var(--mine-ink);border-color:var(--mine-line)}
 .slot.past{background:var(--past);color:var(--past-ink);cursor:default}
 .rules{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
 .rules ul{margin:6px 0 0;padding-left:18px}
@@ -120,7 +123,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
   <div class="legend">
     <span><i style="background:var(--free);border:1px solid var(--free-line)"></i>Available</span>
     <span><i style="background:var(--brand)"></i>Your selection</span>
-    <span><i style="background:var(--taken)"></i>Booked</span>
+    <span><i style="background:var(--taken);border:1px solid var(--taken-line)"></i>Booked</span>
+    <span><i style="background:var(--mine);border:1px solid var(--mine-line)"></i>Booked by you</span>
     <span><i style="background:var(--past);border:1px solid var(--line)"></i>Past</span>
   </div>
 
@@ -314,6 +318,12 @@ const urlRoom = new URLSearchParams(location.search).get("room");
 const state = { room: ROOMS.some(r => r.id === urlRoom) ? urlRoom : ROOMS[0].id, dates: weekDates(), date: null, selected: new Set(), bookings: {} };
 state.date = state.dates.includes(todayStr()) ? todayStr() : state.dates[0];
 let api;
+// Mobile keys used on this phone (to show "Booked by you" in amber). Stored only in this browser.
+const MINE_KEY = "mrb-mine-v1";
+const myKeys = new Set((() => { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || []; } catch { return []; } })());
+async function rememberMe(phone) {
+  try { myKeys.add(await phoneKey(phone)); localStorage.setItem(MINE_KEY, JSON.stringify([...myKeys].slice(-5))); } catch {}
+}
 
 function renderRooms() {
   $("#rooms").innerHTML = ROOMS.map(r => `<button data-room="${r.id}" aria-pressed="${r.id === state.room}">${escapeHtml(r.name)}</button>`).join("");
@@ -329,7 +339,7 @@ function renderSlots() {
     const id = bookingId(state.room, state.date, s); const b = state.bookings[id];
     const past = slotStartMs(state.date, s) <= now;
     let cls, sub;
-    if (b) { cls = "taken"; sub = escapeHtml(b.name); }
+    if (b) { cls = myKeys.has(b.pk) ? "taken mine" : "taken"; sub = escapeHtml(b.name); }
     else if (past) { cls = "past"; sub = "—"; }
     else if (state.selected.has(s)) { cls = "sel"; sub = "Selected"; }
     else { cls = "free"; sub = "Available"; }
@@ -399,6 +409,7 @@ function openBook() {
     const btn = $("#goBtn"); busy(btn, true, "Booking…"); $("#err").textContent = "";
     try {
       await api.book(name, phone, pin, room, date, slots);
+      await rememberMe(phone);
       state.selected.clear(); renderSlots();
       const p = dayParts(date);
       show(`<div class="ok">✅</div><h2 style="text-align:center">Room booked</h2><p class="sub" style="text-align:center">${escapeHtml(roomName(room))} · ${p.dow} ${p.dm}<br>${rangesText(slots)}</p><p class="sub" style="text-align:center">Remember your PIN. To cancel, tap your booked slot and enter your mobile number and PIN.</p><div class="actions" style="justify-content:center"><button class="btn" id="okBtn">Done</button></div>`);
@@ -428,6 +439,7 @@ function openCancel(id) {
     try {
       const cur = state.bookings[id]; if (!cur) throw new AppError("This booking no longer exists.");
       await api.cancel(phone, pin, id, cur);
+      await rememberMe(phone); renderSlots();
       close(); toast("Booking cancelled. The slot is now available.");
     } catch (e) { busy(btn, false, "Cancel booking"); $("#err").textContent = e instanceof AppError ? e.message : "Something went wrong: " + (e.message || e); console.error(e); }
   };
