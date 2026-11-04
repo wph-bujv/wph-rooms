@@ -74,8 +74,9 @@ header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .btn.danger{background:var(--danger);color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
-dialog{border:0;padding:0;border-radius:18px;width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(10,15,13,.5)}
+dialog{border:0;padding:0;border-radius:18px;width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3);position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100% - 24px);overflow:auto;z-index:1000}
+#scrim{position:fixed;inset:0;background:rgba(10,15,13,.5);z-index:999;display:none}
+#scrim.show{display:block}
 .sheet{padding:20px}
 .sheet h2{margin:0 0 4px;font-size:18px}
 .sheet .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
@@ -145,6 +146,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0 0}
   </div>
 </div>
 
+<div id="scrim"></div>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
 <div id="recaptcha"></div>
 <div class="toast" id="toast"></div>
@@ -241,7 +243,9 @@ async function firebaseLayer() {
     "auth/invalid-phone-number": "That mobile number is not valid.",
     "auth/too-many-requests": "Too many attempts from this device. Please try again later.",
     "auth/quota-exceeded": "SMS limit reached for today. Please contact the site admin.",
-    "auth/operation-not-allowed": "SMS to this country is not enabled. Please contact the site admin."
+    "auth/operation-not-allowed": "SMS to this country is not enabled. Please contact the site admin.",
+    "auth/billing-not-enabled": "SMS service is not active yet. Please contact the site admin.",
+    "auth/captcha-check-failed": "The picture check failed. Please try again."
   }[e && e.code]);
 
   return {
@@ -385,9 +389,11 @@ $("#bookBtn").addEventListener("click", openBook);
 
 /* ---------- dialogs ---------- */
 const dlg = $("#dlg");
-function show(html) { $("#sheet").innerHTML = html; if (!dlg.open) dlg.showModal(); }
-function close() { if (dlg.open) dlg.close(); }
-dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+// Non-modal dialog so the reCAPTCHA picture check can appear on top of it
+function show(html) { $("#sheet").innerHTML = html; $("#scrim").classList.add("show"); if (!dlg.open) dlg.show(); }
+function close() { $("#scrim").classList.remove("show"); if (dlg.open) dlg.close(); }
+$("#scrim").addEventListener("click", close);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && dlg.open) close(); });
 function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
 const ccOptions = () => COUNTRY_CODES.map(c => `<option ${c === "+966" ? "selected" : ""}>${c}</option>`).join("");
 
