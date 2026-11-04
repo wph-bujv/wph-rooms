@@ -64,7 +64,8 @@ header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
 .slot.taken{background:var(--taken);color:var(--taken-ink);border-color:var(--taken-line)}
 .slot.mine{background:var(--mine);color:var(--mine-ink);border-color:var(--mine-line)}
 .slot.endok{background:var(--free);color:var(--free-ink);border:2px dashed var(--brand)}
-.slot.taken.endok{border:2px dashed var(--brand)}
+.slot.taken.endok{background:var(--taken);color:var(--taken-ink);border:2px dashed var(--taken-ink)}
+.slot.mine.endok{background:var(--mine);color:var(--mine-ink);border:2px dashed var(--mine-ink)}
 .slot.inrange{opacity:.85}
 .slot.dim{opacity:.55}
 .slot.endonly{background:var(--past);color:var(--muted);border:1px dashed var(--line);cursor:default}
@@ -375,7 +376,7 @@ function renderSlots() {
     if (state.start === i) { cls = "sel"; sub = state.end === null ? "Start – tap end time" : "Start"; }
     else if (state.end === i) { cls = "sel"; sub = "End"; }
     else if (state.end !== null && i > state.start && i < state.end) { cls = "sel inrange"; sub = "In meeting"; }
-    else if (canEnd && b) { cls = (myKeys.has(b.pk) ? "taken mine" : "taken") + " endok"; sub = "End here"; }
+    else if (canEnd && b) { cls = (myKeys.has(b.pk) ? "taken mine" : "taken") + " endok"; sub = `${escapeHtml(b.name)} · can end here`; }
     else if (canEnd) { cls = "endok"; sub = "End here"; }
     else if (b) { cls = myKeys.has(b.pk) ? "taken mine" : "taken"; sub = escapeHtml(b.name); }
     else if (past) { cls = "past"; sub = "—"; }
