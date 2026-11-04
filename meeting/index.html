@@ -57,7 +57,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
 @media (min-width:560px){.slots{grid-template-columns:repeat(4,1fr)}}
 .slot{border:1px solid transparent;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;min-height:58px;transition:transform .08s ease}
 .slot:active{transform:scale(.98)}
-.slot .t{font-weight:700;font-size:14.5px;display:block}
+.slot .t{font-weight:700;font-size:14px;display:block;white-space:nowrap}
 .slot .s{font-size:12px;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot.free{background:var(--free);color:var(--free-ink);border-color:var(--free-line)}
 .slot.sel{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
@@ -207,6 +207,12 @@ function slotStartMs(date, slot) {
 function fmtMin(min) { let h = Math.floor(min / 60); const m = min % 60; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; }
 const slotLabel = s => fmtMin(FIRST_MIN + s * SLOT_MIN);
 const slotEnd = s => fmtMin(FIRST_MIN + (s + 1) * SLOT_MIN);
+// "8:30 – 9:00 PM" (AM/PM shown once when both ends share it)
+function slotRange(s) {
+  const a = slotLabel(s), z = slotEnd(s);
+  const [at, ap] = a.split(" "), [zt, zp] = z.split(" ");
+  return ap === zp ? `${at} – ${zt} ${zp}` : `${a} – ${z}`;
+}
 function dayParts(date) { const [y, m, d] = date.split("-").map(Number); const dt = new Date(Date.UTC(y, m - 1, d)); return { dow: DOWS[dt.getUTCDay()], dm: `${d} ${MONTHS[m - 1]}` }; }
 function rangesText(slots) {
   const s = [...slots].sort((a, b) => a - b); const out = []; let start = s[0], prev = s[0];
@@ -348,7 +354,7 @@ function renderSlots() {
     else if (past) { cls = "past"; sub = "—"; }
     else if (state.selected.has(s)) { cls = "sel"; sub = "Selected"; }
     else { cls = "free"; sub = "Available"; }
-    html += `<button class="slot ${cls}" data-slot="${s}" ${past && !b ? "disabled" : ""}><span class="t">${slotLabel(s)}</span><span class="s">${sub}</span></button>`;
+    html += `<button class="slot ${cls}" data-slot="${s}" ${past && !b ? "disabled" : ""}><span class="t">${slotRange(s)}</span><span class="s">${sub}</span></button>`;
   }
   $("#slots").innerHTML = html;
   renderBar();
