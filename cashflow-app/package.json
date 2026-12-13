@@ -1,0 +1,35 @@
+{
+  "name": "mudabbir-cashflow",
+  "productName": "Mudabbir Cashflow",
+  "version": "1.0.0",
+  "description": "تخطيط التدفق النقدي الشخصي: الدخل والمصروفات وتوقيت الصرف",
+  "main": "main.js",
+  "author": "Mudabbir",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.mudabbir.cashflow",
+    "productName": "Mudabbir Cashflow",
+    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "مدبر - الكاش فلو",
+      "artifactName": "Mudabbir-Setup-${version}.exe"
+    },
+    "portable": { "artifactName": "Mudabbir-Portable-${version}.exe" }
+  }
+}
