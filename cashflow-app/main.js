@@ -7,7 +7,7 @@ function createWindow() {
     height: 860,
     minWidth: 900,
     minHeight: 600,
-    title: 'مُدبِّر — تخطيط التدفق النقدي',
+    title: 'Mudabbir — Cash Flow Planner',
     backgroundColor: '#f4f6fb',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),

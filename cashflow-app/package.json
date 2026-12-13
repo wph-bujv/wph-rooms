@@ -2,7 +2,7 @@
   "name": "mudabbir-cashflow",
   "productName": "Mudabbir Cashflow",
   "version": "1.0.0",
-  "description": "تخطيط التدفق النقدي الشخصي: الدخل والمصروفات وتوقيت الصرف",
+  "description": "Personal cash flow planner: income, expenses and spending timing",
   "main": "main.js",
   "author": "Mudabbir",
   "license": "MIT",
@@ -27,7 +27,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "مدبر - الكاش فلو",
+      "shortcutName": "Mudabbir Cashflow",
       "artifactName": "Mudabbir-Setup-${version}.exe"
     },
     "portable": { "artifactName": "Mudabbir-Portable-${version}.exe" }
