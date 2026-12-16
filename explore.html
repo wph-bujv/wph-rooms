@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WPH Building Explorer</title>
+<title>Building Explorer</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{
@@ -105,14 +105,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 12px 26p
 </head>
 <body>
 <header><div class="hin">
-  <div class="proj" id="proj">Qiddiya Water Park Hotel (WPH)</div>
+  <div class="proj" id="proj"></div>
   <h1 id="title">Building explorer</h1>
   <div class="sub" id="sub">Loading…</div>
   <div class="crumbs" id="crumbs"></div>
   <div class="upd" id="upd"></div>
 </div></header>
 <main id="app"><div class="card msg">Loading the register…</div></main>
-<footer>Technical Department - BUJV · Live status from the WPH Room QR Status Register. For information only – refer to the latest approved documents.</footer>
+<footer>Live status from the room register. For information only – refer to the latest approved documents.</footer>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
   <div class="sbar"><b id="stitle">Room</b><span style="display:flex;gap:6px"><a class="btn" id="sfull" target="_blank" rel="noopener">Open full page ↗</a><button class="btn" id="sclose" aria-label="Close">✕ Close</button></span></div>
@@ -186,7 +186,7 @@ function approvedPct(ids){const n=ids.filter(id=>{const s=D.st[info(id).idsd.toU
 function head(title,sub,crumbs){
   $("#title").textContent=title;$("#sub").textContent=sub;
   $("#crumbs").innerHTML=crumbs.map(([t,h])=>h?`<a href="${h}">${esc(t)}</a>`:`<span>${esc(t)}</span>`).join("");
-  document.title=title+" – WPH Building Explorer";
+  document.title=title+" – Building Explorer";
 }
 function towerSvg(t){
   const L=levelsOf(t).slice().reverse(), w=t==="A"?220:170, fh=22, top=30, H=top+L.length*fh+18, x=(300-w)/2;
