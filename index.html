@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WPH Room Status</title>
+<title>Room Status</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{
@@ -71,7 +71,7 @@ input[type=search]{width:100%;padding:12px 14px;border:1px solid var(--line);bor
 </style>
 </head>
 <body>
-<header id="hdr"><div class="proj" id="proj">Qiddiya Water Park Hotel</div><div class="loc" id="loc"></div><h1 id="title">Room status</h1><div class="sub" id="sub"></div><div class="tags" id="tags"></div><div class="upd" id="upd"></div></header>
+<header id="hdr"><div class="proj" id="proj"></div><div class="loc" id="loc"></div><h1 id="title">Room status</h1><div class="sub" id="sub"></div><div class="tags" id="tags"></div><div class="upd" id="upd"></div></header>
 <main id="app"><div class="card msg"><div class="spin"></div>Loading latest data…</div></main>
 <footer id="foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -185,7 +185,7 @@ function flsCard(D,code,over,skip){
 function render(D,id){
   const {cfg,colours,rooms,types,fields}=D;
   const room=rooms.find(r=>String(r["QR ID"]).trim().toUpperCase()===id.toUpperCase());
-  $("#proj").textContent=cfg["Project"]||"Qiddiya Water Park Hotel";
+  $("#proj").textContent="";
   if(!room){$("#title").textContent=id;$("#app").innerHTML='<div class="card msg">This room ID is not in the register.</div>';return;}
   const typ=types.find(t=>String(t["Room Type"]).trim()===String(room["Room Type"]).trim())||{};
   // merge: room value wins over type value
@@ -202,7 +202,7 @@ function render(D,id){
   const cat=String(room["Room Category"]||typ["Room Category"]||"");
   $("#sub").textContent=/^(King|Queen)$/i.test(cat.trim())?"Standard room":"Non-standard room";
   $("#tags").innerHTML=`<span class="tag">Type ${esc(type)}</span><span class="tag">${esc(cat)}</span>${(()=>{const t=room["Design Room Tag"]??room["Room Tag"];return blank(t)?"":`<span class="tag">Design room tag ${esc(t)}</span>`})()}`;
-  document.title=room["QR ID"]+" – WPH Room Status";
+  document.title=room["QR ID"]+" – Room Status";
 
   // build field list: Fields sheet + any unlisted columns
   const F=fields.filter(f=>!blank(f.Column)).map(f=>({col:String(f.Column).trim(),label:String(f.Label||f.Column),section:String(f.Section||"Other information"),order:Number(f.Order)||999,show:String(f.Show||"Y").toUpperCase()!=="N",fmt:String(f.Format||"text").toLowerCase()}));
@@ -272,12 +272,12 @@ function renderLevel(D,code){
   code=code.toUpperCase();
   const tw="Tower "+code[0], lvl=code.slice(1);
   const rooms=D.rooms.filter(r=>r.Tower===tw&&String(r.Level).toUpperCase()===lvl);
-  $("#proj").textContent=D.cfg["Project"]||"Qiddiya Water Park Hotel";
+  $("#proj").textContent=D."";
   $("#title").textContent=`${tw} · Level ${lvl.replace(/^L/,"")}`;
   if(!rooms.length){$("#app").innerHTML='<div class="card msg">No rooms found for this level.</div>';return;}
   const inTower=D.rooms.filter(r=>r.Tower===tw);
   $("#sub").textContent=`Level summary · ${rooms.length} guest, family rooms & suites (${(rooms.length/inTower.length*100).toFixed(1)}% of ${tw})`;
-  document.title=code+" – WPH Level Status";
+  document.title=code+" – Level Status";
   const recs=rooms.map(r=>merged(D,r)), N=recs.length;
   // status columns from Fields sheet
   const F=D.fields.filter(f=>!blank(f.Column)&&String(f.Show||"Y").toUpperCase()!=="N"&&["status","sd","sketch"].includes(String(f.Format).toLowerCase())).map(f=>({col:String(f.Column).trim(),label:(String(f.Label)==="Status"?"Interior Design (ID)":String(f.Label||f.Column)),section:String(f.Section||"Other").replace(/^\d+[a-z]?\.\s*/i,""),order:Number(f.Order)||999})).sort((a,b)=>a.order-b.order);
@@ -324,7 +324,7 @@ function renderLevel(D,code){
 }
 
 function renderIndex(D){
-  $("#proj").textContent=D.cfg["Project"]||"Qiddiya Water Park Hotel";
+  $("#proj").textContent=D."";
   $("#title").textContent="Room status register";
   $("#sub").textContent=`${D.rooms.length} rooms · Towers A & B`;
   $("#app").innerHTML=`<a class="card" href="explore.html" style="display:block;padding:14px 16px;font-weight:600;color:inherit;text-decoration:none">🏢 Building explorer – towers, levels and layouts ›</a><div class="card" style="padding:12px"><input type="search" id="q" placeholder="Search room no. or type, e.g. AL02G05 or K01C"></div><div class="card list" id="list"></div>`;
