@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WPH BOH Room Progress</title>
+<title>BOH Room Progress</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{
@@ -97,8 +97,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:4px 16px 24px
 </style>
 </head>
 <body>
-<div class="logos"><img src="logos/qiddiya.png" alt="Qiddiya"><img src="logos/bujv.png" alt="BUJV" class="bujv"><img src="logos/dsa.png" alt="DSA" class="dsa"></div>
-<header><div class="proj">Qiddiya Water Park Hotel</div><div class="loc" id="loc">TOWER A · BASEMENT</div><div class="proj" style="margin-top:2px">Back of House (BOH)</div><h1 id="title">BOH progress</h1><div class="sub" id="sub"></div><div class="tags" id="tags"></div><div class="upd" id="upd"></div><div id="nav"></div></header>
+
+<header><div class="loc" id="loc">TOWER A · BASEMENT</div><div class="proj" style="margin-top:2px">Back of House (BOH)</div><h1 id="title">BOH progress</h1><div class="sub" id="sub"></div><div class="tags" id="tags"></div><div class="upd" id="upd"></div><div id="nav"></div></header>
 <main id="app"><div class="card msg"><div class="spin"></div>Loading latest data…</div></main>
 <footer id="foot">Live from the Tower A Basement Close-Out List (Combined Works to Go)</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -171,7 +171,7 @@ function renderRoom(D,room){
   const byScope=scopeTotals(R), bohScope=scopeTotals(allOpen);
   const ranked=[...D.rooms].sort((a,b)=>b.open.length-a.open.length);const rank=ranked.indexOf(room)+1;
   const closed=n-nOpen;
-  document.title=room.name+" · WPH BOH";
+  document.title=room.name+" · BOH";
   $("#title").textContent=room.name;
   $("#sub").textContent=room.code?("Room "+room.code):"";
   $("#tags").innerHTML=`<span class="tag">${nOpen} open item${nOpen===1?"":"s"}</span><span class="tag">${fmtPct(pct(nOpen,allOpen.length))} of all BOH open items</span>`;
@@ -206,9 +206,9 @@ function renderRoom(D,room){
   h+=`<section class="card"><h2>Outstanding items <small>tap a scope</small></h2>`;
   SCOPES.forEach(s=>{const L=byScope[s.code].filter(i=>i.state!=="closed");if(!L.length)return;
     L.sort((a,b)=>a.stage.localeCompare(b.stage)||(+a.no||0)-(+b.no||0));
-    h+=`<details><summary><span class="nm" style="display:flex;align-items:center;gap:8px"><i class="sw" style="background:var(--s-${s.code})"></i>${esc(s.name)}</span><span class="cnt">${L.length}</span></summary><div class="items">${L.map(i=>`<div class="it"><div class="no">${esc(i.no)}</div><div class="tx">${esc(i.text)}<span class="meta">Seq ${esc(i.seq||"—")} · ${esc(i.bujv||"Outstanding")}${i.qic?" · QIC: "+esc(i.qic):""}${i.owner?" · "+esc(i.owner):""}${i.due?" · due "+esc(fmtDate(i.due)):""}</span></div></div>`).join("")}</div></details>`;});
+    h+=`<details><summary><span class="nm" style="display:flex;align-items:center;gap:8px"><i class="sw" style="background:var(--s-${s.code})"></i>${esc(s.name)}</span><span class="cnt">${L.length}</span></summary><div class="items">${L.map(i=>`<div class="it"><div class="no">${esc(i.no)}</div><div class="tx">${esc(i.text)}<span class="meta">Seq ${esc(i.seq||"—")} · ${esc(i.bujv||"Outstanding")}${i.qic?" · Client: "+esc(i.qic):""}${i.owner?" · "+esc(i.owner):""}${i.due?" · due "+esc(fmtDate(i.due)):""}</span></div></div>`).join("")}</div></details>`;});
   if(!nOpen)h+=`<div class="pad muted">No outstanding items — room is clear.</div>`;
-  h+=`<div class="note">Status per scope: <b>Complete</b> = all items closed · <b>In progress</b> = at least one item in progress or closed · <b>Not started</b> = all items still outstanding (per the BUJV Status column).</div></section>`;
+  h+=`<div class="note">Status per scope: <b>Complete</b> = all items closed · <b>In progress</b> = at least one item in progress or closed · <b>Not started</b> = all items still outstanding (per the status column).</div></section>`;
   $("#app").innerHTML=h;
 }
 
