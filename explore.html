@@ -268,7 +268,7 @@ function route(){
   window.scrollTo(0,0);
 }
 (async()=>{
-  try{await load();D.cfg.Project&&($("#proj").textContent=D.cfg.Project);window.addEventListener("hashchange",route);route();}
+  try{await load();window.addEventListener("hashchange",route);route();}
   catch(e){$("#app").innerHTML=`<div class="card msg">${esc(e.message)}</div>`;$("#sub").textContent="";}
 })();
 </script>
