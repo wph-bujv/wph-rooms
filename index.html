@@ -254,7 +254,7 @@ function render(D,id){
   if(!flsDone)html+=flsCard(D,lvCode,room,ROOM_FLS_SKIP);
   $("#app").innerHTML=html;collapsible();
   const upd=cfg["Data last updated"];
-  $("#foot").innerHTML=`${upd?"Data updated "+esc(fmtDate(upd))+" · ":""}${esc(cfg["Updated by"]||"")}<br>${esc(cfg["Footer note"]||"")}`;
+  $("#foot").innerHTML=`${upd?"Data updated "+esc(fmtDate(upd))+"<br>":""}For information only – refer to the latest approved documents.`;
 }
 
 function colourOf(v,colours){
@@ -320,7 +320,7 @@ function renderLevel(D,code){
   html+=flsCard(D,code,{});
   $("#app").innerHTML=html;collapsible();
   const upd=D.cfg["Data last updated"];
-  $("#foot").innerHTML=`${upd?"Data updated "+esc(fmtDate(upd))+" · ":""}${esc(D.cfg["Updated by"]||"")}<br>${esc(D.cfg["Footer note"]||"")}`;
+  $("#foot").innerHTML=`${upd?"Data updated "+esc(fmtDate(upd))+"<br>":""}For information only – refer to the latest approved documents.`;
 }
 
 function renderIndex(D){
