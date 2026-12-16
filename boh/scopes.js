@@ -1,4 +1,4 @@
-/* WPH Tower A Basement (BOH) — scope classification rules.
+/* Tower A Basement (BOH) — scope classification rules.
    Each tracker line is put into ONE scope so that the scope counts add up to the room total.
    If the Excel sheet has a column named "Scope" and it is filled for a line, that value wins
    (use one of the scope names below exactly, e.g. "MEP", "Fit-out", "ELV").
