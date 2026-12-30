@@ -292,6 +292,9 @@ en:{
   aIncDef:{property:'Rent',land:'Rent',shop:'Rent',car:'Rental income',deposit:'Interest',stocks:'Dividends',gold:'Income',business:'Profit',other:'Income'},
   aZakat:'Count it in zakat',aZakatH:'On by default for gold, deposits and shares. Your home, car and rented property are not zakatable. Their saved income is counted through your cash. Turn it on for land or goods you hold to sell.',
   aGrams:'Weight (grams)',aGramsH:'With today’s gold price in the Zakat tab, zakat uses the weight. Otherwise it uses the value.',zFromA:'From your Assets tab',zFromAH:'Counted automatically. Don’t enter these again above.',zAPill:'Zakat',
+  pickCur:'Your main currency',pickCurH:'The plan and its totals are shown in this currency. You can change it any time in Setup.',
+  tCurConv:(o,n,r)=>`Main currency is now ${n}. Your starting money, safety limit, retirement and zakat amounts were converted at 1 ${o} = ${r} ${n}.`,
+  tCurNoRate:(o,n)=>`Main currency is now ${n}. There is no ${o}→${n} rate, so your starting money, retirement and zakat numbers were kept as they were. Check them in Setup.`,
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -412,6 +415,9 @@ ar:{
   aIncDef:{property:'إيجار',land:'إيجار',shop:'إيجار',car:'دخل إيجار العربية',deposit:'عائد',stocks:'توزيعات أرباح',gold:'دخل',business:'أرباح',other:'دخل'},
   aZakat:'يتحسب في الزكاة',aZakatH:'متعلّم تلقائيًا للذهب والشهادات والأسهم. بيتك وعربيتك والعقار المأجّر ملهمش زكاة، ودخلهم اللي بيتحوّش بيتحسب مع فلوسك. علّمه للأرض أو البضاعة اللي ناوي تبيعها.',
   aGrams:'الوزن (جرام)',aGramsH:'لو كتبت سعر الذهب في تبويب الزكاة، الزكاة بتتحسب بالوزن. غير كده بالقيمة.',zFromA:'من تبويب الأصول',zFromAH:'بيتحسبوا تلقائيًا. ما تكتبهمش تاني فوق.',zAPill:'زكاة',
+  pickCur:'عملتك الأساسية',pickCurH:'الخطة وإجمالياتها بتظهر بالعملة دي. تقدر تغيّرها في أي وقت من الإعدادات.',
+  tCurConv:(o,n,r)=>`العملة الأساسية بقت ${n}. الفلوس اللي معاك وحد الأمان وأرقام التقاعد والزكاة اتحوّلوا بسعر 1 ${o} = ${r} ${n}.`,
+  tCurNoRate:(o,n)=>`العملة الأساسية بقت ${n}. مفيش سعر صرف من ${o} لـ ${n}، فالفلوس اللي معاك وأرقام التقاعد والزكاة فضلت زي ما هي. راجعها في الإعدادات.`,
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -690,6 +696,7 @@ function renderTop(){
   }
   if(isEmpty()){
     el.innerHTML=`<h1>${t('emptyH')}</h1><p class="lead">${t('emptyP')}</p>
+    <div class="f" style="max-width:340px;margin:18px 0 0"><label for="top_cur" style="color:#fff">${t('pickCur')}</label>${curSel('top_cur',baseC())}<span class="hint" style="color:#b9d6cc">${t('pickCurH')}</span></div>
     <div class="actions"><button class="btn lime" data-act="add-income">${t('addIncome')}</button><button class="btn line" data-act="add-expense">${t('addExpense')}</button><button class="btn line" data-act="example">${t('fillExample')}</button></div>`;
     return;
   }
@@ -925,6 +932,19 @@ function vSetup(){
   </div></div>`;
 }
 
+function changeBase(n){
+  const o=baseC();if(!n||n===o)return;
+  const k=fx(n);// 1 n = k o
+  Object.values(S.items).forEach(it=>{if(!it.cur&&it.kind!=='asset')put(it.id,{...it,cur:o})});
+  const s=st(),man={...(s.fx||{})},nm={};
+  if(k){Object.entries(man).forEach(([c,v])=>{if(c!==n)nm[c]=v/k});if(man[n])nm[o]=1/man[n]}
+  const d=v=>k?Math.round((+v||0)/k*100)/100:+v||0;
+  put('settings',{...s,currency:n,fx:k?nm:man,balance:d(s.balance),buffer:d(s.buffer)});
+  if(k){const r=rt();put('retire',{...r,saved:d(r.saved),monthly:d(r.monthly),want:d(r.want)});
+    const z=zk();const zz={...z};['cash','bank','stocks','trade','recv','other','goldP','silverP','owe'].forEach(f=>zz[f]=d(z[f]));put('zakat',zz)}
+  if(!isEmpty()||k)toast(k?t('tCurConv',o,n,+(1/k).toPrecision(4)):t('tCurNoRate',o,n));
+  render();
+}
 function fxBlock(){
   const b=baseC(),man=st().fx||{};
   const used=[...new Set([...Object.values(S.items).map(icur),...Object.keys(man)])].filter(c=>c!==b).sort();
@@ -1183,8 +1203,8 @@ function csv(){
 }
 function example(){
   const x=t('ex'),d=parse(today()),on=(day,m=0)=>fmtD(new Date(d.getFullYear(),d.getMonth()+m,day));
-  const I=(name,amount,freq,start,extra={})=>({kind:'income',id:uid(),name,amount,freq,start,end:'',note:'',...extra});
-  const E=(name,amount,cat,freq,start,extra={})=>({kind:'expense',id:uid(),name,amount,cat,freq,start,end:'',timing:'fixed',maxDelay:30,split:'no',parts:4,every:1,reducible:false,note:'',...extra});
+  const I=(name,amount,freq,start,extra={})=>({kind:'income',id:uid(),name,amount,cur:'EGP',freq,start,end:'',note:'',...extra});
+  const E=(name,amount,cat,freq,start,extra={})=>({kind:'expense',id:uid(),name,amount,cur:'EGP',cat,freq,start,end:'',timing:'fixed',maxDelay:30,split:'no',parts:4,every:1,reducible:false,note:'',...extra});
   return [
     I(x.salary,26000,'monthly',on(25)),I(x.free,5000,'bimonthly',on(10,1),{note:x.freeN}),I(x.bonus,15000,'once',on(15,3)),
     E(x.apt,7500,'home','monthly',on(1,1)),E(x.car,4500,'car','monthly',on(5,1),{end:on(5,30)}),
@@ -1193,7 +1213,7 @@ function example(){
     E(x.groc,900,'food','weekly',addDays(today(),2),{reducible:true}),E(x.out,2000,'fun','monthly',on(28),{reducible:true,timing:'delay',maxDelay:14}),
     E(x.subs,650,'subs','monthly',on(8,1),{reducible:true}),
     {kind:'asset',id:'a'+uid(),name:x.flat,type:'property',value:1500000,cur:'EGP',hasInc:true,incName:'',incAmt:6000,incFreq:'monthly',incStart:on(1,1),costs:[{name:x.flatFee,amount:400,freq:'monthly',cat:'home',start:on(5,1),wait:0},{name:x.flatTax,amount:1800,freq:'yearly',cat:'home',start:on(1,6),wait:30}],note:''},
-    {kind:'debt',id:'d'+uid(),name:x.card,owed:12000,apr:28,payment:1000,start:on(10,1),cat:'debt',inPlan:true,note:''},E(x.laptop,18000,'other','once',on(15,2),{timing:'delay',maxDelay:60,split:'ifNeeded',parts:6})
+    {kind:'debt',id:'d'+uid(),cur:'EGP',name:x.card,owed:12000,apr:28,payment:1000,start:on(10,1),cat:'debt',inPlan:true,note:''},E(x.laptop,18000,'other','once',on(15,2),{timing:'delay',maxDelay:60,split:'ifNeeded',parts:6})
   ];
 }
 function loadDocs(settings,retire,items,zakat=defZakat()){
@@ -1226,7 +1246,7 @@ document.addEventListener('click',e=>{
     case 'addcat':{const nm=$('s_newcat').value.trim();if(!nm)return toast(t('tCatName'));put('settings',{...st(),cats:[...cats(),{id:'c'+uid(),name:nm}]});$('s_newcat').value='';$('s_newcat').blur();render();break}
     case 'example':{if(!isEmpty()&&confirmKey!=='example'){confirmKey='example';render();break}confirmKey='';
       const items={};example().forEach(o=>items[o.id]=o);
-      loadDocs({...st(),balance:25000,buffer:2000,lang:LANG},{...defRetire(),age:38,retireAge:60,lifeAge:85,saved:150000,monthly:2000,want:20000},items,{...defZakat(),bank:60000,goldG:20,goldK:21});VIEW='expenses';toast(t('tExample'));render();break}
+      const q=fx('EGP')||1,e=v=>Math.round(v*q);loadDocs({...st(),balance:e(25000),buffer:e(2000),lang:LANG},{...defRetire(),age:38,retireAge:60,lifeAge:85,saved:e(150000),monthly:e(2000),want:e(20000)},items,{...defZakat(),bank:e(60000),goldG:20,goldK:21});VIEW='expenses';toast(t('tExample'));render();break}
     case 'wipe':if(confirmKey!=='wipe'){confirmKey='wipe';render();break}confirmKey='';loadDocs(defSettings(),defRetire(),{});toast(t('tWiped'));render();break;
     case 'copy':navigator.clipboard.writeText(JSON.stringify({settings:st(),retire:rt(),zakat:zk(),items:S.items})).then(()=>toast(t('tCopied')),()=>toast(t('tCopyFail')));break;
     case 'import':{try{const d=JSON.parse($('s_imp').value);if(!d||typeof d.items!=='object')throw 0;
@@ -1240,6 +1260,7 @@ document.addEventListener('click',e=>{
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
   }
 });
+$('top').addEventListener('change',e=>{if(e.target.id==='top_cur'){e.target.blur();changeBase(e.target.value)}});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEditor()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor)closeEditor()});
 $('sheet').addEventListener('input',e=>{if(e.target.id==='a_zakat'&&editor)editor.zTouched=1;syncEditor();snap()});
@@ -1260,7 +1281,7 @@ $('view').addEventListener('change',e=>{
   if(x.id==='s_lang'){x.blur();setLang(x.value);return}
   if(x.id==='s_bal')put('settings',{...s,balance:+x.value||0});
   else if(x.id==='s_buf')put('settings',{...s,buffer:+x.value||0});
-  else if(x.id==='s_cur'){put('settings',{...s,currency:x.value||'EGP'});render();return}
+  else if(x.id==='s_cur'){x.blur();changeBase(x.value);return}
   else if(x.dataset.fx){const v=+x.value,fxm={...(s.fx||{})};if(v>0)fxm[x.dataset.fx]=v;else delete fxm[x.dataset.fx];put('settings',{...s,fx:fxm});x.blur();render();return}
   else if(x.id==='s_hor')put('settings',{...s,horizon:+x.value});
   else if(x.dataset.cat){const nm=x.value.trim();if(nm)put('settings',{...s,cats:cats().map(c=>c.id===x.dataset.cat?{...c,name:nm}:c)})}
