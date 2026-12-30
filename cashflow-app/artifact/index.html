@@ -153,6 +153,9 @@ select[data-bst]{min-height:40px;border:1px solid var(--line);border-radius:8px;
 .mcell.sel{box-shadow:inset 0 0 0 3px currentColor}
 .netbox{margin-top:18px;padding:14px 18px}.netbox .big{font-size:clamp(26px,3.4vw,36px)}
 tfoot td{border-bottom:0;border-top:2px solid var(--line)}
+.hfs{border:0;padding:0;margin:0 0 14px}.hfs legend{padding:0;margin-bottom:6px}
+.hrow{display:grid;grid-template-columns:80px 1fr 110px;gap:10px}
+.cvb{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
 .mdet{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 26px;scroll-margin-top:70px}
 .mcell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -333,6 +336,10 @@ en:{
   rAssets:'Count my assets in the retirement plan',rAssetT:'From your assets',rAssetInc:m=>`Assets keep bringing ${m} a month (after running costs) in retirement, so you need that much less from savings.`,
   rAssetCap:m=>`Assets worth ${m} are counted as retirement savings.`,rAssetAll:'Your assets cover the whole income you want.',rAssetNone:'No asset is set to help your retirement. In the Assets tab, choose its role in retirement.',
   aRet:'Role in retirement',aRetInc:'Its income continues in retirement',aRetCap:'Its value counts as retirement savings',aRetNone:'Not part of retirement',
+  hMonths:['Muharram','Safar',"Rabi' al-Awwal","Rabi' al-Thani",'Jumada al-Ula','Jumada al-Akhirah','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhu al-Qi'dah",'Dhu al-Hijjah'],
+  zHawlHij:'Date your wealth reached the nisab (Hijri)',hDay:'Day',hMonth:'Month',hYear:'Year (AH)',zHawlG:'Same day in the Gregorian calendar',zHawlGH:'You can also pick the Gregorian date here, and the Hijri date fills in.',
+  zHawlH2:'Zakat is due each year on the same Hijri date.',hBad:'This date does not exist. That Hijri month may have only 29 days.',
+  cvTitle:'Date converter',cvG2H:'Gregorian → Hijri',cvH2G:'Hijri → Gregorian',cvGDate:'Gregorian date',cvNote:'Uses the Umm al-Qura calendar. The actual date may differ by a day where the month starts with moon sighting.',cvToday:t=>`Today is ${t}.`,
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -482,6 +489,10 @@ ar:{
   rAssets:'احسب أصولي في خطة التقاعد',rAssetT:'من أصولك',rAssetInc:m=>`أصولك هتفضل تجيب ${m} في الشهر (بعد مصاريف التشغيل) وقت التقاعد، فهتحتاج من مدخراتك أقل بالمبلغ ده.`,
   rAssetCap:m=>`أصول قيمتها ${m} محسوبة ضمن مدخرات التقاعد.`,rAssetAll:'أصولك بتغطي الدخل اللي عايزه كله.',rAssetNone:'مفيش أصل محدد إنه يساعد في التقاعد. من تبويب الأصول اختار دوره في التقاعد.',
   aRet:'دوره في التقاعد',aRetInc:'دخله بيكمّل معايا في التقاعد',aRetCap:'قيمته تتحسب من مدخرات التقاعد',aRetNone:'ملوش دخل في التقاعد',
+  hMonths:['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],
+  zHawlHij:'تاريخ ما مالك وصل النصاب (هجري)',hDay:'اليوم',hMonth:'الشهر',hYear:'السنة (هـ)',zHawlG:'نفس اليوم بالميلادي',zHawlGH:'تقدر كمان تختار التاريخ الميلادي هنا، والهجري يتملي لوحده.',
+  zHawlH2:'الزكاة بتجب كل سنة في نفس التاريخ الهجري.',hBad:'التاريخ ده مش موجود. ممكن الشهر الهجري ده يكون 29 يوم بس.',
+  cvTitle:'محوّل التاريخ',cvG2H:'ميلادي ← هجري',cvH2G:'هجري ← ميلادي',cvGDate:'التاريخ الميلادي',cvNote:'بيستخدم تقويم أم القرى. التاريخ الفعلي ممكن يفرق يوم في البلاد اللي بتبدأ الشهر برؤية الهلال.',cvToday:t=>`النهارده ${t}.`,
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -538,7 +549,14 @@ const rt=()=>S.retire||defRetire();
 const defZakat=()=>({kind:'zakat',cash:0,bank:0,goldG:0,goldK:21,jewelG:0,jewelK:21,inclJewel:true,silverG:0,stocks:0,trade:0,recv:0,other:0,goldP:0,silverP:0,ded:'year',owe:0,nisab:'gold',hawl:'',year:'hijri',addToPlan:false});
 const zk=()=>({...defZakat(),...(S.zakat||{})});
 const HAWL=354;
-function zNext(z){if(!z.hawl)return null;const y=z.year==='greg';let d=z.hawl,k=0;while(d<today()&&k<500){k++;d=y?addMonths(z.hawl,12*k):addDays(z.hawl,HAWL*k)}return k?d:(y?addMonths(z.hawl,12):addDays(z.hawl,HAWL))}
+const HFMT=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'})}catch(e){return null}})();
+function hp(s){if(!HFMT||!s)return null;const o={};HFMT.formatToParts(new Date(s+'T12:00:00Z')).forEach(x=>{if(x.type==='day')o.d=+x.value;if(x.type==='month')o.m=+x.value;if(x.type==='year')o.y=parseInt(x.value)});return o.y?o:null}
+function h2g(y,m,d){if(!HFMT||!(y>0&&m>=1&&m<=12&&d>=1&&d<=30))return null;const t0=today(),h0=hp(t0);if(!h0)return null;
+  let g=addDays(t0,Math.round(((y-h0.y)*12+(m-h0.m))*29.530588+(d-h0.d)));
+  for(let i=0;i<8;i++){const h=hp(g);const df=Math.round(((y-h.y)*12+(m-h.m))*29.530588+(d-h.d));if(!df)return g;g=addDays(g,df)}
+  for(let k=-3;k<=3;k++){const c=addDays(g,k),h=hp(c);if(h.y===y&&h.m===m&&h.d===d)return c}return null}
+function zAnniv(z,base,k){if(!k)return base;if(z.year==='greg')return addMonths(base,12*k);const h=hp(base);if(!h)return addDays(base,HAWL*k);const ym=h.y+k;return h2g(ym,h.m,h.d)||h2g(ym,h.m,h.d-1)||addDays(base,HAWL*k)}
+function zNext(z){if(!z.hawl)return null;let d=zAnniv(z,z.hawl,1),k=1;while(d<today()&&k<500){k++;d=zAnniv(z,z.hawl,k)}return d}
 function zCalc(z=zk()){
   const gp=+z.goldP||0,sp=+z.silverP||0;
   const gold=(+z.goldG||0)*(+z.goldK||24)/24*gp,jewel=z.inclJewel?(+z.jewelG||0)*(+z.jewelK||24)/24*gp:0,silver=(+z.silverG||0)*sp;
@@ -626,7 +644,7 @@ function plan(){
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);let sc=c.sched;
     if(c.never){sc=[];for(let k=c.k;k<c.k+600;k++){const dt=addMonths(c.st0,k);if(dt>to)break;sc.push({date:dt,amount:+d.payment||0})}}
     sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:cv(x.amount,icur(d)),name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true}))});
-  const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,k=0;d<=to&&k<5;k++,d=zz.year==='greg'?addMonths(zc.next,12*k):addDays(zc.next,HAWL*k))if(d>=from)exp.push({date:d,due:d,amount:zc.zakat,name:'Zakat',cat:'zakat',timing:'fixed',split:'no',sign:-1})}
+  const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,k=0;d<=to&&k<5;k++,d=zAnniv(zz,zc.next,k))if(d>=from)exp.push({date:d,due:d,amount:zc.zakat,name:'Zakat',cat:'zakat',timing:'fixed',split:'no',sign:-1})}
   const r=rt();
   if(r.addToPlan&&+r.monthly>0){for(let d=addMonths(from.slice(0,8)+'01',1);d<=to;d=addMonths(d,1))exp.push({date:d,due:d,amount:+r.monthly,name:'Retirement saving',cat:'retire',timing:'fixed',split:'no',sign:-1})}
   const incDates=[...new Set(inc.map(e=>e.date))].sort();
@@ -1249,7 +1267,7 @@ function fiveCalc(){
   expenses().forEach(it=>occ(it,T0,end).forEach(d=>{const k=idx(d);outM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.expG,k))}));
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);if(c.never){for(let k=0;k<60;k++)outM[k]+=cv(+d.payment||0,icur(d))}else c.sched.forEach(x=>{if(x.date>=T0&&x.date<=end)outM[idx(x.date)]+=cv(x.amount,icur(d))})});
   const r=rt(),rmo=r.addToPlan?+r.monthly||0:0;for(let k=0;k<60;k++)outM[k]+=rmo;
-  const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,j=0;d<=end&&j<6;j++,d=zz.year==='greg'?addMonths(zc.next,12*j):addDays(zc.next,HAWL*j))if(d>=T0)outM[idx(d)]+=zc.zakat}
+  const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,j=0;d<=end&&j<6;j++,d=zAnniv(zz,zc.next,j))if(d>=T0)outM[idx(d)]+=zc.zakat}
   (f.goals||[]).forEach(gl=>{const k=Math.min(59,Math.max(0,(+gl.year||1)*12-1));outM[k]+=+gl.amount||0});
   let bal=+st().balance||0;const me=[];for(let k=0;k<60;k++){bal+=inM[k]-outM[k];me.push(bal)}
   const rmR=Math.pow(1+(+r.ret||0)/100,1/12)-1;
@@ -1315,10 +1333,20 @@ function vZakat(){
     ${sel('z_ded',t('zDedRule'),z.ded,[['year',t('zDedYear')],['all',t('zDedAll')],['none',t('zDedNone')]])}
     ${n('z_owe',t('zOwe'),z.owe)}
     <div class="row">${sel('z_nisab',t('zNisabB'),z.nisab,[['gold',t('zNisabG')],['silver',t('zNisabS')]],t('zNisabH'))}${sel('z_year',t('zYear'),z.year,[['hijri',t('zYearH')],['greg',t('zYearG')]])}</div>
-    <div class="f"><label for="z_hawl">${t('zHawl')}</label><input id="z_hawl" type="date" value="${esc(z.hawl)}"><span class="hint">${t('zHawlH')}</span></div>
+    ${(()=>{const h=hp(z.hawl)||{},hm=(id,l,v,o)=>`<div class="f" style="margin:0"><label for="${id}">${l}</label>${o||`<input id="${id}" type="number" inputmode="numeric" value="${v||''}">`}</div>`;
+      return `<fieldset class="hfs"><legend class="lbl">${t('zHawlHij')}</legend><div class="hrow">${hm('zh_d',t('hDay'),h.d)}${hm('zh_m',t('hMonth'),0,`<select id="zh_m"><option value=""></option>${t('hMonths').map((n,i)=>`<option value="${i+1}" ${h.m===i+1?'selected':''}>${i+1} · ${n}</option>`).join('')}</select>`)}${hm('zh_y',t('hYear'),h.y)}</div>
+      <p class="neg small" id="zh_err" style="margin:6px 0 0"></p><span class="hint">${t('zHawlH2')}</span></fieldset>
+      <div class="f"><label for="z_hawl">${t('zHawlG')}</label><input id="z_hawl" type="date" value="${esc(z.hawl)}" style="width:auto"><span class="hint">${t('zHawlGH')}</span></div>`})()}
     <label class="chk"><input type="checkbox" id="z_addToPlan" ${z.addToPlan?'checked':''}> ${t('zAdd')}</label>
-  </div><div id="zres"></div></div>`;
+  </div><div><div id="zres"></div>${cvBlock()}</div></div>`;
 }
+function cvBlock(){const T=today(),h=hp(T)||{};
+  return `<section class="cvb"><h3 style="margin-bottom:4px">${t('cvTitle')}</h3><p class="small mut" style="margin:0 0 12px">${t('cvToday',`${long(T)} · ${hijri(T)}`)}</p>
+  <p class="lbl" style="margin:0 0 6px">${t('cvG2H')}</p><div class="hrow" style="grid-template-columns:auto 1fr;align-items:center"><input id="cv_g" type="date" value="${T}" aria-label="${t('cvGDate')}" style="width:auto"><b id="cv_go">${hijri(T)}</b></div>
+  <p class="lbl" style="margin:16px 0 6px">${t('cvH2G')}</p><div class="hrow"><input id="cv_hd" type="number" inputmode="numeric" value="${h.d||''}" aria-label="${t('hDay')}" placeholder="${t('hDay')}"><select id="cv_hm" aria-label="${t('hMonth')}">${t('hMonths').map((n,i)=>`<option value="${i+1}" ${h.m===i+1?'selected':''}>${i+1} · ${n}</option>`).join('')}</select><input id="cv_hy" type="number" inputmode="numeric" value="${h.y||''}" aria-label="${t('hYear')}" placeholder="${t('hYear')}"></div>
+  <p style="margin:8px 0 0"><b id="cv_ho">${cvH()}</b></p><p class="hint" style="margin-top:10px">${t('cvNote')}</p></section>`}
+function cvH(){const H=hp(today())||{},g=h2g(+$('cv_hy')?.value||H.y,+($('cv_hm')?.value||H.m),+$('cv_hd')?.value||H.d);return g?`${new Intl.DateTimeFormat(LANG==='ar'?'ar-EG':'en',{weekday:'long'}).format(parse(g))}${LANG==='ar'?'، ':', '}${long(g)}`:`<span class="neg">${t('hBad')}</span>`}
+function zhSync(){const d=+$('zh_d').value,m=+$('zh_m').value,y=+$('zh_y').value;$('zh_err').textContent='';if(!d||!m||!y)return;const g=h2g(y,m,d);if(!g){$('zh_err').textContent=t('hBad');return}$('z_hawl').value=g;put('zakat',{...zk(),hawl:g},700);renderTop();partial()}
 const zFromAssets=()=>{const z=zk();return assets().some(aZ)?`<div class="note info" style="margin:6px 0 4px"><b>${t('zFromA')}</b><p>${assets().filter(aZ).map(a=>`${esc(a.name)}: ${money(assetZ(a,+z.goldP||0))}`).join('<br>')}</p><p class="small mut">${t('zFromAH')} <button class="icon" data-act="go-assets">${t('tab_assets')}</button></p></div>`:''};
 const hijri=s=>{try{return new Intl.DateTimeFormat((LANG==='ar'?'ar':'en')+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(parse(s))}catch(e){return ''}};
 function zResults(){
@@ -1550,6 +1578,9 @@ $('view').addEventListener('input',e=>{
   const x=e.target;if(x.id==='b_in'){snap();return}
   if(/^f_(incG|expG|assetG)$/.test(x.id)){put('five',{...FY(),[x.id.slice(2)]:+x.value||0},700);const v=$('view').querySelector('.big');renderFiveLive();return}
   if(RF[x.id]){put('retire',{...rt(),[RF[x.id]]:+x.value||0},700);renderTop();partial()}
+  else if(/^zh_/.test(x.id)){zhSync();return}
+  else if(x.id==='cv_g'){$('cv_go').textContent=x.value?hijri(x.value):'';return}
+  else if(/^cv_h/.test(x.id)){$('cv_ho').innerHTML=cvH();return}
   else if(x.id.startsWith('z_')&&x.type!=='checkbox'){const k=x.id.slice(2),v=x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0;put('zakat',{...zk(),[k]:v},700);renderTop();partial()}
 });
 $('view').addEventListener('change',e=>{
@@ -1558,6 +1589,8 @@ $('view').addEventListener('change',e=>{
   if(x.dataset.bst){const b=br();put('brain',{...b,ideas:(b.ideas||[]).map(i=>i.id===x.dataset.bst?{...i,status:x.value}:i)});x.blur();render();return}
   if(x.id==='r_add'){put('retire',{...rt(),addToPlan:x.checked});render();return}
   if(x.id==='r_assets'){put('retire',{...rt(),useAssets:x.checked});render();return}
+  if(/^(zh_|cv_)/.test(x.id))return;
+  if(x.id==='z_hawl'){const h=hp(x.value);if(h){$('zh_d').value=h.d;$('zh_m').value=h.m;$('zh_y').value=h.y;$('zh_err').textContent=''}}
   if(x.id.startsWith('z_')){if(x.type==='checkbox')put('zakat',{...zk(),[x.id.slice(2)]:x.checked});else{const k=x.id.slice(2);put('zakat',{...zk(),[k]:x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0})}renderTop();partial();return}
   if(x.id==='s_lang'){x.blur();setLang(x.value);return}
   if(x.id==='s_bal')put('settings',{...s,balance:+x.value||0});
