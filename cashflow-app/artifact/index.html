@@ -235,12 +235,17 @@ en:{
   neverOff:'Never at this payment',monthsLeft:n=>`${cnt(n,'month')} left`,
   debtSum:(o,p,d)=>`Total owed ${o} · ${p} a month · debt-free by ${d}`,debtSumNever:(o,p)=>`Total owed ${o} · ${p} a month`,
   fDebt:'Debt still owed',edDebt:'debt',dName:'Who or what you owe',phDebt:'Car loan, credit card, apartment loan…',
-  dOwed:c=>`Amount still owed (${c})`,dApr:'Interest rate % per year',dAprH:'Use 0 if there is no interest.',dPay:c=>`Monthly payment (${c})`,dNext:'Next payment date',
+  dOwed:'Amount still owed',dApr:'Interest rate % per year',dAprH:'Use 0 if there is no interest.',dPay:c=>`Monthly payment (${c})`,dNext:'Next payment date',
   dInPlan:'Include its payments in the cash flow plan',dPrev:(n,d,i)=>`Paid off in ${n}, on ${d}. Interest still to pay: ${i}.`,
   dPrevNever:m=>`This payment doesn't cover the interest. Pay more than ${m} a month or the debt never shrinks.`,
   errDebt:'Give it a name, the amount owed and a monthly payment.',
   nDebtT:n=>`Pay off “${n}” first`,nDebt:(r,x,m)=>`It charges ${r}% a year, the highest of your debts. Paying ${x} more each month clears it ${m} sooner.`,
   nNeverT:n=>`“${n}” is not shrinking`,nNever:m=>`The monthly payment is less than the interest. Pay more than ${m} a month.`,debtLbl:'Debt payment',
+  fxH:'Exchange rates',fxDesc:b=>`Amounts in other currencies are converted to ${b} for the plan.`,fxNone:'No other currencies used yet. Pick a currency next to any amount.',
+  fxOnline:(d,src)=>`Online rates from ${src}, updated ${d}.`,fxNoOnline:'Online rates have not arrived yet. Type the rates you want to use.',
+  fxOne:c=>`1 ${c} =`,fxAuto:'Online rate',fxMine:'Your rate',fxMissing:'No rate',fxUseOnline:'Use online rate',
+  nFxT:'Some amounts are not counted',nFx:l=>`There is no exchange rate yet for ${l}. Add one in “Setup & data” so these amounts count in the plan.`,
+  curBase:'Main currency',curBaseH:'The plan, the starting money, the safety limit and retirement are in this currency.',amt:'Amount',cur:'Currency',approx:'≈',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -315,12 +320,17 @@ ar:{
   neverOff:'مش هيخلص بالقسط ده',monthsLeft:n=>`باقي ${cnt(n,'month')}`,
   debtSum:(o,p,d)=>`إجمالي الديون ${o} · ${p} شهريًا · هتخلص منها في ${d}`,debtSumNever:(o,p)=>`إجمالي الديون ${o} · ${p} شهريًا`,
   fDebt:'الديون المتبقية',edDebt:'دين',dName:'الدين ده لمين أو إيه هو',phDebt:'قرض العربية، الكريدت كارد، قرض الشقة…',
-  dOwed:c=>`المبلغ المتبقي (${c})`,dApr:'نسبة الفائدة % في السنة',dAprH:'اكتب 0 لو مفيش فوائد.',dPay:c=>`القسط الشهري (${c})`,dNext:'ميعاد القسط الجاي',
+  dOwed:'المبلغ المتبقي',dApr:'نسبة الفائدة % في السنة',dAprH:'اكتب 0 لو مفيش فوائد.',dPay:c=>`القسط الشهري (${c})`,dNext:'ميعاد القسط الجاي',
   dInPlan:'احسب أقساطه في خطة التدفق النقدي',dPrev:(n,d,i)=>`هيخلص بعد ${n}، يوم ${d}. فوائد لسه هتتدفع: ${i}.`,
   dPrevNever:m=>`القسط ده مش مغطي الفايدة. لازم تدفع أكتر من ${m} في الشهر وإلا الدين مش هيقل.`,
   errDebt:'اكتب الاسم والمبلغ المتبقي والقسط الشهري.',
   nDebtT:n=>`سدّد «${n}» الأول`,nDebt:(r,x,m)=>`فايدته ${r}% في السنة، أعلى فايدة في ديونك. لو دفعت ${x} زيادة كل شهر هيخلص بدري ${m}.`,
   nNeverT:n=>`«${n}» مش بيقل`,nNever:m=>`القسط الشهري أقل من الفايدة. لازم تدفع أكتر من ${m} في الشهر.`,debtLbl:'قسط دين',
+  fxH:'أسعار الصرف',fxDesc:b=>`المبالغ اللي بعملات تانية بتتحوّل لـ ${b} في الخطة.`,fxNone:'لسه مفيش عملات تانية. اختار العملة جنب أي مبلغ.',
+  fxOnline:(d,src)=>`أسعار أونلاين من ${src}، آخر تحديث ${d}.`,fxNoOnline:'الأسعار الأونلاين لسه ما وصلتش. اكتب الأسعار اللي عايز تستخدمها.',
+  fxOne:c=>`1 ${c} =`,fxAuto:'سعر أونلاين',fxMine:'سعرك',fxMissing:'مفيش سعر',fxUseOnline:'استخدم السعر الأونلاين',
+  nFxT:'فيه مبالغ مش محسوبة',nFx:l=>`لسه مفيش سعر صرف لـ ${l}. ضيفه في «الإعدادات والبيانات» عشان المبالغ دي تتحسب في الخطة.`,
+  curBase:'العملة الأساسية',curBaseH:'الخطة، والفلوس اللي معاك، وحد الأمان، والتقاعد كلهم بالعملة دي.',amt:'المبلغ',cur:'العملة',approx:'≈',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -351,6 +361,15 @@ const long=s=>{const d=parse(s);return LANG==='ar'?short(s)+' '+d.getFullYear():
 const uid=()=>Math.random().toString(36).slice(2,10);
 const num=v=>Math.round(v).toLocaleString('en-US');
 const cur=()=>esc(st().currency||'EGP');
+const CURS=['EGP','USD','EUR','GBP','SAR','AED','KWD','QAR','BHD','OMR','JOD','TRY','CHF','CAD','AUD','JPY','CNY','INR'];
+const baseC=()=>st().currency||'EGP';
+const icur=it=>it.cur||baseC();
+function onlineRate(c){const d=S.rates,b=baseC();if(!d||!d.rates)return null;const r=x=>x===d.base?1:+d.rates[x]||null;const a=r(c),z=r(b);return a&&z?z/a:null}
+function fx(c){if(!c||c===baseC())return 1;const m=(st().fx||{})[c];if(+m>0)return +m;return onlineRate(c)}
+const cv=(v,c)=>{const r=fx(c);return r==null?0:v*r};
+const moneyC=(v,c)=>'<bdi>'+(v<0?'−':'')+num(Math.abs(v))+' '+esc(c||baseC())+'</bdi>';
+const curSel=(id,v)=>{const b=baseC(),l=[...new Set([b,...CURS,...(v?[v]:[])])];return `<select id="${id}">${l.map(c=>`<option value="${esc(c)}" ${(v||b)===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`};
+const missingFx=()=>[...new Set(Object.values(S.items).map(icur))].filter(c=>fx(c)==null);
 const money=(v,plus)=>'<bdi>'+(v<0?'−':plus&&Math.round(v)>0?'+':'')+num(Math.abs(v))+' '+cur()+'</bdi>';
 const compact=v=>{const a=Math.abs(v);const s=a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e4?Math.round(a/1e3)+'k':num(a);return (v<0?'−':'')+s};
 let toastT;
@@ -362,7 +381,7 @@ const DEFAULT_CATS=['car','home','util','edu','health','food','trans','family','
 const PAL=['#00463c','#ff6f59','#2a7de1','#e0a100','#7b5cd6','#1f9d73','#d4477a','#5b6b73','#0b8fa8','#a86b2d','#4e8a2f','#8a8f98','#c2185b','#00897b','#6d4c41'];
 const defSettings=()=>({kind:'settings',currency:'EGP',balance:0,buffer:0,horizon:12,lang:LANG,cats:DEFAULT_CATS.map(c=>({...c}))});
 const defRetire=()=>({kind:'retire',age:35,retireAge:60,lifeAge:85,saved:0,monthly:0,ret:8,infl:6,want:0,addToPlan:false});
-let S={settings:null,retire:null,items:{}};
+let S={settings:null,retire:null,items:{},rates:null};
 const st=()=>S.settings||defSettings();
 const rt=()=>S.retire||defRetire();
 const cats=()=>st().cats||DEFAULT_CATS;
@@ -412,15 +431,15 @@ function sim(inc,exp){
 }
 function plan(){
   const s=st(),from=today(),to=addMonths(from,+s.horizon||12);
-  const inc=[];incomes().forEach(it=>occ(it,from,to).forEach(d=>inc.push({date:d,due:d,amount:+it.amount||0,name:it.name,sign:1,id:it.id})));
+  const inc=[];incomes().forEach(it=>occ(it,from,to).forEach(d=>inc.push({date:d,due:d,amount:cv(+it.amount||0,icur(it)),name:it.name,sign:1,id:it.id})));
   let exp=[];
   expenses().forEach(it=>occ(it,from,to).forEach(d=>{
-    const e={date:d,due:d,amount:+it.amount||0,name:it.name,cat:it.cat,id:it.id,freq:it.freq,timing:it.timing||'fixed',maxDelay:+it.maxDelay||0,split:it.split||'no',parts:+it.parts||2,every:+it.every||1,reducible:!!it.reducible,sign:-1};
+    const e={date:d,due:d,amount:cv(+it.amount||0,icur(it)),name:it.name,cat:it.cat,id:it.id,freq:it.freq,timing:it.timing||'fixed',maxDelay:+it.maxDelay||0,split:it.split||'no',parts:+it.parts||2,every:+it.every||1,reducible:!!it.reducible,sign:-1};
     if(e.split==='always')exp.push(...inst(e,false).filter(x=>x.date<=to));else exp.push(e);
   }));
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);let sc=c.sched;
     if(c.never){sc=[];for(let k=c.k;k<c.k+600;k++){const dt=addMonths(c.st0,k);if(dt>to)break;sc.push({date:dt,amount:+d.payment||0})}}
-    sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:x.amount,name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true}))});
+    sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:cv(x.amount,icur(d)),name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true}))});
   const r=rt();
   if(r.addToPlan&&+r.monthly>0){for(let d=addMonths(from.slice(0,8)+'01',1);d<=to;d=addMonths(d,1))exp.push({date:d,due:d,amount:+r.monthly,name:'Retirement saving',cat:'retire',timing:'fixed',split:'no',sign:-1})}
   const incDates=[...new Set(inc.map(e=>e.date))].sort();
@@ -443,9 +462,9 @@ function plan(){
   return {from,to,inc,exp:opt,base,res,buf,moved,splitNow};
 }
 function monthly(){
-  const incM=incomes().filter(active).reduce((a,i)=>a+i.amount*perMonth(i),0);
-  const by={};expenses().filter(active).forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount*perMonth(e));
-  debts().filter(debtOn).forEach(d=>{const c=d.cat||'debt';by[c]=(by[c]||0)+(+d.payment||0)});
+  const incM=incomes().filter(active).reduce((a,i)=>a+cv(i.amount*perMonth(i),icur(i)),0);
+  const by={};expenses().filter(active).forEach(e=>by[e.cat]=(by[e.cat]||0)+cv(e.amount*perMonth(e),icur(e)));
+  debts().filter(debtOn).forEach(d=>{const c=d.cat||'debt';by[c]=(by[c]||0)+cv(+d.payment||0,icur(d))});
   const r=rt();if(r.addToPlan&&+r.monthly>0)by.retire=+r.monthly;
   const expM=Object.values(by).reduce((a,b)=>a+b,0);
   return {incM,expM,by};
@@ -478,7 +497,7 @@ let db=null,base='',mode='loading',slow=false,loadErr=false;
 const LS='cashflow-plan-artifact-v1';
 const timers={},busy={};
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,items:S.items}))}catch(e){}}
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,items:d.items||{}}}catch(e){}}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,items:d.items||{},rates:null}}catch(e){}}
 function put(id,obj,delay=0){
   if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else S.items[id]=obj;
   if(mode==='local')return lsSave();
@@ -495,8 +514,8 @@ async function flush(id){
   const again=busy[id]===2;busy[id]=0;if(again)flush(id);
 }
 function fromSnap(snap){
-  const next={settings:null,retire:null,items:{}};
-  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else next.items[id]=v});
+  const next={settings:null,retire:null,items:{},rates:null};
+  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else next.items[id]=v});
   for(const id of new Set([...Object.keys(timers),...Object.keys(busy).filter(k=>busy[k])])){
     if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
   }
@@ -581,7 +600,7 @@ function renderTop(){
     <div class="fig"><b>${money(expM)}</b><span>${t('fSpend')}</span></div>
     <div class="fig"><b class="${net<0?'bad':'good'}">${money(net,true)}</b><span>${t('fLeft')}</span></div>
     <div class="fig"><b class="${res.min<0?'bad':''}">${money(res.min)}</b><span>${t('fLowest')} · ${res.days.length?short(res.minDate):'—'}</span></div>
-    ${debts().length?`<div class="fig"><b>${money(debts().reduce((a,d)=>a+(+d.owed||0),0))}</b><span>${t('fDebt')}</span></div>`:''}
+    ${debts().length?`<div class="fig"><b>${money(debts().reduce((a,d)=>a+cv(+d.owed||0,icur(d)),0))}</b><span>${t('fDebt')}</span></div>`:''}
     ${rc?`<div class="fig"><b class="${rc.pct<1?'bad':'good'}"><bdi>${Math.round(Math.min(rc.pct,9.99)*100)}%</bdi></b><span>${t('fRet')}</span></div>`:''}
   </div>
   <div id="chart"><div class="tip" id="ctip"></div></div>
@@ -657,10 +676,10 @@ function vExpenses(){
   const bars=ids.sort((a,b)=>by[b]-by[a]).map(id=>`<button class="bar ${filter!=='all'&&filter!==id?'off':''}" data-act="filter" data-id="${esc(id)}"><span>${esc(catLabel(id))}</span><span class="t"><div style="width:${by[id]/mx*100}%;background:${catColor(id)}"></div></span><span class="num small">${money(by[id])} · <bdi>${Math.round(by[id]/tot*100)}%</bdi></span></button>`).join('');
   const usedCats=cats().filter(c=>all.some(e=>e.cat===c.id));
   const chips=`<div class="chips"><button class="chip ${filter==='all'?'on':''}" data-act="filter" data-id="all">${t('all')} (${all.length})</button>${usedCats.map(c=>`<button class="chip ${filter===c.id?'on':''}" data-act="filter" data-id="${esc(c.id)}">${esc(catName(c))} (${all.filter(e=>e.cat===c.id).length})</button>`).join('')}</div>`;
-  const list=all.filter(e=>filter==='all'||e.cat===filter).sort((a,b)=>(+b.amount*Math.max(perMonth(b),.08))-(+a.amount*Math.max(perMonth(a),.08)));
+  const list=all.filter(e=>filter==='all'||e.cat===filter).sort((a,b)=>cv(+b.amount*Math.max(perMonth(b),.08),icur(b))-cv(+a.amount*Math.max(perMonth(a),.08),icur(a)));
   const rows=list.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.reducible?`<br><span class="mut small">${t('reducible')}</span>`:''}${e.note?`<br><span class="mut small">${esc(e.note)}</span>`:''}</td>
     <td><span class="dot" style="background:${catColor(e.cat)}"></span>${esc(catLabel(e.cat))}</td>
-    <td class="num">${money(+e.amount)}<br><span class="mut small">${freqText(e)} · ${t('next')} ${nextDue(e)}</span></td>
+    <td class="num">${moneyC(+e.amount,icur(e))}${icur(e)!==baseC()&&fx(icur(e))?`<br><span class="mut small">${t('approx')} ${money(cv(+e.amount,icur(e)))}</span>`:''}<br><span class="mut small">${freqText(e)} · ${t('next')} ${nextDue(e)}</span></td>
     <td>${timingPill(e)}</td><td>${splitPill(e)}</td>${rowBtns(e.id)}</tr>`).join('');
   return `<div class="head"><div><h2>${t('expTitle')}</h2><p>${t('expDesc')}</p></div><button class="btn" data-act="add-expense">${t('addExpense')}</button></div>
   ${tot?`<div class="bars">${bars}</div>`:''}
@@ -668,14 +687,15 @@ function vExpenses(){
 }
 
 function vIncome(){
-  const list=incomes().sort((a,b)=>b.amount*Math.max(perMonth(b),.08)-a.amount*Math.max(perMonth(a),.08));
-  const rows=list.map(i=>`<tr><td><b>${esc(i.name)}</b>${i.note?`<br><span class="mut small">${esc(i.note)}</span>`:''}</td><td class="num">${money(+i.amount)}</td><td>${freqText(i)}${i.end&&i.freq!=='once'?`<br><span class="mut small">${t('until')} ${long(i.end)}</span>`:''}</td><td>${nextDue(i)}</td><td class="num">${i.freq==='once'?'—':money(i.amount*perMonth(i))}</td>${rowBtns(i.id)}</tr>`).join('');
+  const list=incomes().sort((a,b)=>cv(b.amount*Math.max(perMonth(b),.08),icur(b))-cv(a.amount*Math.max(perMonth(a),.08),icur(a)));
+  const rows=list.map(i=>`<tr><td><b>${esc(i.name)}</b>${i.note?`<br><span class="mut small">${esc(i.note)}</span>`:''}</td><td class="num">${moneyC(+i.amount,icur(i))}${icur(i)!==baseC()&&fx(icur(i))?`<br><span class="mut small">${t('approx')} ${money(cv(+i.amount,icur(i)))}</span>`:''}</td><td>${freqText(i)}${i.end&&i.freq!=='once'?`<br><span class="mut small">${t('until')} ${long(i.end)}</span>`:''}</td><td>${nextDue(i)}</td><td class="num">${i.freq==='once'?'—':money(cv(i.amount*perMonth(i),icur(i)))}</td>${rowBtns(i.id)}</tr>`).join('');
   return `<div class="head"><div><h2>${t('incTitle')}</h2><p>${t('incDesc')}</p></div><div class="actions" style="margin:0"><button class="btn line" data-act="quick-income">${t('justCame')}</button><button class="btn" data-act="add-income">${t('addIncome')}</button></div></div>
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('hSource')}</th><th class="num">${t('hAmount')}</th><th>${t('hRepeats')}</th><th>${t('hNext')}</th><th class="num">${t('hPerMonth')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t('noInc')}</p>`}`;
 }
 
 function notes(){
   const N=[],{res,buf,moved,splitNow,exp}=P,{incM,expM,by}=monthly();
+  const mf=missingFx();if(mf.length)N.push(['bad',t('nFxT'),t('nFx',mf.map(esc).join(LANG==='ar'?'، ':', '))]);
   if(!res.days.length)return N;
   if(res.min<0){
     const gap=-res.min,neg=res.days.find(d=>d.bal<0);
@@ -697,10 +717,10 @@ function notes(){
     if(top&&top[1]/incM>.35)N.push(['warn',t('nTopT',esc(catLabel(top[0])),Math.round(top[1]/incM*100)),t('nTop')]);
   }
   const ds=debts().filter(d=>(+d.owed||0)>0).map(d=>({d,c:debtCalc(d)}));
-  ds.filter(x=>x.c.never).forEach(x=>N.push(['bad',t('nNeverT',esc(x.d.name)),t('nNever',money(x.c.minPay))]));
+  ds.filter(x=>x.c.never).forEach(x=>N.push(['bad',t('nNeverT',esc(x.d.name)),t('nNever',moneyC(x.c.minPay,icur(x.d)))]));
   const hi=ds.filter(x=>!x.c.never&&+x.d.apr>0&&x.c.months>1).sort((a,b)=>b.d.apr-a.d.apr)[0];
   if(hi){const step=Math.max(100,Math.round((+hi.d.payment||0)*.25/100)*100),c2=debtCalc(hi.d,step),sooner=hi.c.months-c2.months;
-    if(sooner>0)N.push(['info',t('nDebtT',esc(hi.d.name)),t('nDebt',+hi.d.apr,money(step),cnt(sooner,'month'))])}
+    if(sooner>0)N.push(['info',t('nDebtT',esc(hi.d.name)),t('nDebt',+hi.d.apr,moneyC(step,icur(hi.d)),cnt(sooner,'month'))])}
   const lump=exp.filter(e=>incM>0&&e.amount>=incM*.5&&diff(P.from,e.date)<=90).slice(0,3);
   if(lump.length)N.push(['warn',t('nLumpT'),lump.map(e=>`${label(e)}: ${money(e.amount)} ${t('on')} ${short(e.date)}`).join(LANG==='ar'?'؛ ':'; ')+'.']);
   return N;
@@ -712,7 +732,7 @@ function vPlan(){
   const rows=shown.map(r=>{const d=parse(r.date),mk=t('months')[d.getMonth()]+' '+d.getFullYear();let h='';if(mk!==last){last=mk;h=`<tr class="month"><td colspan="4">${mk}</td></tr>`}
     const tag=r.sign>0?'':r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:'';
     return h+`<tr><td>${t('wd')[d.getDay()]} ${short(r.date)}</td><td>${label(r)} ${tag}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num ${r.bal<0?'neg':r.bal<P.buf?'warnc':''}">${money(r.bal)}</td></tr>`}).join('');
-  const save=expenses().filter(e=>e.reducible&&active(e)).map(e=>({e,m:e.amount*perMonth(e)})).sort((a,b)=>b.m-a.m);
+  const save=expenses().filter(e=>e.reducible&&active(e)).map(e=>({e,m:cv(e.amount*perMonth(e),icur(e))})).sort((a,b)=>b.m-a.m);
   return `<div class="head"><div><h2>${t('planTitle')}</h2><p>${t('planDesc')}</p></div><button class="btn line" data-act="csv">${t('csvBtn')}</button></div>
   <div class="grid2"><div><h3 style="margin-bottom:12px">${t('whatToDo')}</h3><div class="notes">${notes().map(([c,a,p])=>`<div class="note ${c}"><b>${a}</b><p>${p}</p></div>`).join('')}</div>
   ${save.length?`<h3 style="margin:26px 0 10px">${t('cutBack')}</h3><div class="scroll"><table><thead><tr><th>${t('hExpense')}</th><th class="num">${t('hPerMonth')}</th><th class="num">${t('cut20')}</th></tr></thead><tbody>${save.map(s=>`<tr><td>${esc(s.e.name)}</td><td class="num">${money(s.m)}</td><td class="num pos">${money(s.m*.2*12)}</td></tr>`).join('')}</tbody></table></div>`:''}
@@ -780,9 +800,11 @@ function vSetup(){
     <h3 style="margin-bottom:12px">${t('start')}</h3>
     <div class="row"><div class="f"><label for="s_bal">${t('moneyNow',cur())}</label><input id="s_bal" type="number" value="${esc(s.balance)}"></div>
     <div class="f"><label for="s_buf">${t('safety',cur())}</label><input id="s_buf" type="number" value="${esc(s.buffer)}"><span class="hint">${t('safetyH')}</span></div></div>
-    <div class="row"><div class="f"><label for="s_cur">${t('currency')}</label><input id="s_cur" value="${esc(s.currency)}"></div>
+    <div class="row"><div class="f"><label for="s_cur">${t('curBase')}</label>${curSel('s_cur',s.currency)}</div>
     <div class="f"><label for="s_hor">${t('ahead')}</label><select id="s_hor">${[3,6,12,18,24,36].map(n=>`<option value="${n}" ${+s.horizon===n?'selected':''}>${t('nMonths',n)}</option>`).join('')}</select></div>
     <div class="f"><label for="s_lang">${t('language')}</label><select id="s_lang"><option value="en" ${LANG==='en'?'selected':''}>English</option><option value="ar" ${LANG==='ar'?'selected':''}>العربية</option></select></div></div>
+    <p class="hint" style="margin:-4px 0 0">${t('curBaseH')}</p>
+    ${fxBlock()}
     <h3 style="margin:22px 0 10px">${t('catsH')}</h3>
     <div class="scroll"><table><tbody>${catRows}</tbody></table></div>
     <div class="row" style="margin-top:12px;align-items:end"><div class="f" style="margin:0"><label for="s_newcat">${t('newCat')}</label><input id="s_newcat" placeholder="${esc(t('newCatPh'))}"></div><button class="btn line" data-act="addcat">${t('addCat')}</button></div>
@@ -796,11 +818,22 @@ function vSetup(){
   </div></div>`;
 }
 
+function fxBlock(){
+  const b=baseC(),man=st().fx||{};
+  const used=[...new Set([...Object.values(S.items).map(icur),...Object.keys(man)])].filter(c=>c!==b).sort();
+  const d=S.rates;
+  const src=d&&d.rates?`<p class="hint">${t('fxOnline',d.date?long(d.date):'—',esc(d.source||''))}</p>`:`<p class="hint">${t('fxNoOnline')}</p>`;
+  const rows=used.map(c=>{const o=onlineRate(c),m=+man[c]>0?+man[c]:null,r=m||o;
+    return `<tr><td style="white-space:nowrap"><bdi>${esc(t('fxOne',c))}</bdi></td><td><input class="catname" style="width:9em" type="number" step="any" min="0" data-fx="${esc(c)}" value="${r?+r.toPrecision(6):''}" aria-label="${esc(c)}"> <bdi>${esc(b)}</bdi></td>
+    <td class="small">${m?`<span class="pill wait">${t('fxMine')}</span>${o?` <button class="icon" data-act="fxauto" data-id="${esc(c)}">${t('fxUseOnline')}</button>`:''}`:o?`<span class="pill fix">${t('fxAuto')}</span>`:`<span class="pill moved">${t('fxMissing')}</span>`}</td></tr>`}).join('');
+  return `<h3 style="margin:22px 0 6px">${t('fxH')}</h3><p class="hint" style="margin:0">${t('fxDesc',esc(b))}</p>${src}
+  ${used.length?`<div class="scroll"><table><tbody>${rows}</tbody></table></div>`:`<p class="mut small">${t('fxNone')}</p>`}`;
+}
 function debtTable(){
   const L=debts();if(!L.length)return `<p class="mut small">${t('noDebt')}</p>`;
-  const rows=L.map(d=>{const c=debtCalc(d);return `<tr><td><b>${esc(d.name)}</b><br><span class="mut small">${esc(catLabel(d.cat||'debt'))}</span></td><td class="num">${money(+d.owed||0)}</td><td class="num"><bdi>${+d.apr||0}%</bdi></td><td class="num">${money(+d.payment||0)}</td>
-    <td style="white-space:nowrap">${c.never?`<span class="neg">${t('neverOff')}</span>`:c.end?`${short(c.end)} ${parse(c.end).getFullYear()}<br><span class="mut small">${t('monthsLeft',c.months)}</span>`:'—'}</td><td class="num">${c.never?'—':money(c.interest)}</td>${rowBtns(d.id)}</tr>`}).join('');
-  const owed=L.reduce((a,d)=>a+(+d.owed||0),0),pay=L.filter(debtOn).reduce((a,d)=>a+(+d.payment||0),0),cs=L.map(debtCalc);
+  const rows=L.map(d=>{const c=debtCalc(d);return `<tr><td><b>${esc(d.name)}</b><br><span class="mut small">${esc(catLabel(d.cat||'debt'))}</span></td><td class="num">${moneyC(+d.owed||0,icur(d))}</td><td class="num"><bdi>${+d.apr||0}%</bdi></td><td class="num">${moneyC(+d.payment||0,icur(d))}</td>
+    <td style="white-space:nowrap">${c.never?`<span class="neg">${t('neverOff')}</span>`:c.end?`${short(c.end)} ${parse(c.end).getFullYear()}<br><span class="mut small">${t('monthsLeft',c.months)}</span>`:'—'}</td><td class="num">${c.never?'—':moneyC(c.interest,icur(d))}</td>${rowBtns(d.id)}</tr>`}).join('');
+  const owed=L.reduce((a,d)=>a+cv(+d.owed||0,icur(d)),0),pay=L.filter(debtOn).reduce((a,d)=>a+cv(+d.payment||0,icur(d)),0),cs=L.map(debtCalc);
   const end=cs.some(c=>c.never)?null:cs.map(c=>c.end).filter(Boolean).sort().pop();
   return `<div class="scroll"><table class="stack"><thead><tr><th>${t('hItem')}</th><th class="num">${t('hOwed')}</th><th class="num">${t('hRate')}</th><th class="num">${t('hPay')}</th><th>${t('hPaidOff')}</th><th class="num">${t('hIntLeft')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="small" style="margin:8px 0 0"><b>${end?t('debtSum',money(owed),money(pay),long(end)):t('debtSumNever',money(owed),money(pay))}</b></p>`;
@@ -813,10 +846,11 @@ function openDebt(id,vals){
   $('sheet').innerHTML=`<div class="bar2"><h3 style="font-size:22px">${id?t('edEdit'):t('edAdd')} ${t('edDebt')}</h3><button class="icon" data-act="close">${t('close')}</button></div>
   <form id="ef" novalidate>
   <div class="f"><label for="e_name">${t('dName')}</label><input id="e_name" value="${esc(d.name)}" placeholder="${esc(t('phDebt'))}"></div>
-  <div class="row"><div class="f"><label for="e_owed">${t('dOwed',cur())}</label><input id="e_owed" type="number" inputmode="decimal" min="0" value="${esc(d.owed)}"></div>
+  <div class="row"><div class="f"><label for="e_owed">${t('dOwed')}</label><input id="e_owed" type="number" inputmode="decimal" min="0" value="${esc(d.owed)}"></div>
+  <div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',d.cur)}</div>
   <div class="f"><label for="e_cat">${t('category')}</label><select id="e_cat">${cats().map(c=>`<option value="${esc(c.id)}" ${(d.cat||'debt')===c.id?'selected':''}>${esc(catName(c))}</option>`).join('')}</select></div></div>
   <div class="row"><div class="f"><label for="e_apr">${t('dApr')}</label><input id="e_apr" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(d.apr)}"><span class="hint">${t('dAprH')}</span></div>
-  <div class="f"><label for="e_pay">${t('dPay',cur())}</label><input id="e_pay" type="number" inputmode="decimal" min="0" value="${esc(d.payment)}"></div>
+  <div class="f"><label for="e_pay">${t('hPay')}</label><input id="e_pay" type="number" inputmode="decimal" min="0" value="${esc(d.payment)}"></div>
   <div class="f"><label for="e_start">${t('dNext')}</label><input id="e_start" type="date" value="${esc(d.start)}"></div></div>
   <p class="preview" id="e_dprev"></p>
   <label class="chk"><input type="checkbox" id="e_inplan" ${d.inPlan!==false?'checked':''}> ${t('dInPlan')}</label>
@@ -829,15 +863,15 @@ function openDebt(id,vals){
 }
 function syncDebt(){
   const el=$('e_dprev');if(!el)return;
-  const d={owed:+$('e_owed').value||0,apr:+$('e_apr').value||0,payment:+$('e_pay').value||0,start:$('e_start').value||today()};
+  const cc=$('e_cur').value,d={owed:+$('e_owed').value||0,apr:+$('e_apr').value||0,payment:+$('e_pay').value||0,start:$('e_start').value||today()};
   if(!(d.owed>0&&d.payment>0)){el.innerHTML='';return}
   const c=debtCalc(d);
-  el.innerHTML=c.never?`<span class="neg">${t('dPrevNever',money(c.minPay))}</span>`:t('dPrev',cnt(c.months,'month'),long(c.end),money(c.interest));
+  el.innerHTML=c.never?`<span class="neg">${t('dPrevNever',moneyC(c.minPay,cc))}</span>`:t('dPrev',cnt(c.months,'month'),long(c.end),moneyC(c.interest,cc));
 }
 function saveDebt(){
   const name=$('e_name').value.trim(),owed=+$('e_owed').value,pay=+$('e_pay').value;
   if(!name||!(owed>0)||!(pay>0)){$('e_err').textContent=t('errDebt');return}
-  const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'debt',id:editor.id||'d'+uid(),name,owed,apr:Math.max(0,+$('e_apr').value||0),payment:pay,start:$('e_start').value||today(),cat:$('e_cat').value,inPlan:$('e_inplan').checked,note:$('e_note').value.trim()};
+  const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'debt',id:editor.id||'d'+uid(),name,cur:$('e_cur').value,owed,apr:Math.max(0,+$('e_apr').value||0),payment:pay,start:$('e_start').value||today(),cat:$('e_cat').value,inPlan:$('e_inplan').checked,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
 }
 function openEditor(kind,id,quick,vals){
@@ -850,7 +884,7 @@ function openEditor(kind,id,quick,vals){
   let h=`<div class="bar2"><h3 style="font-size:22px">${title}</h3><button class="icon" data-act="close">${t('close')}</button></div>
   <form id="ef" novalidate>
   <div class="f"><label for="e_name">${kind==='income'?t('whereFrom'):t('whatIs')}</label><input id="e_name" value="${esc(d.name)}" placeholder="${esc(kind==='income'?t('phInc'):t('phExp'))}"></div>
-  <div class="row"><div class="f"><label for="e_amt">${t('amount',cur())}</label><input id="e_amt" type="number" inputmode="decimal" min="0" value="${esc(d.amount)}"></div>`;
+  <div class="row"><div class="f"><label for="e_amt">${t('amt')}</label><input id="e_amt" type="number" inputmode="decimal" min="0" value="${esc(d.amount)}"></div><div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',d.cur)}</div>`;
   if(kind==='expense')h+=`<div class="f"><label for="e_cat">${t('category')}</label><select id="e_cat">${cats().map(c=>`<option value="${esc(c.id)}" ${d.cat===c.id?'selected':''}>${esc(catName(c))}</option>`).join('')}<option value="__new">${t('newCatOpt')}</option></select><input id="e_newcat" placeholder="${esc(t('catNamePh'))}" style="display:none"></div>`;
   h+=`</div><div class="row"><div class="f"><label for="e_freq">${t('repeats')}</label><select id="e_freq">${fq}</select></div><div class="f"><label for="e_start" id="e_startl">${d.freq==='once'?t('date'):t('firstDate')}</label><input id="e_start" type="date" value="${esc(d.start)}"></div><div class="f" id="e_endw"><label for="e_end">${t('ends')}</label><input id="e_end" type="date" value="${esc(d.end||'')}"></div></div>`;
   if(kind==='expense'){
@@ -883,7 +917,7 @@ function syncEditor(){
     const sp=document.querySelector('input[name=split]:checked')?.value;
     $('e_splitw').style.display=sp==='no'?'none':'flex';
     const a=+$('e_amt').value||0,n=Math.max(2,+$('e_parts').value||2),ev=Math.max(1,+$('e_every').value||1);
-    $('e_prev').textContent=sp==='no'||!a?'':t('prev',num(a/n),st().currency||'',n,ev===1?t('everyMonth'):t('everyM',ev),(n-1)*ev+1);
+    $('e_prev').textContent=sp==='no'||!a?'':t('prev',num(a/n),$('e_cur').value,n,ev===1?t('everyMonth'):t('everyM',ev),(n-1)*ev+1);
     $('e_maxd').disabled=!$('e_delay').checked;
   }
 }
@@ -894,7 +928,7 @@ function saveEditor(){
   const name=$('e_name').value.trim(),amt=+$('e_amt').value;
   if(!name||!(amt>0)){$('e_err').textContent=t('errName');return}
   const fq=$('e_freq').value;
-  const o={...(editor.id?S.items[editor.id]:{}),kind:editor.kind,id:editor.id||uid(),name,amount:amt,freq:fq,start:$('e_start').value||today(),end:fq==='once'?'':$('e_end').value,note:$('e_note').value.trim()};
+  const o={...(editor.id?S.items[editor.id]:{}),kind:editor.kind,id:editor.id||uid(),name,amount:amt,cur:$('e_cur').value,freq:fq,start:$('e_start').value||today(),end:fq==='once'?'':$('e_end').value,note:$('e_note').value.trim()};
   if(editor.kind==='expense'){
     let cat=$('e_cat').value;
     if(cat==='__new'){const nm=$('e_newcat').value.trim();if(!nm){$('e_err').textContent=t('errCat');return}
@@ -966,6 +1000,7 @@ document.addEventListener('click',e=>{
       const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
       loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items);$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
     case 'all':showAll=true;render();break;
+    case 'fxauto':{const fxm={...(st().fx||{})};delete fxm[id];put('settings',{...st(),fx:fxm});render();break}
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
   }
 });
@@ -987,7 +1022,8 @@ $('view').addEventListener('change',e=>{
   if(x.id==='s_lang'){x.blur();setLang(x.value);return}
   if(x.id==='s_bal')put('settings',{...s,balance:+x.value||0});
   else if(x.id==='s_buf')put('settings',{...s,buffer:+x.value||0});
-  else if(x.id==='s_cur')put('settings',{...s,currency:x.value.trim()||'EGP'});
+  else if(x.id==='s_cur'){put('settings',{...s,currency:x.value||'EGP'});render();return}
+  else if(x.dataset.fx){const v=+x.value,fxm={...(s.fx||{})};if(v>0)fxm[x.dataset.fx]=v;else delete fxm[x.dataset.fx];put('settings',{...s,fx:fxm});x.blur();render();return}
   else if(x.id==='s_hor')put('settings',{...s,horizon:+x.value});
   else if(x.dataset.cat){const nm=x.value.trim();if(nm)put('settings',{...s,cats:cats().map(c=>c.id===x.dataset.cat?{...c,name:nm}:c)})}
   else return;
