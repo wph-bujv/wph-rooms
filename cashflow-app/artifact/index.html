@@ -340,6 +340,7 @@ en:{
   zHawlHij:'Date your wealth reached the nisab (Hijri)',hDay:'Day',hMonth:'Month',hYear:'Year (AH)',zHawlG:'Same day in the Gregorian calendar',zHawlGH:'You can also pick the Gregorian date here, and the Hijri date fills in.',
   zHawlH2:'Zakat is due each year on the same Hijri date.',hBad:'This date does not exist. That Hijri month may have only 29 days.',
   cvTitle:'Date converter',cvG2H:'Gregorian → Hijri',cvH2G:'Hijri → Gregorian',cvGDate:'Gregorian date',cvNote:'Uses the Umm al-Qura calendar. The actual date may differ by a day where the month starts with moon sighting.',cvToday:t=>`Today is ${t}.`,
+  adjDefer:'Postpone it to the end',adjDeferH:'This installment is skipped now and one more is added after the last one.',adjDeferHD:'This payment is skipped now and the loan ends one month later. Interest keeps running for that month.',adjDeferT:'Postponed to the end',adjNewEnd:d=>`Last installment moves to ${d}.`,deferEndT:'Postponed installment',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -493,6 +494,7 @@ ar:{
   zHawlHij:'تاريخ ما مالك وصل النصاب (هجري)',hDay:'اليوم',hMonth:'الشهر',hYear:'السنة (هـ)',zHawlG:'نفس اليوم بالميلادي',zHawlGH:'تقدر كمان تختار التاريخ الميلادي هنا، والهجري يتملي لوحده.',
   zHawlH2:'الزكاة بتجب كل سنة في نفس التاريخ الهجري.',hBad:'التاريخ ده مش موجود. ممكن الشهر الهجري ده يكون 29 يوم بس.',
   cvTitle:'محوّل التاريخ',cvG2H:'ميلادي ← هجري',cvH2G:'هجري ← ميلادي',cvGDate:'التاريخ الميلادي',cvNote:'بيستخدم تقويم أم القرى. التاريخ الفعلي ممكن يفرق يوم في البلاد اللي بتبدأ الشهر برؤية الهلال.',cvToday:t=>`النهارده ${t}.`,
+  adjDefer:'أجّله للآخر',adjDeferH:'القسط ده مش هيتدفع دلوقتي، وهيتضاف قسط زيادة بعد آخر قسط.',adjDeferHD:'القسط ده مش هيتدفع دلوقتي، والقرض هيخلص بعد شهر زيادة. الفايدة بتفضل شغالة الشهر ده.',adjDeferT:'اتأجّل للآخر',adjNewEnd:d=>`آخر قسط هيبقى ${d}.`,deferEndT:'قسط متأجّل',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -591,12 +593,18 @@ function assetCosts(a){return (a.costs||[]).filter(c=>+c.amount>0).map((c,i)=>({
 const incomes=()=>[...Object.values(S.items).filter(i=>i.kind==='income'),...assets().flatMap(assetIncome)];
 const expenses=()=>[...Object.values(S.items).filter(i=>i.kind==='expense'),...assets().flatMap(assetCosts)];
 const debts=()=>Object.values(S.items).filter(i=>i.kind==='debt');
+const defDates=id=>{const A=(S.adjust&&S.adjust.map)||{};return Object.keys(A).filter(k=>k.slice(0,k.lastIndexOf('|'))===id&&A[k].defer).map(k=>k.slice(k.lastIndexOf('|')+1))};
+function occAdj(it,from,to){const D=defDates(it.id);if(!D.length||!it.end||it.freq==='once')return occ(it,from,to).map(d=>({d}));
+  const N=occ(it,it.start,it.end).length,f=step(it),at=i=>f.d?addDays(it.start,i*f.d):addMonths(it.start,i*(f.m||1)),ext=at(N-1+D.filter(x=>x<=it.end).length);
+  return occ({...it,end:ext},from,to).filter(d=>!D.includes(d)).map(d=>({d,extra:d>it.end}))}
+const endWith=(it,x)=>{const D=defDates(it.id).filter(d=>d<=it.end).length,N=occ(it,it.start,it.end).length,f=step(it),i=N-1+D+x;return f.d?addDays(it.start,i*f.d):addMonths(it.start,i*(f.m||1))};
 function debtCalc(d,extra=0){
   const i=(+d.apr||0)/1200,pay=(+d.payment||0)+extra,from=today();let bal=+d.owed||0,k=0,n=0,interest=0;const sched=[];
   const st0=d.start||from;while(addMonths(st0,k)<from&&k<1200)k++;
   if(bal<=0)return {sched,months:0,interest:0,end:null,never:false};
   if(pay<=bal*i+0.005)return {sched,months:Infinity,interest:Infinity,end:null,never:true,minPay:bal*i,k,st0};
-  while(bal>0.5&&n<600){const date=addMonths(st0,k+n),int=bal*i,p=Math.min(pay,bal+int);bal=bal+int-p;interest+=int;sched.push({date,amount:p});n++}
+  const DF=d.id?defDates(d.id):[];let m=0;
+  while(bal>0.5&&n<600&&m<700){const date=addMonths(st0,k+m),int=bal*i;m++;if(DF.includes(date)){bal+=int;interest+=int;continue}const p=Math.min(pay,bal+int);bal=bal+int-p;interest+=int;sched.push({date,amount:p});n++}
   return {sched,months:n,interest,end:sched.length?sched[sched.length-1].date:null,never:false};
 }
 const debtOn=d=>d.inPlan!==false&&(+d.owed||0)>0;
@@ -632,8 +640,8 @@ function plan(){
   const A=(S.adjust&&S.adjust.map)||{};
   const inc=[];incomes().forEach(it=>occ(it,from,to).forEach(d=>{const o=A[it.id+'|'+d];if(o&&o.skip)return;const dt=o&&o.date&&o.date>=from?o.date:d;if(dt>to)return;inc.push({date:dt,due:d,amount:o&&o.amount!=null?+o.amount:cv(+it.amount||0,icur(it)),name:it.name,sign:1,id:it.id,user:!!o,adjKey:it.id+'|'+d})}));
   let exp=[];
-  expenses().forEach(it=>occ(it,from,to).forEach(d=>{
-    const e={date:d,due:d,amount:cv(+it.amount||0,icur(it)),name:it.name,cat:it.cat,id:it.id,freq:it.freq,timing:it.timing||'fixed',maxDelay:+it.maxDelay||0,split:it.split||'no',parts:+it.parts||2,every:+it.every||1,reducible:!!it.reducible,sign:-1};
+  expenses().forEach(it=>occAdj(it,from,to).forEach(({d,extra})=>{
+    const e={deferEnd:!!extra,date:d,due:d,amount:cv(+it.amount||0,icur(it)),name:it.name,cat:it.cat,id:it.id,freq:it.freq,timing:it.timing||'fixed',maxDelay:+it.maxDelay||0,split:it.split||'no',parts:+it.parts||2,every:+it.every||1,reducible:!!it.reducible,sign:-1};
     const ak=it.id+'|'+d,o=A[ak];e.adjKey=ak;
     if(o){if(o.skip)return;if(o.amount!=null)e.amount=+o.amount;e.user=true;e.lock=true;e.timing='fixed';
       if(o.date&&o.date>=from)e.date=o.date;
@@ -643,7 +651,7 @@ function plan(){
   }));
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);let sc=c.sched;
     if(c.never){sc=[];for(let k=c.k;k<c.k+600;k++){const dt=addMonths(c.st0,k);if(dt>to)break;sc.push({date:dt,amount:+d.payment||0})}}
-    sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:cv(x.amount,icur(d)),name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true}))});
+    sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:cv(x.amount,icur(d)),name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true,adjKey:d.id+'|'+x.date}))});
   const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,k=0;d<=to&&k<5;k++,d=zAnniv(zz,zc.next,k))if(d>=from)exp.push({date:d,due:d,amount:zc.zakat,name:'Zakat',cat:'zakat',timing:'fixed',split:'no',sign:-1})}
   const r=rt();
   if(r.addToPlan&&+r.monthly>0){for(let d=addMonths(from.slice(0,8)+'01',1);d<=to;d=addMonths(d,1))exp.push({date:d,due:d,amount:+r.monthly,name:'Retirement saving',cat:'retire',timing:'fixed',split:'no',sign:-1})}
@@ -938,7 +946,7 @@ function vPlan(){
   let last='';
   const lim=addMonths(P.from,3),allRows=P.res.rows,shown=showAll?allRows:allRows.filter(r=>r.date<=lim);
   const rows=shown.map(r=>{const d=parse(r.date),mk=t('months')[d.getMonth()]+' '+d.getFullYear();let h='';if(mk!==last){last=mk;h=`<tr class="month"><td colspan="4">${mk}</td></tr>`}
-    const tag=r.userSplit?`<span class="pill inst">${t('adjSplitT')}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.sign>0?'':r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:'';
+    const tag=r.deferEnd?`<span class="pill moved">${t('deferEndT')}</span>`:r.userSplit?`<span class="pill inst">${t('adjSplitT')}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.sign>0?'':r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:'';
     return h+`<tr><td>${t('wd')[d.getDay()]} ${short(r.date)}</td><td>${label(r)} ${tag}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num ${r.bal<0?'neg':r.bal<P.buf?'warnc':''}">${money(r.bal)}</td></tr>`}).join('');
   const save=expenses().filter(e=>e.reducible&&active(e)).map(e=>({e,m:cv(e.amount*perMonth(e),icur(e))})).sort((a,b)=>b.m-a.m);
   return `<div class="head"><div><h2>${t('planTitle')}</h2><p>${t('planDesc')}</p></div><button class="btn line" data-act="csv">${t('csvBtn')}</button></div>
@@ -1061,11 +1069,11 @@ function monthsData(){
 }
 let mSel='';
 const adjMap=()=>((S.adjust&&S.adjust.map)||{});
-function adjText(o){const L=[];if(o.skip)L.push(t('adjSkipT'));if(o.date)L.push(t('adjToT',long(o.date)));if(+o.parts>1)L.push(t('adjSplitN',o.parts,perText(+o.every||1)));if(o.amount!=null)L.push(t('adjAmtT',money(+o.amount)));return L.join(' · ')}
+function adjText(o){const L=[];if(o.defer)L.push(t('adjDeferT'));if(o.skip)L.push(t('adjSkipT'));if(o.date)L.push(t('adjToT',long(o.date)));if(+o.parts>1)L.push(t('adjSplitN',o.parts,perText(+o.every||1)));if(o.amount!=null)L.push(t('adjAmtT',money(+o.amount)));return L.join(' · ')}
 function monthDetail(m){
   const mname=t('months')[parse(m.key+'-01').getMonth()]+' '+m.key.slice(0,4);
   const canAdj=r=>r.adjKey&&!(r.part&&!r.userSplit);
-  const row=r=>{const tag=r.userSplit?`<span class="pill inst">${t('adjSplitT')} ${r.idx}/${r.of}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:'';
+  const row=r=>{const tag=r.deferEnd?`<span class="pill moved">${t('deferEndT')}</span>`:r.userSplit?`<span class="pill inst">${t('adjSplitT')} ${r.idx}/${r.of}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:'';
     return `<tr><td style="white-space:nowrap">${short(r.date)}</td><td><b>${esc(itemName(r))}</b> ${tag}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num">${canAdj(r)?`<button class="icon" data-act="adj" data-id="${esc(r.adjKey)}">${t('adj')}</button>`:''}</td></tr>`};
   const inc=m.rows.filter(r=>r.sign>0),out=m.rows.filter(r=>r.sign<0);
   const ch=Object.entries(adjMap()).filter(([k])=>k.split('|')[1].slice(0,7)===m.key);
@@ -1078,18 +1086,18 @@ function monthDetail(m){
    ${ch.length?`<h3 style="margin:18px 0 8px">${t('mdChanged')}</h3><div class="scroll"><table><tbody>${ch.map(([k,o])=>`<tr><td><b>${esc(o.n||'')}</b><br><span class="mut small">${short(k.split('|')[1])}</span></td><td class="small">${adjText(o)}</td><td class="num"><button class="icon" data-act="adj" data-id="${esc(k)}">${t('adj')}</button> <button class="icon" data-act="adj-reset" data-id="${esc(k)}">${t('adjReset')}</button></td></tr>`).join('')}</tbody></table></div>`:''}
   </section>`;
 }
-function findOcc(key){const [id,d]=[key.slice(0,key.lastIndexOf('|')),key.slice(key.lastIndexOf('|')+1)];const it=[...incomes(),...expenses()].find(x=>x.id===id);return it?{it,d,amount:cv(+it.amount||0,icur(it))}:null}
+function findOcc(key){const [id,d]=[key.slice(0,key.lastIndexOf('|')),key.slice(key.lastIndexOf('|')+1)];const it=[...incomes(),...expenses()].find(x=>x.id===id);if(it)return {it,d,amount:cv(+it.amount||0,icur(it))};const db=debts().find(x=>x.id===id);return db?{it:{...db,kind:'debt'},d,amount:cv(+db.payment||0,icur(db)),debt:true}:null}
 function openAdj(key,vals){
   const f=findOcc(key);if(!f)return;const o=adjMap()[key]||{};
   editor={kind:'adj',id:key,quick:false};
-  const mode=o.skip?'skip':+o.parts>1?'split':o.date?'move':'keep',isInc=f.it.kind==='income';
+  const mode=o.defer?'defer':o.skip?'skip':+o.parts>1?'split':o.date?'move':'keep',isInc=f.it.kind==='income'||f.debt,canDef=f.debt||(!isInc&&f.it.end&&f.it.freq!=='once');
   const opt=(v,l,extra='')=>`<label class="opt"><input type="radio" name="adjm" id="j_${v}" value="${v}" ${mode===v?'checked':''}><div><b>${l}</b>${extra}</div></label>`;
   $('sheet').innerHTML=`<div class="bar2"><h3 style="font-size:22px">${t('adjTitle')}</h3><button class="icon" data-act="close">${t('close')}</button></div>
   <form id="ef" novalidate><p style="margin:0 0 12px"><b>${esc(f.it.name)}</b><br><span class="mut">${t('adjOrig',long(f.d),money(f.amount))}</span></p>
-  <div class="opts" style="margin-bottom:14px">${opt('keep',t('adjKeep'))}${opt('move',t('adjMove'),`<div class="sub"><input id="j_date" type="date" style="width:auto" min="${today()}" value="${esc(o.date||f.d)}"></div>`)}
+  <div class="opts" style="margin-bottom:14px">${opt('keep',t('adjKeep'))}${canDef?opt('defer',t('adjDefer'),`<div class="sub small">${f.debt?t('adjDeferHD'):t('adjDeferH')} <span id="j_newend">${!f.debt?t('adjNewEnd',long(endWith(f.it,o.defer?0:1))):''}</span></div>`):''}${f.debt?'</div>':''}${f.debt?'':opt('move',t('adjMove'),`<div class="sub"><input id="j_date" type="date" style="width:auto" min="${today()}" value="${esc(o.date||f.d)}"></div>`)}
   ${isInc?'':opt('split',t('adjSplit'),`<div class="sub">${t('splitInto')} <input id="j_parts" type="number" min="2" value="${esc(o.parts||3)}"> ${t('instWord')} <input id="j_every" type="number" min="1" value="${esc(o.every||1)}"> ${t('monthsW')}</div>`)}
-  ${opt('skip',t('adjSkip'))}</div>
-  <div class="f"><label for="j_amt">${t('adjAmt',cur())}</label><input id="j_amt" type="number" inputmode="decimal" min="0" value="${o.amount!=null?esc(o.amount):Math.round(f.amount)}"><span class="hint">${t('adjAmtH')}</span></div>
+  ${f.debt?'':`${opt('skip',t('adjSkip'))}</div>
+  <div class="f"><label for="j_amt">${t('adjAmt',cur())}</label><input id="j_amt" type="number" inputmode="decimal" min="0" value="${o.amount!=null?esc(o.amount):Math.round(f.amount)}"><span class="hint">${t('adjAmtH')}</span></div>`}<input type="hidden" id="j_adj">
   <p class="neg small" id="e_err" role="alert"></p>
   <div class="foot">${adjMap()[key]?`<button type="button" class="btn line" data-act="adj-reset" data-id="${esc(key)}">${t('adjReset')}</button>`:''}<button type="button" class="btn line" data-act="close">${t('cancel')}</button><button type="submit" class="btn">${t('save')}</button></div></form>`;
   $('ov').hidden=false;
@@ -1098,12 +1106,13 @@ function openAdj(key,vals){
 }
 function saveAdj(){
   const key=editor.id,f=findOcc(key);if(!f)return closeEditor();
-  const mode=document.querySelector('input[name=adjm]:checked')?.value||'keep',amt=+$('j_amt').value;
+  const mode=document.querySelector('input[name=adjm]:checked')?.value||'keep',amt=+($('j_amt')?.value||0);
   const o={n:f.it.name};
   if(mode==='skip')o.skip=true;
+  if(mode==='defer')o.defer=true;
   if(mode==='move'){const d=$('j_date').value;if(!d||d<today()){$('e_err').textContent=t('adjNoPast');return}if(d!==f.d)o.date=d}
   if(mode==='split'){o.parts=Math.max(2,+$('j_parts').value||2);o.every=Math.max(1,+$('j_every').value||1)}
-  if(mode!=='skip'&&$('j_amt').value!==''&&Math.abs(amt-f.amount)>=.5)o.amount=amt;
+  if(mode!=='skip'&&mode!=='defer'&&$('j_amt')&&$('j_amt').value!==''&&Math.abs(amt-f.amount)>=.5)o.amount=amt;
   const map={...adjMap()};if(Object.keys(o).length>1)map[key]=o;else delete map[key];
   put('adjust',{kind:'adjust',map});closeEditor();toast(t('tSaved'));render();
 }
@@ -1264,7 +1273,7 @@ function fiveCalc(){
   const idx=d=>{let lo=0,hi=59;while(lo<hi){const md=(lo+hi+1)>>1;if(B[md]<=d)lo=md;else hi=md-1}return lo};
   const inM=Array(60).fill(0),outM=Array(60).fill(0),g=(p,k)=>Math.pow(1+(+p||0)/100,Math.floor(k/12));
   incomes().forEach(it=>occ(it,T0,end).forEach(d=>{const k=idx(d);inM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.incG,k))}));
-  expenses().forEach(it=>occ(it,T0,end).forEach(d=>{const k=idx(d);outM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.expG,k))}));
+  expenses().forEach(it=>occAdj(it,T0,end).forEach(({d})=>{const k=idx(d);outM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.expG,k))}));
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);if(c.never){for(let k=0;k<60;k++)outM[k]+=cv(+d.payment||0,icur(d))}else c.sched.forEach(x=>{if(x.date>=T0&&x.date<=end)outM[idx(x.date)]+=cv(x.amount,icur(d))})});
   const r=rt(),rmo=r.addToPlan?+r.monthly||0:0;for(let k=0;k<60;k++)outM[k]+=rmo;
   const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,j=0;d<=end&&j<6;j++,d=zAnniv(zz,zc.next,j))if(d>=T0)outM[idx(d)]+=zc.zakat}
@@ -1444,7 +1453,7 @@ function openEditor(kind,id,quick,vals){
   setTimeout(()=>{if(!vals)$('e_name')?.focus()},30);
 }
 function syncEditor(){
-  if($('j_amt')){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked));return}
+  if($('j_adj')){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked));return}
   if($('a_type')){if(!$('a_ret').value){const tmp={type:$('a_type').value,hasInc:$('a_hasInc').value==='yes',incAmt:+$('a_incAmt').value||0};$('a_ret').options[0].textContent='— '+({income:t('aRetInc'),capital:t('aRetCap'),none:t('aRetNone')})[aRet(tmp)]}
     $('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
   if($('e_owed'))return syncDebt();
