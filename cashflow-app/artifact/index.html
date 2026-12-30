@@ -151,6 +151,8 @@ select[data-bst]{min-height:40px;border:1px solid var(--line);border-radius:8px;
 .mcell.warn{background:light-dark(#fff1d9,#3a2c12);color:var(--warn)}
 .mcell.bad{background:light-dark(#ffe2dc,#4a1f18);color:var(--coralInk)}
 .mcell.sel{box-shadow:inset 0 0 0 3px currentColor}
+.netbox{margin-top:18px;padding:14px 18px}.netbox .big{font-size:clamp(26px,3.4vw,36px)}
+tfoot td{border-bottom:0;border-top:2px solid var(--line)}
 .mdet{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 26px;scroll-margin-top:70px}
 .mcell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -315,7 +317,7 @@ en:{
   bQ1:'How can I cover this month’s gap?',bQ2:'What should I cut first?',bQ3:'Is a loan or selling an asset better here?',bQ4:'How do I avoid this next year?',
   bThinking:'Thinking…',bClear:'Clear discussion',bNoAI:'Discussion with Claude isn’t available in this view. The ideas still work.',bErr:'Claude could not answer right now. Try again in a moment.',bYou:'You',bClaude:'Claude',bPinned:'Added to my ideas',
   mdTitle:m=>`${m} in detail`,mdHint:'Click Adjust on any payment to change it for this month only. Your other months stay as they are.',mdIncome:'Coming in',mdOut:'Going out',mdNone:'Nothing this month.',
-  mdNet:'Net this month',mdAddInc:'Add income to this month',mdAddExp:'Add expense to this month',mdChanged:'Changed by you',mdClose:'Close details',details:'Details',
+  mdNet:'Net this month',mdTotInc:'Total income',mdTotOut:'Total expenses',mdSurplus:'Surplus',mdDeficit:'Deficit',mdEven:'Break-even',mdNetCalc:(a,b)=>`${a} income − ${b} expenses`,mdDip:(m,d)=>`Note: your balance still dips to ${m} on ${d}, because some payments come before the income.`,mdAddInc:'Add income to this month',mdAddExp:'Add expense to this month',mdChanged:'Changed by you',mdClose:'Close details',details:'Details',
   adj:'Adjust',adjTitle:'Adjust this payment',adjOrig:(d,m)=>`Due ${d} · ${m}`,adjKeep:'Keep it on its date',adjMove:'Move it to another date',adjSplit:'Split it into installments',adjSkip:'Skip it this time',
   adjAmt:c=>`Amount for this time only (${c})`,adjAmtH:'Leave as is to keep the usual amount.',adjReset:'Back to original',adjNoPast:'Pick a date from today on.',
   adjMovedT:d=>`Moved by you from ${d}`,adjSplitT:'Your installment',adjSkipT:'Skipped',adjAmtT:m=>`Amount changed to ${m}`,adjToT:d=>`Moved to ${d}`,adjSplitN:(n,e)=>`Split into ${n} installments, ${e}`,
@@ -453,7 +455,7 @@ ar:{
   bQ1:'أغطي عجز الشهر ده إزاي؟',bQ2:'أقلل إيه الأول؟',bQ3:'القرض أحسن ولا بيع أصل هنا؟',bQ4:'أتجنب ده السنة الجاية إزاي؟',
   bThinking:'بيفكر…',bClear:'امسح النقاش',bNoAI:'النقاش مع Claude مش متاح هنا. الأفكار شغالة عادي.',bErr:'Claude مقدرش يرد دلوقتي. جرّب تاني كمان شوية.',bYou:'انت',bClaude:'Claude',bPinned:'اتضافت لأفكاري',
   mdTitle:m=>`تفاصيل ${m}`,mdHint:'دوس «تعديل» على أي دفعة عشان تغيّرها في الشهر ده بس. باقي الشهور زي ما هي.',mdIncome:'داخل',mdOut:'خارج',mdNone:'مفيش حاجة الشهر ده.',
-  mdNet:'صافي الشهر',mdAddInc:'ضيف دخل للشهر ده',mdAddExp:'ضيف مصروف للشهر ده',mdChanged:'غيّرتها انت',mdClose:'اقفل التفاصيل',details:'التفاصيل',
+  mdNet:'صافي الشهر',mdTotInc:'إجمالي الدخل',mdTotOut:'إجمالي المصروفات',mdSurplus:'زيادة',mdDeficit:'عجز',mdEven:'متعادل',mdNetCalc:(a,b)=>`${a} دخل − ${b} مصروفات`,mdDip:(m,d)=>`ملاحظة: رصيدك بينزل لـ ${m} يوم ${d}، لأن فيه مدفوعات بتيجي قبل الدخل.`,mdAddInc:'ضيف دخل للشهر ده',mdAddExp:'ضيف مصروف للشهر ده',mdChanged:'غيّرتها انت',mdClose:'اقفل التفاصيل',details:'التفاصيل',
   adj:'تعديل',adjTitle:'عدّل الدفعة دي',adjOrig:(d,m)=>`ميعادها ${d} · ${m}`,adjKeep:'خليها في ميعادها',adjMove:'انقلها لتاريخ تاني',adjSplit:'قسّطها',adjSkip:'شيلها المرة دي',
   adjAmt:c=>`المبلغ للمرة دي بس (${c})`,adjAmtH:'سيبه زي ما هو عشان يفضل المبلغ المعتاد.',adjReset:'رجّعها زي ما كانت',adjNoPast:'اختار تاريخ من النهارده أو بعده.',
   adjMovedT:d=>`نقلتها من ${d}`,adjSplitT:'قسطك',adjSkipT:'اتشالت',adjAmtT:m=>`المبلغ بقى ${m}`,adjToT:d=>`اتنقلت لـ ${d}`,adjSplitN:(n,e)=>`اتقسّطت على ${n} أقساط، ${e}`,
@@ -1021,12 +1023,12 @@ function monthDetail(m){
     return `<tr><td style="white-space:nowrap">${short(r.date)}</td><td><b>${esc(itemName(r))}</b> ${tag}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num">${canAdj(r)?`<button class="icon" data-act="adj" data-id="${esc(r.adjKey)}">${t('adj')}</button>`:''}</td></tr>`};
   const inc=m.rows.filter(r=>r.sign>0),out=m.rows.filter(r=>r.sign<0);
   const ch=Object.entries(adjMap()).filter(([k])=>k.split('|')[1].slice(0,7)===m.key);
-  const tbl=(L)=>L.length?`<div class="scroll"><table><tbody>${L.map(row).join('')}</tbody></table></div>`:`<p class="mut small">${t('mdNone')}</p>`;
+  const tbl=(L,lbl,tot,cls)=>L.length?`<div class="scroll"><table><tbody>${L.map(row).join('')}</tbody><tfoot><tr><td></td><td><b>${lbl}</b></td><td class="num ${cls}"><b>${money(tot)}</b></td><td></td></tr></tfoot></table></div>`:`<p class="mut small">${t('mdNone')}</p>`;
   const first=m.key+'-01'<today()?today():m.key+'-01';
   return `<section class="mdet" id="mdet"><div class="head" style="margin-bottom:8px"><div><h3>${t('mdTitle',mname)}</h3><p class="small">${t('mdHint')}</p></div><button class="icon" data-act="mclose">${t('mdClose')}</button></div>
-   <div class="kv" style="margin:8px 0 14px"><div><b class="pos">${money(m.inc)}</b><span>${t('mdIncome')}</span></div><div><b>${money(m.out)}</b><span>${t('mdOut')}</span></div><div><b class="${m.inc-m.out<0?'neg':''}">${money(m.inc-m.out,true)}</b><span>${t('mdNet')}</span></div><div><b class="${m.low<0?'neg':m.low<P.buf?'warnc':''}">${money(m.low)}</b><span>${t('mLow')} · ${short(m.lowDate)}</span></div></div>
-   <div class="grid2"><div><h3 style="margin-bottom:8px">${t('mdIncome')}</h3>${tbl(inc)}<button class="btn line" style="margin-top:10px" data-act="m-add-inc" data-id="${first}">${t('mdAddInc')}</button></div>
-   <div><h3 style="margin-bottom:8px">${t('mdOut')}</h3>${tbl(out)}<button class="btn line" style="margin-top:10px" data-act="m-add-exp" data-id="${first}">${t('mdAddExp')}</button></div></div>
+   <div class="grid2"><div><h3 style="margin-bottom:8px">${t('mdIncome')}</h3>${tbl(inc,t('mdTotInc'),m.inc,'pos')}<button class="btn line" style="margin-top:10px" data-act="m-add-inc" data-id="${first}">${t('mdAddInc')}</button></div>
+   <div><h3 style="margin-bottom:8px">${t('mdOut')}</h3>${tbl(out,t('mdTotOut'),m.out,'')}<button class="btn line" style="margin-top:10px" data-act="m-add-exp" data-id="${first}">${t('mdAddExp')}</button></div></div>
+   ${(()=>{const n=m.inc-m.out,k=Math.round(n)>0?'good':Math.round(n)<0?'bad':'info';return `<div class="note ${k} netbox"><span class="small">${t('mdNet')}</span><div class="big ${n<0?'neg':n>0?'pos':''}">${n>0?t('mdSurplus'):n<0?t('mdDeficit'):t('mdEven')} ${money(Math.abs(n))}</div><p class="small mut" style="margin:2px 0 0">${t('mdNetCalc',money(m.inc),money(m.out))}</p>${m.low<0?`<p class="small" style="margin:6px 0 0">${t('mdDip',money(m.low),long(m.lowDate))}</p>`:''}</div>`})()}
    ${ch.length?`<h3 style="margin:18px 0 8px">${t('mdChanged')}</h3><div class="scroll"><table><tbody>${ch.map(([k,o])=>`<tr><td><b>${esc(o.n||'')}</b><br><span class="mut small">${short(k.split('|')[1])}</span></td><td class="small">${adjText(o)}</td><td class="num"><button class="icon" data-act="adj" data-id="${esc(k)}">${t('adj')}</button> <button class="icon" data-act="adj-reset" data-id="${esc(k)}">${t('adjReset')}</button></td></tr>`).join('')}</tbody></table></div>`:''}
   </section>`;
 }
