@@ -138,6 +138,12 @@ td.num:last-child{white-space:nowrap}
 .kv div span{font-size:13px;color:var(--mut)}
 #rchart{height:240px;margin-top:10px;direction:ltr}
 #rchart svg{display:block;width:100%;height:100%}
+/* chat */
+select[data-bst]{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:15px;background:var(--bg)}
+.msgs{display:grid;gap:10px;max-height:520px;overflow:auto;padding:2px}
+.msg{padding:10px 14px;border-radius:12px;background:var(--soft)}
+.msg.user{background:light-dark(#e6f5c8,#22381a)}
+.msg .mt{white-space:pre-wrap;margin-top:2px}
 /* month strip */
 .mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:22px}
 .mcell{display:block;border:0;cursor:pointer;text-align:start;font:inherit;color:var(--ok);border-radius:10px;padding:8px 10px;min-height:56px;background:light-dark(#e3f3ea,#143a2d)}
@@ -166,6 +172,7 @@ td.num:last-child{white-space:nowrap}
   <button class="tab" data-v="plan">Payment plan</button>
   <button class="tab" data-v="retirement">Retirement</button>
   <button class="tab" data-v="zakat">Zakat</button>
+  <button class="tab" data-v="ideas">Brainstorm</button>
   <button class="tab" data-v="setup">Setup &amp; data</button>
 </nav>
 
@@ -184,7 +191,7 @@ try{const l=localStorage.getItem(LK);if(l==='ar'||l==='en')LANG=l}catch(e){}
 const TX={
 en:{
   brand:'Cash flow plan',switchTo:'العربية',
-  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_months:'Month by month',tab_assets:'Assets',tab_debts:'Debts',tab_zakat:'Zakat',tab_setup:'Setup & data',
+  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_months:'Month by month',tab_assets:'Assets',tab_debts:'Debts',tab_zakat:'Zakat',tab_ideas:'Brainstorm',tab_setup:'Setup & data',
   loading:'Loading your plan…',loadErr:'Your saved plan could not be loaded.',loadSlow:'This is taking longer than usual.',loadWait:' You can keep waiting, or use the planner in this browser only.',fetching:'Fetching what you saved last time.',useLocal:'Use in this browser only',
   emptyH:'See every payment coming, and when you can afford it.',
   emptyP:'Add what comes in and what goes out. Mark which expenses must be paid on the day, which can wait, and which can be split into installments. The plan reschedules the flexible ones so your balance never runs dry, and the Retirement tab sets a goal for later life.',
@@ -295,6 +302,16 @@ en:{
   pickCur:'Your main currency',pickCurH:'The plan and its totals are shown in this currency. You can change it any time in Setup.',
   tCurConv:(o,n,r)=>`Main currency is now ${n}. Your starting money, safety limit, retirement and zakat amounts were converted at 1 ${o} = ${r} ${n}.`,
   tCurNoRate:(o,n)=>`Main currency is now ${n}. There is no ${o}→${n} rate, so your starting money, retirement and zakat numbers were kept as they were. Check them in Setup.`,
+  bTitle:'Brainstorm',bDesc:'Pick a month and work out how to cover it: ideas from your own numbers, your list of solutions, and a discussion with Claude.',
+  bMonth:'Month',bGapShort:(m,d)=>`Shortfall: you need ${m} more by ${d}.`,bGapTight:(m,d)=>`Tight: ${m} under your safety limit on ${d}.`,bGapOk:'This month is fine. You can still plan ahead here.',
+  bAuto:'Ideas from your numbers',bNoAuto:'No automatic ideas for this month.',bAdd:'Add to my ideas',
+  iDelay:(n,d)=>`Ask to pay “${n}” later, after your income on ${d}.`,iSplit:(n,k)=>`Pay “${n}” in ${k} installments.`,iCut:(n)=>`Cut “${n}” by 20% this month.`,
+  iBring:(n,d)=>`Ask to receive “${n}” earlier (now expected ${d}).`,iAsset:n=>`Use part of “${n}” for a short time, then put it back.`,iRent:n=>`Ask the tenant of “${n}” to pay a month in advance.`,iBuf:'Lower your safety limit for this month only.',iSide:'Take on one extra job or freelance task this month.',iSell:'Sell something you no longer use.',
+  bMine:'My ideas',bMineH:'Write a solution and how much it brings. The total is compared with the gap.',bIdea:'Idea',bAmt:'Amount',bAddIdea:'Add',bCover:(a,g)=>`Your ideas cover ${a} of ${g}.`,bCoverAll:a=>`Your ideas cover the gap, with ${a} to spare.`,bNoMine:'No ideas yet.',
+  sTry:'To try',sDone:'Done',sNo:'Not possible',
+  bChat:'Discuss with Claude',bChatH:'Claude sees a summary of your plan: totals, this month’s payments, debts and assets.',bAsk:'Ask',bPh:'For example: how can I cover this month without a loan?',
+  bQ1:'How can I cover this month’s gap?',bQ2:'What should I cut first?',bQ3:'Is a loan or selling an asset better here?',bQ4:'How do I avoid this next year?',
+  bThinking:'Thinking…',bClear:'Clear discussion',bNoAI:'Discussion with Claude isn’t available in this view. The ideas still work.',bErr:'Claude could not answer right now. Try again in a moment.',bYou:'You',bClaude:'Claude',bPinned:'Added to my ideas',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -307,7 +324,7 @@ en:{
 },
 ar:{
   brand:'خطة التدفق النقدي',switchTo:'English',
-  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_months:'شهر بشهر',tab_assets:'الأصول',tab_debts:'الديون',tab_zakat:'الزكاة',tab_setup:'الإعدادات والبيانات',
+  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_months:'شهر بشهر',tab_assets:'الأصول',tab_debts:'الديون',tab_zakat:'الزكاة',tab_ideas:'عصف ذهني',tab_setup:'الإعدادات والبيانات',
   loading:'جاري تحميل خطتك…',loadErr:'تعذّر تحميل خطتك المحفوظة.',loadSlow:'التحميل بياخد وقت أطول من المعتاد.',loadWait:' تقدر تستنى، أو تستخدم الخطة في المتصفح ده بس.',fetching:'بنجيب آخر حاجة حفظتها.',useLocal:'استخدمها في المتصفح ده بس',
   emptyH:'شوف كل مدفوعاتك الجاية، وإمتى تقدر تدفعها.',
   emptyP:'سجّل اللي داخل لك واللي خارج منك. حدّد أي مصروف لازم يتدفع في ميعاده، وأي مصروف ممكن يستنى، وأيه اللي ممكن يتقسّط. الخطة بتعيد جدولة المصروفات المرنة عشان رصيدك ما يخلصش، وتبويب التقاعد بيحدد لك هدف للمستقبل.',
@@ -418,6 +435,16 @@ ar:{
   pickCur:'عملتك الأساسية',pickCurH:'الخطة وإجمالياتها بتظهر بالعملة دي. تقدر تغيّرها في أي وقت من الإعدادات.',
   tCurConv:(o,n,r)=>`العملة الأساسية بقت ${n}. الفلوس اللي معاك وحد الأمان وأرقام التقاعد والزكاة اتحوّلوا بسعر 1 ${o} = ${r} ${n}.`,
   tCurNoRate:(o,n)=>`العملة الأساسية بقت ${n}. مفيش سعر صرف من ${o} لـ ${n}، فالفلوس اللي معاك وأرقام التقاعد والزكاة فضلت زي ما هي. راجعها في الإعدادات.`,
+  bTitle:'عصف ذهني',bDesc:'اختار شهر وفكّر إزاي تغطيه: أفكار من أرقامك، وقايمة حلولك، ونقاش مع Claude.',
+  bMonth:'الشهر',bGapShort:(m,d)=>`عجز: محتاج ${m} زيادة قبل ${d}.`,bGapTight:(m,d)=>`على الحافة: تحت حد الأمان بـ ${m} يوم ${d}.`,bGapOk:'الشهر ده تمام. تقدر برضه تخطط من هنا.',
+  bAuto:'أفكار من أرقامك',bNoAuto:'مفيش أفكار تلقائية للشهر ده.',bAdd:'ضيفها لأفكاري',
+  iDelay:(n,d)=>`اطلب تأجيل «${n}» لبعد ما الدخل ينزل يوم ${d}.`,iSplit:(n,k)=>`ادفع «${n}» على ${k} أقساط.`,iCut:(n)=>`قلّل «${n}» 20% الشهر ده.`,
+  iBring:(n,d)=>`اطلب تستلم «${n}» بدري (ميعاده ${d}).`,iAsset:n=>`استخدم جزء من «${n}» لفترة قصيرة وبعدين رجّعه.`,iRent:n=>`اطلب من مستأجر «${n}» يدفع شهر مقدم.`,iBuf:'قلّل حد الأمان للشهر ده بس.',iSide:'خد شغلانة إضافية أو مشروع فريلانس الشهر ده.',iSell:'بيع حاجة مبقتش بتستخدمها.',
+  bMine:'أفكاري',bMineH:'اكتب الحل وهيجيب قد إيه. المجموع بيتقارن بالعجز.',bIdea:'الفكرة',bAmt:'المبلغ',bAddIdea:'إضافة',bCover:(a,g)=>`أفكارك بتغطي ${a} من ${g}.`,bCoverAll:a=>`أفكارك بتغطي العجز، وفاضل ${a} زيادة.`,bNoMine:'لسه مفيش أفكار.',
+  sTry:'هجرّبها',sDone:'اتعملت',sNo:'مش ممكنة',
+  bChat:'ناقش مع Claude',bChatH:'Claude بيشوف ملخص خطتك: الإجماليات، ومدفوعات الشهر ده، والديون، والأصول.',bAsk:'اسأل',bPh:'مثلًا: أغطي الشهر ده إزاي من غير قرض؟',
+  bQ1:'أغطي عجز الشهر ده إزاي؟',bQ2:'أقلل إيه الأول؟',bQ3:'القرض أحسن ولا بيع أصل هنا؟',bQ4:'أتجنب ده السنة الجاية إزاي؟',
+  bThinking:'بيفكر…',bClear:'امسح النقاش',bNoAI:'النقاش مع Claude مش متاح هنا. الأفكار شغالة عادي.',bErr:'Claude مقدرش يرد دلوقتي. جرّب تاني كمان شوية.',bYou:'انت',bClaude:'Claude',bPinned:'اتضافت لأفكاري',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -468,7 +495,7 @@ const DEFAULT_CATS=['car','home','util','edu','health','food','trans','family','
 const PAL=['#00463c','#ff6f59','#2a7de1','#e0a100','#7b5cd6','#1f9d73','#d4477a','#5b6b73','#0b8fa8','#a86b2d','#4e8a2f','#8a8f98','#c2185b','#00897b','#6d4c41'];
 const defSettings=()=>({kind:'settings',currency:'EGP',balance:0,buffer:0,horizon:12,lang:LANG,cats:DEFAULT_CATS.map(c=>({...c}))});
 const defRetire=()=>({kind:'retire',age:35,retireAge:60,lifeAge:85,saved:0,monthly:0,ret:8,infl:6,want:0,addToPlan:false});
-let S={settings:null,retire:null,zakat:null,items:{},rates:null};
+let S={settings:null,retire:null,zakat:null,brain:null,items:{},rates:null};
 const st=()=>S.settings||defSettings();
 const rt=()=>S.retire||defRetire();
 const defZakat=()=>({kind:'zakat',cash:0,bank:0,goldG:0,goldK:21,jewelG:0,jewelK:21,inclJewel:true,silverG:0,stocks:0,trade:0,recv:0,other:0,goldP:0,silverP:0,ded:'year',owe:0,nisab:'gold',hawl:'',year:'hijri',addToPlan:false});
@@ -611,10 +638,10 @@ function retCalc(r){
 let db=null,base='',mode='loading',slow=false,loadErr=false;
 const LS='cashflow-plan-artifact-v1';
 const timers={},busy={};
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,items:S.items}))}catch(e){}}
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,items:d.items||{},rates:null}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,brain:S.brain,items:S.items}))}catch(e){}}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,brain:d.brain||null,items:d.items||{},rates:null}}catch(e){}}
 function put(id,obj,delay=0){
-  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else S.items[id]=obj;
+  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else if(id==='brain')S.brain=obj;else S.items[id]=obj;
   if(mode==='local')return lsSave();
   if(mode!=='db')return;
   clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),delay);
@@ -623,16 +650,16 @@ function drop(id){delete S.items[id];if(mode==='local')return lsSave();if(mode==
 async function flush(id){
   if(busy[id]){busy[id]=2;return}
   busy[id]=1;delete timers[id];
-  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:S.items[id];
+  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:id==='brain'?S.brain:S.items[id];
   try{if(obj)await db.doc(base+'/'+id).set(JSON.parse(JSON.stringify(obj)));else await db.doc(base+'/'+id).delete()}
   catch(e){toast(t('tSaveFail'))}
   const again=busy[id]===2;busy[id]=0;if(again)flush(id);
 }
 function fromSnap(snap){
-  const next={settings:null,retire:null,zakat:null,items:{},rates:null};
-  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else next.items[id]=v});
+  const next={settings:null,retire:null,zakat:null,brain:null,items:{},rates:null};
+  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else next.items[id]=v});
   for(const id of new Set([...Object.keys(timers),...Object.keys(busy).filter(k=>busy[k])])){
-    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
+    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(id==='brain')next.brain=S.brain;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
   }
   S=next;
   // a language saved on another device wins once, when the plan first loads
@@ -661,7 +688,7 @@ async function init(){
 
 /* ---------- render ---------- */
 let VIEW='expenses',P=null,filter='all',confirmKey='',editor=null,showAll=false;
-const VIEWS=['expenses','income','months','assets','debts','plan','retirement','zakat','setup'];
+const VIEWS=['expenses','income','months','assets','debts','plan','retirement','zakat','ideas','setup'];
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==='ar'?'rtl':'ltr';
   $('brand').textContent=t('brand');$('lang').textContent=t('switchTo');
@@ -771,7 +798,7 @@ chartRO.observe($('top'));
 function renderView(){
   const v=$('view');
   if(mode==='loading'){v.innerHTML=`<p class="empty">${t('loading')}</p>`;return}
-  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,assets:vAssets,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
+  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,assets:vAssets,debts:vDebts,zakat:vZakat,ideas:vIdeas,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
   if(VIEW==='retirement'||VIEW==='zakat')partial();
 }
 function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres')){$('zres').innerHTML=zResults();$('zfa').innerHTML=zFromAssets()}}
@@ -1029,6 +1056,91 @@ function saveAsset(){
     zakat:$('a_zakat').checked,grams:+$('a_grams').value||0,karat:+$('a_karat').value,hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
 }
+const br=()=>({kind:'brain',msgs:[],ideas:[],...(S.brain||{})});
+let bMonth='',chat={busy:false,live:'',err:'',ai:undefined};
+function pickMonth(M){if(bMonth&&M.some(m=>m.key===bMonth))return M.find(m=>m.key===bMonth);return M.find(m=>m.st==='bad')||M.find(m=>m.st==='warn')||M[0]}
+function gapOf(m){return m?Math.max(0,P.buf-m.low):0}
+function autoIdeas(m){
+  if(!m)return [];const out=[],seen=new Set(),gap=gapOf(m);
+  const pay=m.rows.filter(r=>r.sign<0&&r.date<=m.lowDate).sort((a,b)=>b.amount-a.amount);
+  const nextInc=P.inc.map(e=>e.date).filter(d=>d>m.lowDate).sort()[0];
+  pay.forEach(r=>{const k=r.id||r.name;if(seen.has(k)||out.length>=7)return;seen.add(k);
+    if(r.reducible)out.push([t('iCut',itemName(r)),r.amount*.2]);
+    else if(nextInc&&!r.debt&&r.cat!=='zakat')out.push([t('iDelay',itemName(r),short(nextInc)),r.amount]);
+    if(r.split!=='always'&&!r.part&&!r.debt&&!r.reducible&&r.amount>=gap*.5)out.push([t('iSplit',itemName(r),4),r.amount*.75]);});
+  const later=P.inc.filter(e=>e.date>m.lowDate&&diff(m.lowDate,e.date)<=90).sort((a,b)=>b.amount-a.amount)[0];
+  if(later)out.push([t('iBring',later.name,short(later.date)),later.amount]);
+  assets().forEach(a=>{if(['deposit','stocks','gold'].includes(a.type))out.push([t('iAsset',a.name),Math.min(gap||0,cv(+a.value||0,icur(a)))]);if(a.hasInc&&['property','shop','land'].includes(a.type))out.push([t('iRent',a.name),cv(+a.incAmt||0,icur(a))])});
+  if(P.buf>0&&m.low>=0)out.push([t('iBuf'),Math.min(P.buf,gap)]);
+  out.push([t('iSide'),0],[t('iSell'),0]);
+  return out.slice(0,12);
+}
+function vIdeas(){
+  if(!P.res.rows.length)return `<div class="head"><div><h2>${t('bTitle')}</h2><p>${t('mEmpty')}</p></div></div>`;
+  const M=monthsData(),m=pickMonth(M);bMonth=m.key;
+  const lab={good:t('mOk'),warn:t('mTight'),bad:t('mShort')};
+  const mname=k=>{const d=parse(k+'-01');return t('months')[d.getMonth()]+' '+d.getFullYear()};
+  const gap=gapOf(m),b=br(),mine=(b.ideas||[]).filter(i=>i.month===m.key);
+  const covered=mine.filter(i=>i.status!=='no').reduce((a,i)=>a+(+i.amount||0),0);
+  const head=m.st==='bad'?t('bGapShort',money(-m.low),long(m.lowDate)):m.st==='warn'?t('bGapTight',money(P.buf-m.low),long(m.lowDate)):t('bGapOk');
+  const auto=autoIdeas(m);
+  const st3=[['try',t('sTry')],['done',t('sDone')],['no',t('sNo')]];
+  return `<div class="head"><div><h2>${t('bTitle')}</h2><p>${t('bDesc')}</p></div>
+   <div class="f" style="margin:0;min-width:220px"><label for="b_month">${t('bMonth')}</label><select id="b_month">${M.map(x=>`<option value="${x.key}" ${x.key===m.key?'selected':''}>${mname(x.key)} · ${lab[x.st]}</option>`).join('')}</select></div></div>
+  <div class="note ${m.st}" style="margin-bottom:22px"><b>${mname(m.key)}</b><p>${head}</p></div>
+  <div class="grid2"><div>
+    <h3 style="margin-bottom:10px">${t('bAuto')}</h3>
+    ${auto.length?`<div class="notes">${auto.map(([txt,amt],i)=>`<div class="note"><p style="margin:0">${esc(txt)}${amt>0?` <span class="mut">≈ ${money(amt)}</span>`:''}</p><button class="icon" style="margin-top:6px" data-act="b-pin" data-id="${i}">${t('bAdd')}</button></div>`).join('')}</div>`:`<p class="mut">${t('bNoAuto')}</p>`}
+    <h3 style="margin:26px 0 4px">${t('bMine')}</h3><p class="hint" style="margin:0 0 10px">${t('bMineH')}</p>
+    ${gap>0?`<p><b>${covered>=gap?t('bCoverAll',money(covered-gap)):t('bCover',money(covered),money(gap))}</b></p><div class="prog"><div class="${covered>=gap?'':'short'}" style="width:${Math.min(100,covered/gap*100)}%"></div></div>`:''}
+    ${mine.length?`<div class="scroll"><table><tbody>${mine.map(i=>`<tr><td>${esc(i.text)}</td><td class="num">${money(+i.amount||0)}</td><td><select data-bst="${esc(i.id)}" aria-label="${esc(t('mStatus'))}">${st3.map(([k,l])=>`<option value="${k}" ${i.status===k?'selected':''}>${l}</option>`).join('')}</select></td><td class="num"><button class="icon" data-act="b-del" data-id="${esc(i.id)}">${t('del')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="mut small">${t('bNoMine')}</p>`}
+    <div class="row" style="margin-top:12px;align-items:end"><div class="f" style="margin:0;grid-column:span 2"><label for="b_txt">${t('bIdea')}</label><input id="b_txt"></div><div class="f" style="margin:0"><label for="b_amt">${t('bAmt')}</label><input id="b_amt" type="number" inputmode="decimal" min="0"></div><button class="btn line" data-act="b-add">${t('bAddIdea')}</button></div>
+  </div><div>
+    <h3 style="margin-bottom:4px">${t('bChat')}</h3><p class="hint" style="margin:0 0 10px">${t('bChatH')}</p>
+    <div id="b_chat">${chatHTML()}</div>
+  </div></div>`;
+}
+function chatHTML(){
+  if(chat.ai===null)return `<p class="mut">${t('bNoAI')}</p>`;
+  const b=br(),msgs=b.msgs||[];
+  const bubble=(r,txt,id)=>`<div class="msg ${r}"${id?` id="${id}"`:''}><span class="small mut">${r==='user'?t('bYou'):t('bClaude')}</span><div class="mt">${esc(txt)}</div></div>`;
+  return `<div class="msgs">${msgs.map(x=>bubble(x.role,x.content)).join('')}${chat.busy?bubble('assistant',chat.live||t('bThinking'),'b_live'):''}</div>
+  ${chat.err?`<p class="neg small">${esc(chat.err)}</p>`:''}
+  <div class="chips" style="margin-top:10px">${['bQ1','bQ2','bQ3','bQ4'].map(k=>`<button class="chip" data-act="b-q" data-id="${k}" ${chat.busy?'disabled':''}>${t(k)}</button>`).join('')}</div>
+  <div class="f"><label for="b_in" class="small">${t('bAsk')}</label><textarea id="b_in" style="min-height:80px;font-size:16px" placeholder="${esc(t('bPh'))}"></textarea></div>
+  <div class="actions" style="margin-top:0"><button class="btn" data-act="b-send" ${chat.busy?'disabled':''}>${t('bAsk')}</button>${msgs.length?`<button class="btn line" data-act="b-clear">${confirmKey==='bclear'?t('sure'):t('bClear')}</button>`:''}</div>`;
+}
+function planSummary(m){
+  const c=baseC(),f=v=>Math.round(v).toLocaleString('en-US')+' '+c,{incM,expM}=monthly();
+  const L=[];
+  L.push(`Main currency: ${c}. Today: ${today()}. Money now: ${f(+st().balance||0)}. Safety limit: ${f(P.buf)}.`);
+  L.push(`Average per month: income ${f(incM)}, spending ${f(expM)}.`);
+  L.push('Income sources: '+incomes().map(i=>`${i.name} ${f(cv(+i.amount,icur(i)))} ${i.freq}`).join('; ')+'.');
+  L.push('Expenses: '+expenses().map(e=>`${e.name} (${catLabel(e.cat)}) ${f(cv(+e.amount,icur(e)))} ${e.freq}${e.timing==='delay'?`, can wait ${e.maxDelay} days`:', fixed date'}${e.split!=='no'?`, installments: ${e.split}`:''}${e.reducible?', could be reduced':''}`).join('; ')+'.');
+  if(debts().length)L.push('Debts: '+debts().map(d=>`${d.name} owed ${f(cv(+d.owed,icur(d)))}, ${d.apr||0}% a year, pays ${f(cv(+d.payment,icur(d)))}/month`).join('; ')+'.');
+  if(assets().length)L.push('Assets: '+assets().map(a=>`${a.name} (${a.type}) worth ${f(cv(+a.value||0,icur(a)))}${a.hasInc?`, brings ${f(cv(+a.incAmt||0,icur(a)))} ${a.incFreq}`:''}`).join('; ')+'.');
+  L.push('Months: '+monthsData().map(x=>`${x.key} ${x.st==='bad'?'SHORT':x.st==='warn'?'tight':'ok'} (lowest ${f(x.low)})`).join(', ')+'.');
+  if(m){L.push(`Selected month ${m.key}: starts at ${f(m.start)}, in ${f(m.inc)}, out ${f(m.out)}, lowest ${f(m.low)} on ${m.lowDate}, ends at ${f(m.end)}.`);
+    L.push('Payments in that month (after the plan moved or split flexible ones): '+m.rows.map(r=>`${r.date} ${r.sign>0?'+':'-'}${f(r.amount)} ${itemName(r)}${r.date!==r.due&&!r.part?` (moved from ${r.due})`:''}${r.part?` (installment ${r.idx}/${r.of})`:''}`).join('; ')+'.')}
+  const mine=(br().ideas||[]).filter(i=>i.month===(m&&m.key));if(mine.length)L.push('Ideas the user already listed: '+mine.map(i=>`${i.text} (${f(+i.amount||0)}, ${i.status})`).join('; ')+'.');
+  return L.join('\n');
+}
+async function askClaude(q){
+  q=(q||'').trim();if(!q||chat.busy)return;
+  const sm=await window.claude?.use?.('sample');if(!sm){chat.ai=null;rerenderChat();return}
+  const b=br(),msgs=[...(b.msgs||[]),{role:'user',content:q}].slice(-30);
+  put('brain',{...b,msgs});chat.busy=true;chat.live='';chat.err='';rerenderChat();
+  const m=monthsData().find(x=>x.key===bMonth);
+  const intro=`You are helping a person brainstorm their personal cash flow. Be practical and specific, use their real numbers and names, and give amounts in ${baseC()}. Offer several options with their trade-offs, then say which you would try first. Keep it short: plain text, short paragraphs or "-" bullets, no tables, no markdown headings. Don't give religious rulings or invent facts about their life. ${LANG==='ar'?'Answer in Egyptian Arabic.':'Answer in English.'}\n\nTheir plan:\n${planSummary(m)}\n\nTheir question follows.`;
+  const input=msgs.map((x,i)=>i===0?{role:'user',content:intro+'\n\n'+x.content}:x);
+  if(input.length&&input[0].role!=='user')input.shift();
+  try{
+    const r=await sm(input,{cache:false,modelTier:'default',onText:({text})=>{chat.live=text;const el=$('b_live');if(el)el.querySelector('.mt').textContent=text}});
+    put('brain',{...br(),msgs:[...msgs,{role:'assistant',content:r.text}].slice(-30)});
+  }catch(e){chat.err=e&&e.code==='not_granted'?t('bNoAI'):t('bErr');if(e&&e.code==='not_granted')chat.ai=null}
+  chat.busy=false;chat.live='';rerenderChat();
+}
+function rerenderChat(){const el=$('b_chat');if(el&&VIEW==='ideas'){const d=$('b_in')?.value||'';el.innerHTML=chatHTML();if($('b_in'))$('b_in').value=d;const ms=el.querySelector('.msgs');if(ms)ms.scrollTop=ms.scrollHeight}}
 function vDebts(){
   return `<div class="head"><div><h2>${t('dTitle')}</h2><p>${t('debtsDesc')}</p></div><button class="btn" data-act="add-debt">${t('addDebt')}</button></div>
   ${debts().length?debtTable():`<p class="empty">${t('dEmpty')}</p>`}`;
@@ -1226,7 +1338,7 @@ function loadDocs(settings,retire,items,zakat=defZakat()){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
-  if(!['del','wipe','example','delcat'].includes(a)&&confirmKey)confirmKey='';
+  if(!['del','wipe','example','delcat','b-clear'].includes(a)&&confirmKey)confirmKey='';
   switch(a){
     case 'add-income':openEditor('income');break;
     case 'quick-income':openEditor('income',null,true);break;
@@ -1255,6 +1367,12 @@ document.addEventListener('click',e=>{
     case 'all':showAll=true;render();break;
     case 'mjump':{const r=$('m-'+id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--coral)';setTimeout(()=>r.style.outline='',1500)}break}
     case 'go-assets':go('assets');break;
+    case 'b-pin':{const m=monthsData().find(x=>x.key===bMonth),a=autoIdeas(m)[+id];if(!a)break;const b=br();put('brain',{...b,ideas:[...(b.ideas||[]),{id:'i'+uid(),month:bMonth,text:a[0],amount:Math.round(a[1]),status:'try'}]});toast(t('bPinned'));render();break}
+    case 'b-add':{const tx=$('b_txt').value.trim();if(!tx)break;const b=br();put('brain',{...b,ideas:[...(b.ideas||[]),{id:'i'+uid(),month:bMonth,text:tx,amount:+$('b_amt').value||0,status:'try'}]});$('b_txt').value='';$('b_amt').value='';document.activeElement?.blur();render();break}
+    case 'b-del':{const b=br();put('brain',{...b,ideas:(b.ideas||[]).filter(i=>i.id!==id)});render();break}
+    case 'b-q':askClaude(t(id));break;
+    case 'b-send':{const v=$('b_in').value;$('b_in').value='';askClaude(v);break}
+    case 'b-clear':{if(confirmKey!=='bclear'){confirmKey='bclear';rerenderChat();break}confirmKey='';put('brain',{...br(),msgs:[]});rerenderChat();break}
     case 'zbal':put('zakat',{...zk(),bank:+st().balance||0});render();break;
     case 'fxauto':{const fxm={...(st().fx||{})};delete fxm[id];put('settings',{...st(),fx:fxm});render();break}
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
@@ -1262,7 +1380,7 @@ document.addEventListener('click',e=>{
 });
 $('top').addEventListener('change',e=>{if(e.target.id==='top_cur'){e.target.blur();changeBase(e.target.value)}});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEditor()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor)closeEditor()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor)closeEditor();if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='b_in'){e.preventDefault();const v=e.target.value;e.target.value='';askClaude(v)}});
 $('sheet').addEventListener('input',e=>{if(e.target.id==='a_zakat'&&editor)editor.zTouched=1;syncEditor();snap()});
 $('sheet').addEventListener('change',syncEditor);
 $('sheet').addEventListener('submit',e=>{e.preventDefault();saveEditor()});
@@ -1270,12 +1388,14 @@ $('sheet').addEventListener('submit',e=>{e.preventDefault();saveEditor()});
 /* settings + retirement fields */
 const RF={r_age:'age',r_ra:'retireAge',r_la:'lifeAge',r_want:'want',r_saved:'saved',r_mon:'monthly',r_ret:'ret',r_inf:'infl'};
 $('view').addEventListener('input',e=>{
-  const x=e.target;
+  const x=e.target;if(x.id==='b_in'){snap();return}
   if(RF[x.id]){put('retire',{...rt(),[RF[x.id]]:+x.value||0},700);renderTop();partial()}
   else if(x.id.startsWith('z_')&&x.type!=='checkbox'){const k=x.id.slice(2),v=x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0;put('zakat',{...zk(),[k]:v},700);renderTop();partial()}
 });
 $('view').addEventListener('change',e=>{
   const x=e.target,s=st();
+  if(x.id==='b_month'){bMonth=x.value;x.blur();render();return}
+  if(x.dataset.bst){const b=br();put('brain',{...b,ideas:(b.ideas||[]).map(i=>i.id===x.dataset.bst?{...i,status:x.value}:i)});x.blur();render();return}
   if(x.id==='r_add'){put('retire',{...rt(),addToPlan:x.checked});render();return}
   if(x.id.startsWith('z_')){if(x.type==='checkbox')put('zakat',{...zk(),[x.id.slice(2)]:x.checked});else{const k=x.id.slice(2);put('zakat',{...zk(),[k]:x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0})}renderTop();partial();return}
   if(x.id==='s_lang'){x.blur();setLang(x.value);return}
@@ -1291,12 +1411,14 @@ $('view').addEventListener('change',e=>{
 
 /* keep view and an open form across page updates */
 const hot=window.claude?.hot;
-function snap(){hot?.snapshot?.(()=>({view:VIEW,ed:editor?{...editor,vals:editorVals()}:null}))}
+function snap(){hot?.snapshot?.(()=>({view:VIEW,bm:bMonth,draft:$('b_in')?.value||'',ed:editor?{...editor,vals:editorVals()}:null}))}
+window.claude?.use?.('sample').then(x=>{chat.ai=x?true:null;rerenderChat()},()=>{chat.ai=null;rerenderChat()});
 function start(d){
   applyLang();
   const h=location.hash.slice(1);
   VIEW=VIEWS.includes(h)?h:(d&&VIEWS.includes(d.view)?d.view:'expenses');
   init();
+  if(d&&d.bm)bMonth=d.bm;if(d&&d.draft)setTimeout(()=>{if($('b_in'))$('b_in').value=d.draft},300);
   if(d&&d.ed)openEditor(d.ed.kind,d.ed.id,d.ed.quick,d.ed.vals);
   snap();
 }
