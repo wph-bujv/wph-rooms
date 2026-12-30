@@ -353,6 +353,8 @@ en:{
   aOwn:'Payment status',aOwnPaid:'Fully paid',aOwnPaying:'Still paying for it',aRem:'Amount still owed',aRemH:'What you still owe on it, before the next installment.',aPrice:'Total price (optional)',aPriceH:'Used to show how much you have paid.',
   aInst:'Installment amount',aInstFreq:'Installments repeat',aInstStart:'Next installment date',aInstName:n=>`${n} installment`,aPayPrev:(n,d)=>`${n} installments left. The last one is on ${d}. They are added to Expenses automatically.`,aPayNeed:'Enter the amount owed and the installment amount.',
   aPaidPill:'Paid off',aPayingPill:'Still paying',aOwedLeft:(m,d)=>`${m} left · last installment ${d}`,aPaidPct:p=>`${p}% paid`,aOwedT:'Still owed on assets',aEquity:'What you own of them',
+  ePayFor:'Payment toward an asset',ePayNone:'No, a normal expense',ePayForH:'Pick the asset this pays for. Each payment lowers what you still owe on it, and the payments stop once it is paid off.',
+  payForPill:n=>`Pays for ${n}`,aLinked:'Installments come from these expenses',aLinkedH:'The installment fields are not used while expenses are linked. Link more from an expense\'s editor.',aLinkPrev:d=>`Paid off on ${d}, then the linked payments stop.`,aLinkShort:'The linked payments never cover the amount owed. Check their end dates.',aOwedNow:'Amount still owed today',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -515,6 +517,8 @@ ar:{
   aOwn:'حالة السداد',aOwnPaid:'متسدد بالكامل',aOwnPaying:'لسه بدفع تمنه',aRem:'المبلغ المتبقي عليه',aRemH:'اللي لسه عليك فيه، قبل القسط الجاي.',aPrice:'السعر الكلي (اختياري)',aPriceH:'عشان نوريك دفعت قد إيه.',
   aInst:'مبلغ القسط',aInstFreq:'القسط بيتكرر',aInstStart:'ميعاد القسط الجاي',aInstName:n=>`قسط ${n}`,aPayPrev:(n,d)=>`فاضل ${n} قسط. آخر قسط يوم ${d}. الأقساط بتتضاف للمصروفات لوحدها.`,aPayNeed:'اكتب المبلغ المتبقي ومبلغ القسط.',
   aPaidPill:'متسدد',aPayingPill:'لسه بدفع',aOwedLeft:(m,d)=>`متبقي ${m} · آخر قسط ${d}`,aPaidPct:p=>`دفعت ${p}%`,aOwedT:'المتبقي على الأصول',aEquity:'اللي تملكه منها فعلًا',
+  ePayFor:'دفعة من تمن أصل',ePayNone:'لا، مصروف عادي',ePayForH:'اختار الأصل اللي الدفعة دي من تمنه. كل دفعة بتقلل المتبقي عليه، والدفعات بتقف لما يتسدد.',
+  payForPill:n=>`من تمن ${n}`,aLinked:'الأقساط جاية من المصروفات دي',aLinkedH:'خانات القسط هنا مش مستخدمة طول ما فيه مصروفات مربوطة. تقدر تربط أكتر من شاشة تعديل المصروف.',aLinkPrev:d=>`هيتسدد يوم ${d}، وبعدها الدفعات المربوطة بتقف.`,aLinkShort:'الدفعات المربوطة مش هتغطي المتبقي أبدًا. راجع تواريخ نهايتها.',aOwedNow:'المبلغ المتبقي عليه النهارده',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -587,7 +591,7 @@ function zCalc(z=zk()){
   const total=parts.reduce((a,p)=>a+p[1],0);
   let ded=+z.owe||0;
   if(z.ded==='all')ded+=debts().reduce((a,d)=>a+cv(+d.owed||0,icur(d)),0)+assetsOwed();
-  else if(z.ded==='year'){const end=addMonths(today(),12);debts().forEach(d=>debtCalc(d).sched.filter(x=>x.date>=today()&&x.date<=end).forEach(x=>ded+=cv(x.amount,icur(d))));assets().flatMap(assetPay).forEach(it=>ded+=occAdj(it,today(),end).length*cv(it.amount,icur(it)))}
+  else if(z.ded==='year'){const end=addMonths(today(),12);debts().forEach(d=>debtCalc(d).sched.filter(x=>x.date>=today()&&x.date<=end).forEach(x=>ded+=cv(x.amount,icur(d))));assets().flatMap(assetPay).forEach(it=>ded+=occAdj(it,today(),end).length*cv(it.amount,icur(it)));assets().forEach(a=>{if(a.own==='paying'&&linkedPays(a).length){const ow=assetOwedAt(a,today());ded+=Math.min(ow,linkSched(a).filter(x=>x.d>=today()&&x.d<=end).reduce((s,x)=>s+x.amt,0))}})}
   if(z.ded==='none')ded=+z.owe||0;
   const net=Math.max(0,total-ded);
   const nisab=z.nisab==='silver'?(sp?595*sp:null):(gp?85*gp:null);
@@ -611,11 +615,16 @@ function assetZ(a,gp){if(!aZ(a))return 0;if(a.type==='gold'&&+a.grams>0&&gp>0)re
 function assetIncome(a){return a.hasInc&&+a.incAmt>0?[{kind:'income',id:a.id+'~inc',asset:a.id,name:a.incName||t('aIncDef')[a.type]||'Income',amount:+a.incAmt,cur:a.cur,freq:a.incFreq||'monthly',start:a.incStart||today(),end:'',note:''}]:[]}
 function assetCosts(a){return (a.costs||[]).filter(c=>+c.amount>0).map((c,i)=>({kind:'expense',id:a.id+'~c'+i,asset:a.id,name:c.name||t('aCostName'),amount:+c.amount,cur:a.cur,cat:c.cat||ACAT[a.type]||'other',freq:c.freq||'monthly',start:c.start||today(),end:'',timing:+c.wait>0?'delay':'fixed',maxDelay:+c.wait||0,split:'no',parts:2,every:1,reducible:false,note:''}))}
 const incomes=()=>[...Object.values(S.items).filter(i=>i.kind==='income'),...assets().flatMap(assetIncome)];
-const expenses=()=>[...Object.values(S.items).filter(i=>i.kind==='expense'),...assets().flatMap(assetCosts),...assets().flatMap(assetPay)];
+const expenses=()=>[...Object.values(S.items).filter(i=>i.kind==='expense').map(capLinked),...assets().flatMap(assetCosts),...assets().flatMap(assetPay)];
+const linkedPays=a=>Object.values(S.items).filter(i=>i.kind==='expense'&&i.payFor===a.id);
+const linkBase=a=>a.owedAsOf||today();
+function linkSched(a){const base=linkBase(a),L=[];linkedPays(a).forEach(it=>occAdj(it,base,addMonths(base,600)).forEach(({d})=>{const o=(S.adjust&&S.adjust.map||{})[it.id+'|'+d];if(o&&o.skip)return;L.push({d,amt:o&&o.actual!=null?+o.actual:o&&o.amount!=null?+o.amount:cv(+it.amount||0,icur(it))})}));L.sort((x,y)=>x.d.localeCompare(y.d));return L}
+function linkPayoff(a){const ow=cv(+a.owed||0,icur(a));let c=0;for(const x of linkSched(a)){c+=x.amt;if(c>=ow-.5)return x.d}return null}
+function capLinked(it){if(!it.payFor)return it;const a=S.items[it.payFor];if(!a||a.own!=='paying'||!(+a.owed>0))return it;const pd=linkPayoff(a);if(!pd)return it;return {...it,end:it.end&&it.end<pd?it.end:pd}}
 function payEnd(a){const f=step({freq:a.instFreq||'monthly'}),n=Math.ceil((+a.owed||0)/(+a.instAmt||1)-1e-9),i=Math.max(0,n-1);return {n,end:f.d?addDays(a.instStart,i*f.d):addMonths(a.instStart,i*(f.m||1))}}
-function assetPay(a){if(a.own!=='paying'||!(+a.owed>0)||!(+a.instAmt>0)||!a.instStart)return[];const {end}=payEnd(a);
+function assetPay(a){if(linkedPays(a).length)return[];if(a.own!=='paying'||!(+a.owed>0)||!(+a.instAmt>0)||!a.instStart)return[];const {end}=payEnd(a);
   return [{kind:'expense',id:a.id+'~p',asset:a.id,name:t('aInstName',a.name),amount:+a.instAmt,cur:a.cur,cat:ACAT[a.type]||'home',freq:a.instFreq||'monthly',start:a.instStart,end,timing:'fixed',maxDelay:0,split:'no',parts:2,every:1,reducible:false,noGrow:true,note:''}]}
-function assetOwedAt(a,date){const it=assetPay(a)[0];if(!it)return 0;const paid=occAdj(it,it.start,addDays(date,-1)).length;return Math.max(0,cv((+a.owed||0)-paid*(+a.instAmt||0),icur(a)))}
+function assetOwedAt(a,date){if(a.own==='paying'&&linkedPays(a).length){const paid=linkSched(a).filter(x=>x.d<date).reduce((s,x)=>s+x.amt,0);return Math.max(0,cv(+a.owed||0,icur(a))-paid)}const it=assetPay(a)[0];if(!it)return 0;const paid=occAdj(it,it.start,addDays(date,-1)).length;return Math.max(0,cv((+a.owed||0)-paid*(+a.instAmt||0),icur(a)))}
 const assetsOwed=(date=today())=>assets().reduce((s,a)=>s+assetOwedAt(a,date),0);
 const debts=()=>Object.values(S.items).filter(i=>i.kind==='debt');
 const defDates=id=>{const A=(S.adjust&&S.adjust.map)||{};return Object.keys(A).filter(k=>k.slice(0,k.lastIndexOf('|'))===id&&A[k].defer).map(k=>k.slice(k.lastIndexOf('|')+1))};
@@ -920,7 +929,7 @@ function vExpenses(){
   const usedCats=cats().filter(c=>all.some(e=>e.cat===c.id));
   const chips=`<div class="chips"><button class="chip ${filter==='all'?'on':''}" data-act="filter" data-id="all">${t('all')} (${all.length})</button>${usedCats.map(c=>`<button class="chip ${filter===c.id?'on':''}" data-act="filter" data-id="${esc(c.id)}">${esc(catName(c))} (${all.filter(e=>e.cat===c.id).length})</button>`).join('')}</div>`;
   const list=all.filter(e=>filter==='all'||e.cat===filter).sort((a,b)=>cv(+b.amount*Math.max(perMonth(b),.08),icur(b))-cv(+a.amount*Math.max(perMonth(a),.08),icur(a)));
-  const rows=list.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.asset?`<br><span class="pill inst">${esc(t('fromAsset',S.items[e.asset]?.name||''))}</span>`:''}${e.reducible?`<br><span class="mut small">${t('reducible')}</span>`:''}${e.note?`<br><span class="mut small">${esc(e.note)}</span>`:''}</td>
+  const rows=list.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.payFor&&S.items[e.payFor]?`<br><span class="pill inst">${esc(t('payForPill',S.items[e.payFor].name))}</span>`:''}${e.asset?`<br><span class="pill inst">${esc(t('fromAsset',S.items[e.asset]?.name||''))}</span>`:''}${e.reducible?`<br><span class="mut small">${t('reducible')}</span>`:''}${e.note?`<br><span class="mut small">${esc(e.note)}</span>`:''}</td>
     <td><span class="dot" style="background:${catColor(e.cat)}"></span>${esc(catLabel(e.cat))}</td>
     <td class="num">${moneyC(+e.amount,icur(e))}${icur(e)!==baseC()&&fx(icur(e))?`<br><span class="mut small">${t('approx')} ${money(cv(+e.amount,icur(e)))}</span>`:''}<br><span class="mut small">${freqText(e)} · ${t('next')} ${nextDue(e)}</span></td>
     <td>${timingPill(e)}</td><td>${splitPill(e)}</td>${rowBtns(e.id)}</tr>`).join('');
@@ -931,7 +940,7 @@ function vExpenses(){
 
 function vIncome(){
   const list=incomes().sort((a,b)=>cv(b.amount*Math.max(perMonth(b),.08),icur(b))-cv(a.amount*Math.max(perMonth(a),.08),icur(a)));
-  const rows=list.map(i=>`<tr><td><b>${esc(i.name)}</b>${i.asset?`<br><span class="pill inst">${esc(t('fromAsset',S.items[i.asset]?.name||''))}</span>`:''}${i.note?`<br><span class="mut small">${esc(i.note)}</span>`:''}</td><td class="num">${moneyC(+i.amount,icur(i))}${icur(i)!==baseC()&&fx(icur(i))?`<br><span class="mut small">${t('approx')} ${money(cv(+i.amount,icur(i)))}</span>`:''}</td><td>${freqText(i)}${i.end&&i.freq!=='once'?`<br><span class="mut small">${t('until')} ${long(i.end)}</span>`:''}</td><td>${nextDue(i)}</td><td class="num">${i.freq==='once'?'—':money(cv(i.amount*perMonth(i),icur(i)))}</td>${rowBtns(i.id)}</tr>`).join('');
+  const rows=list.map(i=>`<tr><td><b>${esc(i.name)}</b>${i.payFor&&S.items[i.payFor]?` <span class="pill inst">${esc(t('payForPill',S.items[i.payFor].name))}</span>`:''}${i.asset?`<br><span class="pill inst">${esc(t('fromAsset',S.items[i.asset]?.name||''))}</span>`:''}${i.note?`<br><span class="mut small">${esc(i.note)}</span>`:''}</td><td class="num">${moneyC(+i.amount,icur(i))}${icur(i)!==baseC()&&fx(icur(i))?`<br><span class="mut small">${t('approx')} ${money(cv(+i.amount,icur(i)))}</span>`:''}</td><td>${freqText(i)}${i.end&&i.freq!=='once'?`<br><span class="mut small">${t('until')} ${long(i.end)}</span>`:''}</td><td>${nextDue(i)}</td><td class="num">${i.freq==='once'?'—':money(cv(i.amount*perMonth(i),icur(i)))}</td>${rowBtns(i.id)}</tr>`).join('');
   return `<div class="head"><div><h2>${t('incTitle')}</h2><p>${t('incDesc')}</p></div><div class="actions" style="margin:0"><button class="btn line" data-act="quick-income">${t('justCame')}</button><button class="btn" data-act="add-income">${t('addIncome')}</button></div></div>
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('hSource')}</th><th class="num">${t('hAmount')}</th><th>${t('hRepeats')}</th><th>${t('hNext')}</th><th class="num">${t('hPerMonth')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t('noInc')}</p>`}`;
 }
@@ -1174,8 +1183,8 @@ function vMonths(){
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hDate')}</th><th class="num">${t('mStart')}</th><th class="num">${t('mIn')}</th><th class="num">${t('mOut')}</th><th class="num">${t('mLow')}</th><th class="num">${t('mEnd')}</th><th>${t('mStatus')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function payStatus(a){if(a.own!=='paying')return ` <span class="pill fix">${t('aPaidPill')}</span>`;const ow=assetOwedAt(a,today()),it=assetPay(a)[0],pr=cv(+a.price||0,icur(a));
-  const last=it?newEndAsset(it):'';const pct=pr>0?Math.round(Math.min(100,Math.max(0,(pr-ow)/pr*100))):null;
-  return ` <span class="pill moved">${t('aPayingPill')}</span><br><span class="small">${it?t('aOwedLeft',money(ow),long(last)):money(ow)}</span>${pct!=null?`<div class="prog" style="height:6px;margin:4px 0 0;max-width:220px" title="${t('aPaidPct',pct)}"><div style="width:${pct}%"></div></div><span class="mut small">${t('aPaidPct',pct)}</span>`:''}`}
+  const lk=linkedPays(a).length,last=lk?linkPayoff(a):it?newEndAsset(it):'';const pct=pr>0?Math.round(Math.min(100,Math.max(0,(pr-ow)/pr*100))):null;
+  return ` <span class="pill moved">${t('aPayingPill')}</span><br><span class="small">${last?t('aOwedLeft',money(ow),long(last)):money(ow)}${lk?`<br><span class="mut small">${linkedPays(a).map(x=>esc(x.name)).join('، ')}</span>`:''}</span>${pct!=null?`<div class="prog" style="height:6px;margin:4px 0 0;max-width:220px" title="${t('aPaidPct',pct)}"><div style="width:${pct}%"></div></div><span class="mut small">${t('aPaidPct',pct)}</span>`:''}`}
 const newEndAsset=it=>{const L=occAdj(it,it.start,'2200-01-01');return L.length?L[L.length-1].d:it.end};
 function vAssets(){
   const L=assets();
@@ -1206,8 +1215,9 @@ function openAsset(id,vals,n){
   <div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',a.cur)}</div></div>
   <div class="row" id="a_goldw"><div class="f"><label for="a_grams">${t('aGrams')}</label><input id="a_grams" type="number" inputmode="decimal" min="0" step="any" value="${esc(a.grams||'')}"><span class="hint">${t('aGramsH')}</span></div><div class="f"><label for="a_karat">${t('zKarat')}</label><select id="a_karat">${[24,22,21,18].map(k=>`<option value="${k}" ${(+a.karat||21)===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
   <div class="f"><label for="a_own">${t('aOwn')}</label><select id="a_own"><option value="paid">${t('aOwnPaid')}</option><option value="paying" ${a.own==='paying'?'selected':''}>${t('aOwnPaying')}</option></select></div>
-  <div id="a_payw" class="opt" style="display:block;cursor:default;margin-bottom:14px"><div class="row"><div class="f"><label for="a_owed">${t('aRem')}</label><input id="a_owed" type="number" inputmode="decimal" min="0" value="${esc(a.owed||'')}"><span class="hint">${t('aRemH')}</span></div><div class="f"><label for="a_price">${t('aPrice')}</label><input id="a_price" type="number" inputmode="decimal" min="0" value="${esc(a.price||'')}"><span class="hint">${t('aPriceH')}</span></div></div>
-   <div class="row"><div class="f"><label for="a_instAmt">${t('aInst')}</label><input id="a_instAmt" type="number" inputmode="decimal" min="0" value="${esc(a.instAmt||'')}"></div><div class="f"><label for="a_instFreq">${t('aInstFreq')}</label><select id="a_instFreq">${fq(a.instFreq||'monthly')}</select></div><div class="f"><label for="a_instStart">${t('aInstStart')}</label><input id="a_instStart" type="date" value="${esc(a.instStart||today())}"></div></div>
+  <div id="a_payw" class="opt" style="display:block;cursor:default;margin-bottom:14px"><div class="row"><div class="f"><label for="a_owed">${id&&linkedPays(a).length?t('aOwedNow'):t('aRem')}</label><input id="a_owed" type="number" inputmode="decimal" min="0" value="${esc(a.owed||'')}"><span class="hint">${t('aRemH')}</span></div><div class="f"><label for="a_price">${t('aPrice')}</label><input id="a_price" type="number" inputmode="decimal" min="0" value="${esc(a.price||'')}"><span class="hint">${t('aPriceH')}</span></div></div>
+   ${id&&linkedPays(a).length?`<div class="note info" style="margin:0 0 12px"><b>${t('aLinked')}</b><p style="margin:4px 0">${linkedPays(a).map(x=>`${esc(x.name)} · ${moneyC(+x.amount,icur(x))} ${esc(t('freq')[x.freq]||'')}`).join('<br>')}</p><p class="small mut" style="margin:0">${t('aLinkedH')}</p></div>`:''}
+   <div class="row" id="a_instw"><div class="f"><label for="a_instAmt">${t('aInst')}</label><input id="a_instAmt" type="number" inputmode="decimal" min="0" value="${esc(a.instAmt||'')}"></div><div class="f"><label for="a_instFreq">${t('aInstFreq')}</label><select id="a_instFreq">${fq(a.instFreq||'monthly')}</select></div><div class="f"><label for="a_instStart">${t('aInstStart')}</label><input id="a_instStart" type="date" value="${esc(a.instStart||today())}"></div></div>
    <p class="small" id="a_payprev" style="margin:0"></p></div>
   <div class="f"><label for="a_ret">${t('aRet')}</label><select id="a_ret"><option value="">—</option>${[['income',t('aRetInc')],['capital',t('aRetCap')],['none',t('aRetNone')]].map(([k,l])=>`<option value="${k}" ${a.retire===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <label class="chk"><input type="checkbox" id="a_zakat" ${aZ(a)?'checked':''}> ${t('aZakat')}</label><p class="hint" style="margin:-6px 0 14px">${t('aZakatH')}</p>
@@ -1227,7 +1237,7 @@ function saveAsset(){
   const name=$('a_name').value.trim();if(!name){$('e_err').textContent=t('errAsset');return}
   const costs=[];for(let i=0;i<(editor.n||0);i++){const amt=+$('c_amt_'+i).value;if(amt>0)costs.push({name:$('c_name_'+i).value.trim(),amount:amt,freq:$('c_freq_'+i).value,cat:$('c_cat_'+i).value,start:$('c_start_'+i).value||today(),wait:Math.max(0,+$('c_wait_'+i).value||0)})}
   const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'asset',id:editor.id||'a'+uid(),name,type:$('a_type').value,value:+$('a_value').value||0,cur:$('e_cur').value,
-    own:$('a_own').value,owed:+$('a_owed').value||0,price:+$('a_price').value||0,instAmt:+$('a_instAmt').value||0,instFreq:$('a_instFreq').value,instStart:$('a_instStart').value||today(),
+    own:$('a_own').value,owed:+$('a_owed').value||0,owedAsOf:(()=>{const pr=editor.id&&S.items[editor.id];return pr&&pr.owedAsOf&&+pr.owed===(+$('a_owed').value||0)?pr.owedAsOf:today()})(),price:+$('a_price').value||0,instAmt:+$('a_instAmt').value||0,instFreq:$('a_instFreq').value,instStart:$('a_instStart').value||today(),
     retire:$('a_ret').value||undefined,zakat:$('a_zakat').checked,grams:+$('a_grams').value||0,karat:+$('a_karat').value,hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
 }
@@ -1494,6 +1504,7 @@ function openEditor(kind,id,quick,vals){
       <div class="preview" id="e_prev"></div></div>
     <label class="chk"><input type="checkbox" id="e_red" ${d.reducible?'checked':''}> ${t('redChk')}</label>`;
   }
+  if(kind==='expense'&&assets().length)h+=`<div class="f"><label for="e_payFor">${t('ePayFor')}</label><select id="e_payFor"><option value="">${t('ePayNone')}</option>${assets().map(a=>`<option value="${esc(a.id)}" ${d.payFor===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><span class="hint">${t('ePayForH')}</span></div>`;
   h+=`<div class="f"><label for="e_note">${t('note')}</label><input id="e_note" value="${esc(d.note||'')}"></div>
   <p class="neg small" id="e_err" role="alert"></p>
   <div class="foot"><button type="button" class="btn line" data-act="close">${t('cancel')}</button><button type="submit" class="btn">${t('save')}</button></div></form>`;
@@ -1504,7 +1515,8 @@ function openEditor(kind,id,quick,vals){
 }
 function syncEditor(){
   if($('j_adj')){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked));return}
-  if($('a_type')){const pay=$('a_own').value==='paying';$('a_payw').style.display=pay?'block':'none';if(pay){const o={own:'paying',owed:+$('a_owed').value,instAmt:+$('a_instAmt').value,instFreq:$('a_instFreq').value,instStart:$('a_instStart').value};const pe=o.owed>0&&o.instAmt>0&&o.instStart?payEnd(o):null;$('a_payprev').textContent=pe?t('aPayPrev',pe.n,long(pe.end)):t('aPayNeed')}
+  if($('a_type')){const pay=$('a_own').value==='paying';$('a_payw').style.display=pay?'block':'none';if(pay&&editor.id&&linkedPays(S.items[editor.id]||{}).length){$('a_instw').style.display='none';const o={...S.items[editor.id],own:'paying',owed:+$('a_owed').value,owedAsOf:today()};const pd=o.owed>0?linkPayoff(o):null;$('a_payprev').textContent=o.owed>0?(pd?t('aLinkPrev',long(pd)):t('aLinkShort')):t('aPayNeed')}
+    else if(pay){$('a_instw').style.display='';const o={own:'paying',owed:+$('a_owed').value,instAmt:+$('a_instAmt').value,instFreq:$('a_instFreq').value,instStart:$('a_instStart').value};const pe=o.owed>0&&o.instAmt>0&&o.instStart?payEnd(o):null;$('a_payprev').textContent=pe?t('aPayPrev',pe.n,long(pe.end)):t('aPayNeed')}
     if(!$('a_ret').value){const tmp={type:$('a_type').value,hasInc:$('a_hasInc').value==='yes',incAmt:+$('a_incAmt').value||0};$('a_ret').options[0].textContent='— '+({income:t('aRetInc'),capital:t('aRetCap'),none:t('aRetNone')})[aRet(tmp)]}
     $('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
   if($('e_owed'))return syncDebt();
@@ -1532,6 +1544,7 @@ function saveEditor(){
   const fq=$('e_freq').value;
   const o={...(editor.id?S.items[editor.id]:{}),kind:editor.kind,id:editor.id||uid(),name,amount:amt,cur:$('e_cur').value,freq:fq,start:$('e_start').value||today(),end:fq==='once'?'':$('e_end').value,note:$('e_note').value.trim()};
   if(editor.kind==='expense'){
+    o.payFor=$('e_payFor')?.value||'';
     let cat=$('e_cat').value;
     if(cat==='__new'){const nm=$('e_newcat').value.trim();if(!nm){$('e_err').textContent=t('errCat');return}
       const c={id:'c'+uid(),name:nm};put('settings',{...st(),cats:[...cats(),c]});cat=c.id}
