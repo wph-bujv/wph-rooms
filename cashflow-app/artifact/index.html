@@ -138,6 +138,13 @@ td.num:last-child{white-space:nowrap}
 .kv div span{font-size:13px;color:var(--mut)}
 #rchart{height:240px;margin-top:10px;direction:ltr}
 #rchart svg{display:block;width:100%;height:100%}
+/* month strip */
+.mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:22px}
+.mcell{display:block;border:0;cursor:pointer;text-align:start;font:inherit;color:var(--ok);border-radius:10px;padding:8px 10px;min-height:56px;background:light-dark(#e3f3ea,#143a2d)}
+.mcell b{display:block;font-size:14px}.mcell span{font-size:13px}
+.mcell.warn{background:light-dark(#fff1d9,#3a2c12);color:var(--warn)}
+.mcell.bad{background:light-dark(#ffe2dc,#4a1f18);color:var(--coralInk)}
+.mcell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.num{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) auto}}
 </style>
@@ -153,6 +160,7 @@ td.num:last-child{white-space:nowrap}
 <nav class="tabs scroll" id="tabs" aria-label="Sections">
   <button class="tab" data-v="expenses">Expenses</button>
   <button class="tab" data-v="income">Income</button>
+  <button class="tab" data-v="months">Month by month</button>
   <button class="tab" data-v="debts">Debts</button>
   <button class="tab" data-v="plan">Payment plan</button>
   <button class="tab" data-v="retirement">Retirement</button>
@@ -175,7 +183,7 @@ try{const l=localStorage.getItem(LK);if(l==='ar'||l==='en')LANG=l}catch(e){}
 const TX={
 en:{
   brand:'Cash flow plan',switchTo:'العربية',
-  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_debts:'Debts',tab_zakat:'Zakat',tab_setup:'Setup & data',
+  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_months:'Month by month',tab_debts:'Debts',tab_zakat:'Zakat',tab_setup:'Setup & data',
   loading:'Loading your plan…',loadErr:'Your saved plan could not be loaded.',loadSlow:'This is taking longer than usual.',loadWait:' You can keep waiting, or use the planner in this browser only.',fetching:'Fetching what you saved last time.',useLocal:'Use in this browser only',
   emptyH:'See every payment coming, and when you can afford it.',
   emptyP:'Add what comes in and what goes out. Mark which expenses must be paid on the day, which can wait, and which can be split into installments. The plan reschedules the flexible ones so your balance never runs dry, and the Retirement tab sets a goal for later life.',
@@ -266,6 +274,11 @@ en:{
   zRules:'How this is worked out',zR1:'Gold is converted to pure (24k) gold: 21k counts as 21/24 of its weight, 18k as 18/24.',zR2:'Wealth used for your home, car and household is not zakatable.',zR3:'If your wealth fell below the nisab during the year, schools differ on whether the hawl restarts.',
   zDisc:'This follows widely used rulings. For your own situation, check with a scholar or Dar al-Ifta.',zakatLbl:'Zakat',
   dTitle:'Debts',dEmpty:'No debts yet. Add loans, credit cards and any money you owe.',
+  mTitle:'Month by month',mDesc:'Each month of your plan at a glance, after the plan has moved or split flexible payments.',
+  mSum:(a,b,c)=>`${a} fine · ${b} tight · ${c} short`,mOk:'Fine',mTight:'Tight',mShort:'Short',
+  mStart:'Start',mIn:'In',mOut:'Out',mLow:'Lowest',mEnd:'End',mStatus:'Status',mWhy:'Biggest payments',
+  mNeed:(m,d)=>`Needs ${m} more by ${d}`,mUnder:(m,d)=>`${m} under the safety limit on ${d}`,mGood:'Stays above the safety limit',
+  mEmpty:'Add income and expenses to see each month.',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -278,7 +291,7 @@ en:{
 },
 ar:{
   brand:'خطة التدفق النقدي',switchTo:'English',
-  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_debts:'الديون',tab_zakat:'الزكاة',tab_setup:'الإعدادات والبيانات',
+  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_months:'شهر بشهر',tab_debts:'الديون',tab_zakat:'الزكاة',tab_setup:'الإعدادات والبيانات',
   loading:'جاري تحميل خطتك…',loadErr:'تعذّر تحميل خطتك المحفوظة.',loadSlow:'التحميل بياخد وقت أطول من المعتاد.',loadWait:' تقدر تستنى، أو تستخدم الخطة في المتصفح ده بس.',fetching:'بنجيب آخر حاجة حفظتها.',useLocal:'استخدمها في المتصفح ده بس',
   emptyH:'شوف كل مدفوعاتك الجاية، وإمتى تقدر تدفعها.',
   emptyP:'سجّل اللي داخل لك واللي خارج منك. حدّد أي مصروف لازم يتدفع في ميعاده، وأي مصروف ممكن يستنى، وأيه اللي ممكن يتقسّط. الخطة بتعيد جدولة المصروفات المرنة عشان رصيدك ما يخلصش، وتبويب التقاعد بيحدد لك هدف للمستقبل.',
@@ -369,6 +382,11 @@ ar:{
   zRules:'الحساب ماشي إزاي',zR1:'الذهب بيتحوّل لذهب خالص عيار 24: عيار 21 بيتحسب 21/24 من وزنه، وعيار 18 بيتحسب 18/24.',zR2:'البيت والعربية وحاجات البيت اللي بتستخدمها ملهاش زكاة.',zR3:'لو مالك نزل تحت النصاب خلال السنة، فيه خلاف بين المذاهب هل الحول بيبدأ من جديد.',
   zDisc:'الحساب ده ماشي على الآراء المشهورة. في حالتك الخاصة اسأل عالم أو دار الإفتاء.',zakatLbl:'الزكاة',
   dTitle:'الديون',dEmpty:'لسه مفيش ديون. ضيف القروض والكريدت كارد وأي فلوس عليك.',
+  mTitle:'شهر بشهر',mDesc:'كل شهر في خطتك بنظرة واحدة، بعد ما الخطة أجّلت أو قسّطت المصروفات المرنة.',
+  mSum:(a,b,c)=>`${a} تمام · ${b} على الحافة · ${c} فيها عجز`,mOk:'تمام',mTight:'على الحافة',mShort:'عجز',
+  mStart:'البداية',mIn:'داخل',mOut:'خارج',mLow:'أقل رصيد',mEnd:'النهاية',mStatus:'الحالة',mWhy:'أكبر مدفوعات',
+  mNeed:(m,d)=>`محتاج ${m} زيادة قبل ${d}`,mUnder:(m,d)=>`تحت حد الأمان بـ ${m} يوم ${d}`,mGood:'فوق حد الأمان طول الشهر',
+  mEmpty:'ضيف دخل ومصروفات عشان تشوف كل شهر.',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -604,7 +622,7 @@ async function init(){
 
 /* ---------- render ---------- */
 let VIEW='expenses',P=null,filter='all',confirmKey='',editor=null,showAll=false;
-const VIEWS=['expenses','income','debts','plan','retirement','zakat','setup'];
+const VIEWS=['expenses','income','months','debts','plan','retirement','zakat','setup'];
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==='ar'?'rtl':'ltr';
   $('brand').textContent=t('brand');$('lang').textContent=t('switchTo');
@@ -713,7 +731,7 @@ chartRO.observe($('top'));
 function renderView(){
   const v=$('view');
   if(mode==='loading'){v.innerHTML=`<p class="empty">${t('loading')}</p>`;return}
-  v.innerHTML=({expenses:vExpenses,income:vIncome,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
+  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
   if(VIEW==='retirement'||VIEW==='zakat')partial();
 }
 function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres'))$('zres').innerHTML=zResults()}
@@ -884,6 +902,31 @@ function fxBlock(){
     <td class="small">${m?`<span class="pill wait">${t('fxMine')}</span>${o?` <button class="icon" data-act="fxauto" data-id="${esc(c)}">${t('fxUseOnline')}</button>`:''}`:o?`<span class="pill fix">${t('fxAuto')}</span>`:`<span class="pill moved">${t('fxMissing')}</span>`}</td></tr>`}).join('');
   return `<h3 style="margin:22px 0 6px">${t('fxH')}</h3><p class="hint" style="margin:0">${t('fxDesc',esc(b))}</p>${src}
   ${used.length?`<div class="scroll"><table><tbody>${rows}</tbody></table></div>`:`<p class="mut small">${t('fxNone')}</p>`}`;
+}
+function monthsData(){
+  const {from,to,res,buf}=P,out=[];let bal=+st().balance||0;
+  for(let m=from.slice(0,8)+'01';m<=to;m=addMonths(m,1)){
+    const key=m.slice(0,7),rows=res.rows.filter(r=>r.date.slice(0,7)===key);
+    const o={key,start:bal,inc:0,out:0,low:bal,lowDate:m<from?from:m,rows};
+    rows.forEach(r=>{if(r.sign>0)o.inc+=r.amount;else o.out+=r.amount;bal=r.bal;if(r.bal<o.low){o.low=r.bal;o.lowDate=r.date}});
+    o.end=bal;o.st=o.low<0?'bad':o.low<buf?'warn':'good';out.push(o);
+  }
+  return out;
+}
+function vMonths(){
+  if(!P.res.rows.length)return `<div class="head"><div><h2>${t('mTitle')}</h2><p>${t('mEmpty')}</p></div></div>`;
+  const M=monthsData(),buf=P.buf,c={good:0,warn:0,bad:0};M.forEach(m=>c[m.st]++);
+  const lab={good:t('mOk'),warn:t('mTight'),bad:t('mShort')},pill={good:'fix',warn:'wait',bad:'moved'};
+  const mname=k=>{const d=parse(k+'-01');return t('mon')[d.getMonth()]+' '+d.getFullYear()};
+  const strip=M.map(m=>`<button class="mcell ${m.st}" data-act="mjump" data-id="${m.key}" title="${esc(mname(m.key)+' · '+lab[m.st])}"><b>${esc(t('mon')[parse(m.key+'-01').getMonth()])} <bdi>${m.key.slice(2,4)}</bdi></b><span>${lab[m.st]}</span></button>`).join('');
+  const rows=M.map(m=>{
+    const why=m.rows.filter(r=>r.sign<0).sort((a,b)=>b.amount-a.amount).slice(0,2).map(r=>`${label(r)} <bdi>${num(r.amount)}</bdi>`).join(LANG==='ar'?'، ':', ');
+    const msg=m.st==='bad'?t('mNeed',money(-m.low),long(m.lowDate)):m.st==='warn'?t('mUnder',money(buf-m.low),long(m.lowDate)):t('mGood');
+    return `<tr id="m-${m.key}"><td><b>${mname(m.key)}</b><br><span class="pill ${pill[m.st]}">${lab[m.st]}</span></td><td class="num">${money(m.start)}</td><td class="num pos"><bdi>${m.inc?"+":""}${num(m.inc)}</bdi></td><td class="num"><bdi>${m.out?"−":""}${num(m.out)}</bdi></td><td class="num ${m.low<0?'neg':m.low<buf?'warnc':''}">${money(m.low)}</td><td class="num">${money(m.end)}</td><td class="small">${msg}${why?`<br><span class="mut">${t('mWhy')}: ${why}</span>`:''}</td></tr>`}).join('');
+  return `<div class="head"><div><h2>${t('mTitle')}</h2><p>${t('mDesc')}</p></div></div>
+  <p style="margin:0 0 12px"><b>${t('mSum',c.good,c.warn,c.bad)}</b></p>
+  <div class="mstrip">${strip}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hDate')}</th><th class="num">${t('mStart')}</th><th class="num">${t('mIn')}</th><th class="num">${t('mOut')}</th><th class="num">${t('mLow')}</th><th class="num">${t('mEnd')}</th><th>${t('mStatus')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function vDebts(){
   return `<div class="head"><div><h2>${t('dTitle')}</h2><p>${t('debtsDesc')}</p></div><button class="btn" data-act="add-debt">${t('addDebt')}</button></div>
@@ -1100,6 +1143,7 @@ document.addEventListener('click',e=>{
       const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
       loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items,{...defZakat(),...(d.zakat||{}),kind:'zakat'});$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
     case 'all':showAll=true;render();break;
+    case 'mjump':{const r=$('m-'+id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--coral)';setTimeout(()=>r.style.outline='',1500)}break}
     case 'zbal':put('zakat',{...zk(),bank:+st().balance||0});render();break;
     case 'fxauto':{const fxm={...(st().fx||{})};delete fxm[id];put('settings',{...st(),fx:fxm});render();break}
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
