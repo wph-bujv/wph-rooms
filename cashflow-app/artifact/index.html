@@ -153,8 +153,10 @@ td.num:last-child{white-space:nowrap}
 <nav class="tabs scroll" id="tabs" aria-label="Sections">
   <button class="tab" data-v="expenses">Expenses</button>
   <button class="tab" data-v="income">Income</button>
+  <button class="tab" data-v="debts">Debts</button>
   <button class="tab" data-v="plan">Payment plan</button>
   <button class="tab" data-v="retirement">Retirement</button>
+  <button class="tab" data-v="zakat">Zakat</button>
   <button class="tab" data-v="setup">Setup &amp; data</button>
 </nav>
 
@@ -173,7 +175,7 @@ try{const l=localStorage.getItem(LK);if(l==='ar'||l==='en')LANG=l}catch(e){}
 const TX={
 en:{
   brand:'Cash flow plan',switchTo:'العربية',
-  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_setup:'Setup & data',
+  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_debts:'Debts',tab_zakat:'Zakat',tab_setup:'Setup & data',
   loading:'Loading your plan…',loadErr:'Your saved plan could not be loaded.',loadSlow:'This is taking longer than usual.',loadWait:' You can keep waiting, or use the planner in this browser only.',fetching:'Fetching what you saved last time.',useLocal:'Use in this browser only',
   emptyH:'See every payment coming, and when you can afford it.',
   emptyP:'Add what comes in and what goes out. Mark which expenses must be paid on the day, which can wait, and which can be split into installments. The plan reschedules the flexible ones so your balance never runs dry, and the Retirement tab sets a goal for later life.',
@@ -230,7 +232,7 @@ en:{
   qSplit:'Can it be paid in installments?',sNo:'No, paid in full',sAlways:"Yes, I'll always pay it in installments",sNeed:'Only if cash runs short',sNeedH:'The plan splits it only when paying in full would break your balance.',
   splitInto:'Split into',instWord:'installments, one every',monthsW:'month(s)',prev:(e,c,n,per,m)=>`= ${e} ${c} × ${n}, ${per}, over ${m} months.`,everyMonth:'every month',
   redChk:'This could be reduced if I need to save',note:'Note',errName:'Give it a name and an amount above zero.',errCat:'Name the new category.',cancel:'Cancel',save:'Save',
-  debtsH:'Debts',debtsDesc:'Loans, credit cards and money you owe. Their monthly payments go into the cash flow plan until each is paid off. If you add a debt here, don’t add the same installment as an expense.',
+  debtsH:'Debts',debtsDesc:'Loans, credit cards and money you owe. Their monthly payments go into the cash flow plan until each is paid off.',
   addDebt:'Add debt',noDebt:'No debts added.',hOwed:'Owed',hRate:'Rate',hPay:'Monthly',hPaidOff:'Paid off',hIntLeft:'Interest left',
   neverOff:'Never at this payment',monthsLeft:n=>`${cnt(n,'month')} left`,
   debtSum:(o,p,d)=>`Total owed ${o} · ${p} a month · debt-free by ${d}`,debtSumNever:(o,p)=>`Total owed ${o} · ${p} a month`,
@@ -246,6 +248,24 @@ en:{
   fxOne:c=>`1 ${c} =`,fxAuto:'Online rate',fxMine:'Your rate',fxMissing:'No rate',fxUseOnline:'Use online rate',
   nFxT:'Some amounts are not counted',nFx:l=>`There is no exchange rate yet for ${l}. Add one in “Setup & data” so these amounts count in the plan.`,
   curBase:'Main currency',curBaseH:'The plan, the starting money, the safety limit and retirement are in this currency.',amt:'Amount',cur:'Currency',approx:'≈',
+  zTitle:'Zakat',zDesc:'Zakat al-mal: 2.5% of the wealth you have held for a full lunar year (hawl), once it reaches the nisab. Enter what you own today in your main currency.',
+  zAssets:'What you own',zCash:'Cash at home',zBank:'Bank accounts and savings',zBankH:b=>`Your starting money in Setup is ${b}.`,zUseBal:'Use it',
+  zGold:'Gold (bars, coins, savings)',zGrams:'Grams',zKarat:'Karat',zJewel:'Gold jewelry',zInclJ:'Count jewelry worn for personal use',zInclJH:'The Hanafi school counts it. Most other scholars exempt jewelry worn in the usual amount.',
+  zSilver:'Silver (grams)',zStocks:'Shares and investments',zStocksH:'Market value of shares held for trading. For long-term holdings scholars differ: ask about your case.',
+  zTrade:'Trade goods (at selling price)',zRecv:'Money owed to you that you expect to get back',zOther:'Other zakatable wealth',
+  zPrices:'Prices today',zGoldP:c=>`Price of 1 gram of 24k gold (${c})`,zSilverP:c=>`Price of 1 gram of silver (${c})`,zPriceH:'From your jeweller or the gold market today.',
+  zDed:'Debts',zDedRule:'How to treat your debts',zDedYear:'Deduct installments due in the next 12 months (common contemporary view)',zDedAll:'Deduct all debts you owe (Hanafi view)',zDedNone:'Don’t deduct debts (Shafi‘i view)',
+  zOwe:'Other debts due now (bills, money to return)',zNisabB:'Nisab based on',zNisabG:'Gold: 85 g of 24k',zNisabS:'Silver: 595 g',zNisabH:'Many scholars use silver, the lower nisab, so more people give.',
+  zHawl:'Date your wealth reached the nisab',zHawlH:'Zakat is due each lunar year (354 days) from this date.',zYear:'Year used',zYearH:'Hijri year: 2.5%',zYearG:'Gregorian year: 2.577%',
+  zAdd:'Add the zakat payment to the cash flow plan',
+  zNeedGold:'Enter today’s price of a gram of 24k gold to check the nisab.',zNeedSilver:'Enter today’s price of a gram of silver to check the nisab.',
+  zDue:'Zakat due',zNotDue:'No zakat is due',zBelow:(n,v)=>`Your zakatable wealth, ${v}, is below the nisab of ${n}.`,
+  zOn:(g,h)=>`Pay on ${g} (${h}).`,zSetHawl:'Set the date your wealth reached the nisab to get the due date.',
+  zTotal:'Zakatable wealth',zLess:'Less debts',zNet:'Net wealth',zNisab:'Nisab',
+  zBreak:'Where it comes from',zGoldV:'Gold',zJewelV:'Jewelry',zSilverV:'Silver',
+  zRules:'How this is worked out',zR1:'Gold is converted to pure (24k) gold: 21k counts as 21/24 of its weight, 18k as 18/24.',zR2:'Wealth used for your home, car and household is not zakatable.',zR3:'If your wealth fell below the nisab during the year, schools differ on whether the hawl restarts.',
+  zDisc:'This follows widely used rulings. For your own situation, check with a scholar or Dar al-Ifta.',zakatLbl:'Zakat',
+  dTitle:'Debts',dEmpty:'No debts yet. Add loans, credit cards and any money you owe.',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -258,7 +278,7 @@ en:{
 },
 ar:{
   brand:'خطة التدفق النقدي',switchTo:'English',
-  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_setup:'الإعدادات والبيانات',
+  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_debts:'الديون',tab_zakat:'الزكاة',tab_setup:'الإعدادات والبيانات',
   loading:'جاري تحميل خطتك…',loadErr:'تعذّر تحميل خطتك المحفوظة.',loadSlow:'التحميل بياخد وقت أطول من المعتاد.',loadWait:' تقدر تستنى، أو تستخدم الخطة في المتصفح ده بس.',fetching:'بنجيب آخر حاجة حفظتها.',useLocal:'استخدمها في المتصفح ده بس',
   emptyH:'شوف كل مدفوعاتك الجاية، وإمتى تقدر تدفعها.',
   emptyP:'سجّل اللي داخل لك واللي خارج منك. حدّد أي مصروف لازم يتدفع في ميعاده، وأي مصروف ممكن يستنى، وأيه اللي ممكن يتقسّط. الخطة بتعيد جدولة المصروفات المرنة عشان رصيدك ما يخلصش، وتبويب التقاعد بيحدد لك هدف للمستقبل.',
@@ -315,7 +335,7 @@ ar:{
   qSplit:'ممكن يتدفع بالتقسيط؟',sNo:'لأ، يتدفع كامل',sAlways:'أيوه، هدفعه دايمًا بالتقسيط',sNeed:'بس لو الفلوس ما كفتش',sNeedH:'الخطة بتقسّطه بس لو دفعه كامل هيخلّي رصيدك ينزل تحت الحد.',
   splitInto:'قسّمه على',instWord:'أقساط، قسط كل',monthsW:'شهر',prev:(e,c,n,per,m)=>`= ${e} ${c} × ${n}، ${per}، على مدى ${cnt(m,'month')}.`,everyMonth:'كل شهر',
   redChk:'ممكن أقلله لو احتجت أوفّر',note:'ملاحظة',errName:'اكتب اسم ومبلغ أكبر من صفر.',errCat:'اكتب اسم التصنيف الجديد.',cancel:'إلغاء',save:'حفظ',
-  debtsH:'الديون',debtsDesc:'القروض والكريدت كارد وأي فلوس عليك. أقساطها الشهرية بتدخل خطة التدفق النقدي لحد ما كل دين يخلص. لو ضفت دين هنا، ما تضيفش نفس القسط كمصروف.',
+  debtsH:'الديون',debtsDesc:'القروض والكريدت كارد وأي فلوس عليك. أقساطها الشهرية بتدخل خطة التدفق النقدي لحد ما كل دين يخلص.',
   addDebt:'إضافة دين',noDebt:'مفيش ديون مضافة.',hOwed:'المتبقي',hRate:'الفائدة',hPay:'القسط',hPaidOff:'هيخلص',hIntLeft:'الفوائد المتبقية',
   neverOff:'مش هيخلص بالقسط ده',monthsLeft:n=>`باقي ${cnt(n,'month')}`,
   debtSum:(o,p,d)=>`إجمالي الديون ${o} · ${p} شهريًا · هتخلص منها في ${d}`,debtSumNever:(o,p)=>`إجمالي الديون ${o} · ${p} شهريًا`,
@@ -331,6 +351,24 @@ ar:{
   fxOne:c=>`1 ${c} =`,fxAuto:'سعر أونلاين',fxMine:'سعرك',fxMissing:'مفيش سعر',fxUseOnline:'استخدم السعر الأونلاين',
   nFxT:'فيه مبالغ مش محسوبة',nFx:l=>`لسه مفيش سعر صرف لـ ${l}. ضيفه في «الإعدادات والبيانات» عشان المبالغ دي تتحسب في الخطة.`,
   curBase:'العملة الأساسية',curBaseH:'الخطة، والفلوس اللي معاك، وحد الأمان، والتقاعد كلهم بالعملة دي.',amt:'المبلغ',cur:'العملة',approx:'≈',
+  zTitle:'الزكاة',zDesc:'زكاة المال: 2.5% من المال اللي حال عليه الحول (سنة هجرية) وبلغ النصاب. اكتب اللي تملكه النهارده بعملتك الأساسية.',
+  zAssets:'اللي تملكه',zCash:'فلوس كاش في البيت',zBank:'حسابات البنك والمدخرات',zBankH:b=>`الفلوس اللي معاك في الإعدادات ${b}.`,zUseBal:'استخدمها',
+  zGold:'ذهب (سبائك، جنيهات، ادخار)',zGrams:'جرام',zKarat:'العيار',zJewel:'ذهب الزينة (المشغولات)',zInclJ:'احسب الذهب الملبوس للزينة',zInclJH:'المذهب الحنفي بيوجب فيه الزكاة. أغلب العلماء التانيين بيعفوا الذهب الملبوس في حدود المعتاد.',
+  zSilver:'فضة (جرام)',zStocks:'أسهم واستثمارات',zStocksH:'القيمة السوقية للأسهم اللي بتتاجر فيها. الأسهم طويلة الأجل فيها خلاف: اسأل في حالتك.',
+  zTrade:'عروض التجارة (بسعر البيع)',zRecv:'فلوس ليك عند الناس ومتوقع ترجع',zOther:'أموال تانية فيها زكاة',
+  zPrices:'الأسعار النهارده',zGoldP:c=>`سعر جرام الذهب عيار 24 (${c})`,zSilverP:c=>`سعر جرام الفضة (${c})`,zPriceH:'من الصايغ أو سعر سوق الذهب النهارده.',
+  zDed:'الديون',zDedRule:'تتعامل مع ديونك إزاي',zDedYear:'اخصم الأقساط المستحقة خلال 12 شهر (رأي معاصر شائع)',zDedAll:'اخصم كل الديون اللي عليك (رأي الحنفية)',zDedNone:'ما تخصمش الديون (رأي الشافعية)',
+  zOwe:'ديون تانية مستحقة دلوقتي (فواتير، فلوس لازم ترجعها)',zNisabB:'النصاب على أساس',zNisabG:'الذهب: 85 جرام عيار 24',zNisabS:'الفضة: 595 جرام',zNisabH:'علماء كتير بياخدوا بنصاب الفضة لأنه الأقل، فيزكّي ناس أكتر.',
+  zHawl:'تاريخ ما مالك وصل النصاب',zHawlH:'الزكاة بتجب كل سنة هجرية (354 يوم) من التاريخ ده.',zYear:'السنة المستخدمة',zYearH:'سنة هجرية: 2.5%',zYearG:'سنة ميلادية: 2.577%',
+  zAdd:'ضيف دفعة الزكاة لخطة التدفق النقدي',
+  zNeedGold:'اكتب سعر جرام الذهب عيار 24 النهارده عشان نحسب النصاب.',zNeedSilver:'اكتب سعر جرام الفضة النهارده عشان نحسب النصاب.',
+  zDue:'الزكاة الواجبة',zNotDue:'مفيش زكاة واجبة',zBelow:(n,v)=>`مالك اللي فيه زكاة ${v}، أقل من النصاب ${n}.`,
+  zOn:(g,h)=>`تتدفع يوم ${g} (${h}).`,zSetHawl:'حدد تاريخ ما مالك وصل النصاب عشان تعرف ميعاد الزكاة.',
+  zTotal:'المال اللي فيه زكاة',zLess:'ناقص الديون',zNet:'صافي المال',zNisab:'النصاب',
+  zBreak:'المال ده جاي منين',zGoldV:'الذهب',zJewelV:'المشغولات',zSilverV:'الفضة',
+  zRules:'الحساب ماشي إزاي',zR1:'الذهب بيتحوّل لذهب خالص عيار 24: عيار 21 بيتحسب 21/24 من وزنه، وعيار 18 بيتحسب 18/24.',zR2:'البيت والعربية وحاجات البيت اللي بتستخدمها ملهاش زكاة.',zR3:'لو مالك نزل تحت النصاب خلال السنة، فيه خلاف بين المذاهب هل الحول بيبدأ من جديد.',
+  zDisc:'الحساب ده ماشي على الآراء المشهورة. في حالتك الخاصة اسأل عالم أو دار الإفتاء.',zakatLbl:'الزكاة',
+  dTitle:'الديون',dEmpty:'لسه مفيش ديون. ضيف القروض والكريدت كارد وأي فلوس عليك.',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -381,15 +419,34 @@ const DEFAULT_CATS=['car','home','util','edu','health','food','trans','family','
 const PAL=['#00463c','#ff6f59','#2a7de1','#e0a100','#7b5cd6','#1f9d73','#d4477a','#5b6b73','#0b8fa8','#a86b2d','#4e8a2f','#8a8f98','#c2185b','#00897b','#6d4c41'];
 const defSettings=()=>({kind:'settings',currency:'EGP',balance:0,buffer:0,horizon:12,lang:LANG,cats:DEFAULT_CATS.map(c=>({...c}))});
 const defRetire=()=>({kind:'retire',age:35,retireAge:60,lifeAge:85,saved:0,monthly:0,ret:8,infl:6,want:0,addToPlan:false});
-let S={settings:null,retire:null,items:{},rates:null};
+let S={settings:null,retire:null,zakat:null,items:{},rates:null};
 const st=()=>S.settings||defSettings();
 const rt=()=>S.retire||defRetire();
+const defZakat=()=>({kind:'zakat',cash:0,bank:0,goldG:0,goldK:21,jewelG:0,jewelK:21,inclJewel:true,silverG:0,stocks:0,trade:0,recv:0,other:0,goldP:0,silverP:0,ded:'year',owe:0,nisab:'gold',hawl:'',year:'hijri',addToPlan:false});
+const zk=()=>({...defZakat(),...(S.zakat||{})});
+const HAWL=354;
+function zNext(z){if(!z.hawl)return null;const y=z.year==='greg';let d=z.hawl,k=0;while(d<today()&&k<500){k++;d=y?addMonths(z.hawl,12*k):addDays(z.hawl,HAWL*k)}return k?d:(y?addMonths(z.hawl,12):addDays(z.hawl,HAWL))}
+function zCalc(z=zk()){
+  const gp=+z.goldP||0,sp=+z.silverP||0;
+  const gold=(+z.goldG||0)*(+z.goldK||24)/24*gp,jewel=z.inclJewel?(+z.jewelG||0)*(+z.jewelK||24)/24*gp:0,silver=(+z.silverG||0)*sp;
+  const parts=[['zCash',+z.cash||0],['zBank',+z.bank||0],['zGoldV',gold],['zJewelV',jewel],['zSilverV',silver],['zStocks',+z.stocks||0],['zTrade',+z.trade||0],['zRecv',+z.recv||0],['zOther',+z.other||0]];
+  const total=parts.reduce((a,p)=>a+p[1],0);
+  let ded=+z.owe||0;
+  if(z.ded==='all')ded+=debts().reduce((a,d)=>a+cv(+d.owed||0,icur(d)),0);
+  else if(z.ded==='year'){const end=addMonths(today(),12);debts().forEach(d=>debtCalc(d).sched.filter(x=>x.date>=today()&&x.date<=end).forEach(x=>ded+=cv(x.amount,icur(d))))}
+  if(z.ded==='none')ded=+z.owe||0;
+  const net=Math.max(0,total-ded);
+  const nisab=z.nisab==='silver'?(sp?595*sp:null):(gp?85*gp:null);
+  const rate=z.year==='greg'?.02577:.025;
+  const due=nisab!=null&&net>=nisab&&net>0;
+  return {parts,total,ded,net,nisab,rate,due,zakat:due?net*rate:0,next:zNext(z)};
+}
 const cats=()=>st().cats||DEFAULT_CATS;
 // built-in categories show in the chosen language unless the person renamed them
 const catName=c=>{if(!c)return t('cats').other;const en=TX.en.cats[c.id],ar=TX.ar.cats[c.id];return en&&(c.name===en||c.name===ar)?t('cats')[c.id]:c.name};
-const catById=id=>id==='retire'?{id,name:t('retSaving')}:cats().find(c=>c.id===id)||{id:'other',name:TX.en.cats.other};
-const catLabel=id=>id==='retire'?t('retSaving'):catName(catById(id));
-const catColor=id=>id==='retire'?'#1f9d73':PAL[Math.max(0,cats().findIndex(c=>c.id===id))%PAL.length];
+const catById=id=>id==='zakat'?{id,name:t('zakatLbl')}:id==='retire'?{id,name:t('retSaving')}:cats().find(c=>c.id===id)||{id:'other',name:TX.en.cats.other};
+const catLabel=id=>id==='zakat'?t('zakatLbl'):id==='retire'?t('retSaving'):catName(catById(id));
+const catColor=id=>id==='zakat'?'#0b8fa8':id==='retire'?'#1f9d73':PAL[Math.max(0,cats().findIndex(c=>c.id===id))%PAL.length];
 const incomes=()=>Object.values(S.items).filter(i=>i.kind==='income');
 const expenses=()=>Object.values(S.items).filter(i=>i.kind==='expense');
 const debts=()=>Object.values(S.items).filter(i=>i.kind==='debt');
@@ -402,7 +459,7 @@ function debtCalc(d,extra=0){
   return {sched,months:n,interest,end:sched.length?sched[sched.length-1].date:null,never:false};
 }
 const debtOn=d=>d.inPlan!==false&&(+d.owed||0)>0;
-const itemName=e=>e.cat==='retire'&&e.name==='Retirement saving'?t('retSaving'):e.name;
+const itemName=e=>e.cat==='retire'&&e.name==='Retirement saving'?t('retSaving'):e.cat==='zakat'&&e.name==='Zakat'?t('zakatLbl'):e.name;
 
 function step(it){return FREQ[it.freq]||{}}
 function perMonth(it){if(it.freq==='once')return 0;const f=step(it);return f.d?30.4375/f.d:1/(f.m||1)}
@@ -440,6 +497,7 @@ function plan(){
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);let sc=c.sched;
     if(c.never){sc=[];for(let k=c.k;k<c.k+600;k++){const dt=addMonths(c.st0,k);if(dt>to)break;sc.push({date:dt,amount:+d.payment||0})}}
     sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:cv(x.amount,icur(d)),name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true}))});
+  const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,k=0;d<=to&&k<5;k++,d=zz.year==='greg'?addMonths(zc.next,12*k):addDays(zc.next,HAWL*k))if(d>=from)exp.push({date:d,due:d,amount:zc.zakat,name:'Zakat',cat:'zakat',timing:'fixed',split:'no',sign:-1})}
   const r=rt();
   if(r.addToPlan&&+r.monthly>0){for(let d=addMonths(from.slice(0,8)+'01',1);d<=to;d=addMonths(d,1))exp.push({date:d,due:d,amount:+r.monthly,name:'Retirement saving',cat:'retire',timing:'fixed',split:'no',sign:-1})}
   const incDates=[...new Set(inc.map(e=>e.date))].sort();
@@ -496,10 +554,10 @@ function retCalc(r){
 let db=null,base='',mode='loading',slow=false,loadErr=false;
 const LS='cashflow-plan-artifact-v1';
 const timers={},busy={};
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,items:S.items}))}catch(e){}}
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,items:d.items||{},rates:null}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,items:S.items}))}catch(e){}}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,items:d.items||{},rates:null}}catch(e){}}
 function put(id,obj,delay=0){
-  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else S.items[id]=obj;
+  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else S.items[id]=obj;
   if(mode==='local')return lsSave();
   if(mode!=='db')return;
   clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),delay);
@@ -508,16 +566,16 @@ function drop(id){delete S.items[id];if(mode==='local')return lsSave();if(mode==
 async function flush(id){
   if(busy[id]){busy[id]=2;return}
   busy[id]=1;delete timers[id];
-  const obj=id==='settings'?S.settings:id==='retire'?S.retire:S.items[id];
+  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:S.items[id];
   try{if(obj)await db.doc(base+'/'+id).set(JSON.parse(JSON.stringify(obj)));else await db.doc(base+'/'+id).delete()}
   catch(e){toast(t('tSaveFail'))}
   const again=busy[id]===2;busy[id]=0;if(again)flush(id);
 }
 function fromSnap(snap){
-  const next={settings:null,retire:null,items:{},rates:null};
-  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else next.items[id]=v});
+  const next={settings:null,retire:null,zakat:null,items:{},rates:null};
+  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else next.items[id]=v});
   for(const id of new Set([...Object.keys(timers),...Object.keys(busy).filter(k=>busy[k])])){
-    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
+    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
   }
   S=next;
   // a language saved on another device wins once, when the plan first loads
@@ -546,7 +604,7 @@ async function init(){
 
 /* ---------- render ---------- */
 let VIEW='expenses',P=null,filter='all',confirmKey='',editor=null,showAll=false;
-const VIEWS=['expenses','income','plan','retirement','setup'];
+const VIEWS=['expenses','income','debts','plan','retirement','zakat','setup'];
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==='ar'?'rtl':'ltr';
   $('brand').textContent=t('brand');$('lang').textContent=t('switchTo');
@@ -655,10 +713,10 @@ chartRO.observe($('top'));
 function renderView(){
   const v=$('view');
   if(mode==='loading'){v.innerHTML=`<p class="empty">${t('loading')}</p>`;return}
-  v.innerHTML=({expenses:vExpenses,income:vIncome,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
-  if(VIEW==='retirement')partial();
+  v.innerHTML=({expenses:vExpenses,income:vIncome,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
+  if(VIEW==='retirement'||VIEW==='zakat')partial();
 }
-function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}}
+function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres'))$('zres').innerHTML=zResults()}
 
 const freqText=it=>t('freq')[it.freq]||'';
 const perText=e=>e===1?t('monthlyW'):t('everyM',e);
@@ -794,8 +852,6 @@ function vSetup(){
   const s=st();
   const catRows=cats().map(c=>{const used=expenses().filter(e=>e.cat===c.id).length;return `<tr><td><span class="dot" style="background:${catColor(c.id)}"></span><input class="catname" data-cat="${esc(c.id)}" value="${esc(catName(c))}" aria-label="${esc(t('catAria'))}"></td><td class="mut small">${cnt(used,'expense')}</td><td class="num">${c.id==='other'?'':`<button class="icon" data-act="delcat" data-id="${esc(c.id)}">${confirmKey==='cat'+c.id?t('sure'):t('remove')}</button>`}</td></tr>`}).join('');
   return `<div class="head"><div><h2>${t('setTitle')}</h2><p>${mode==='local'?t('savedLocal'):t('savedAcct')}</p></div></div>
-  <section style="margin-bottom:34px"><div class="head" style="margin-bottom:10px"><div><h3>${t('debtsH')}</h3><p class="small">${t('debtsDesc')}</p></div><button class="btn" data-act="add-debt">${t('addDebt')}</button></div>
-    ${debtTable()}</section>
   <div class="grid2"><div>
     <h3 style="margin-bottom:12px">${t('start')}</h3>
     <div class="row"><div class="f"><label for="s_bal">${t('moneyNow',cur())}</label><input id="s_bal" type="number" value="${esc(s.balance)}"></div>
@@ -828,6 +884,50 @@ function fxBlock(){
     <td class="small">${m?`<span class="pill wait">${t('fxMine')}</span>${o?` <button class="icon" data-act="fxauto" data-id="${esc(c)}">${t('fxUseOnline')}</button>`:''}`:o?`<span class="pill fix">${t('fxAuto')}</span>`:`<span class="pill moved">${t('fxMissing')}</span>`}</td></tr>`}).join('');
   return `<h3 style="margin:22px 0 6px">${t('fxH')}</h3><p class="hint" style="margin:0">${t('fxDesc',esc(b))}</p>${src}
   ${used.length?`<div class="scroll"><table><tbody>${rows}</tbody></table></div>`:`<p class="mut small">${t('fxNone')}</p>`}`;
+}
+function vDebts(){
+  return `<div class="head"><div><h2>${t('dTitle')}</h2><p>${t('debtsDesc')}</p></div><button class="btn" data-act="add-debt">${t('addDebt')}</button></div>
+  ${debts().length?debtTable():`<p class="empty">${t('dEmpty')}</p>`}`;
+}
+function vZakat(){
+  const z=zk(),c=cur();
+  const n=(id,l,v,h)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${+v||''}" placeholder="0">${h?`<span class="hint">${h}</span>`:''}</div>`;
+  const kar=(id,v)=>`<div class="f"><label for="${id}">${t('zKarat')}</label><select id="${id}">${[24,22,21,18].map(k=>`<option value="${k}" ${+v===k?'selected':''}>${k}</option>`).join('')}</select></div>`;
+  const sel=(id,l,v,opts,h)=>`<div class="f"><label for="${id}">${l}</label><select id="${id}">${opts.map(([k,lab])=>`<option value="${k}" ${v===k?'selected':''}>${lab}</option>`).join('')}</select>${h?`<span class="hint">${h}</span>`:''}</div>`;
+  return `<div class="head"><div><h2>${t('zTitle')}</h2><p>${t('zDesc')}</p></div></div>
+  <div class="grid2"><div>
+    <h3 style="margin-bottom:12px">${t('zAssets')}</h3>
+    <div class="row">${n('z_cash',t('zCash'),z.cash)}<div class="f"><label for="z_bank">${t('zBank')}</label><input id="z_bank" type="number" inputmode="decimal" min="0" step="any" value="${+z.bank||''}" placeholder="0"><span class="hint">${t('zBankH',money(+st().balance||0))} <button class="icon" data-act="zbal">${t('zUseBal')}</button></span></div></div>
+    <p class="lbl" style="margin:4px 0 6px">${t('zGold')}</p><div class="row">${n('z_goldG',t('zGrams'),z.goldG)}${kar('z_goldK',z.goldK)}</div>
+    <p class="lbl" style="margin:4px 0 6px">${t('zJewel')}</p><div class="row">${n('z_jewelG',t('zGrams'),z.jewelG)}${kar('z_jewelK',z.jewelK)}</div>
+    <label class="chk"><input type="checkbox" id="z_inclJewel" ${z.inclJewel?'checked':''}> ${t('zInclJ')}</label><p class="hint" style="margin:-6px 0 14px">${t('zInclJH')}</p>
+    <div class="row">${n('z_silverG',t('zSilver'),z.silverG)}${n('z_trade',t('zTrade'),z.trade)}</div>
+    ${n('z_stocks',t('zStocks'),z.stocks,t('zStocksH'))}
+    <div class="row">${n('z_recv',t('zRecv'),z.recv)}${n('z_other',t('zOther'),z.other)}</div>
+    <h3 style="margin:22px 0 12px">${t('zPrices')}</h3>
+    <div class="row">${n('z_goldP',t('zGoldP',c),z.goldP)}${n('z_silverP',t('zSilverP',c),z.silverP)}</div><p class="hint" style="margin:-6px 0 0">${t('zPriceH')}</p>
+    <h3 style="margin:22px 0 12px">${t('zDed')}</h3>
+    ${sel('z_ded',t('zDedRule'),z.ded,[['year',t('zDedYear')],['all',t('zDedAll')],['none',t('zDedNone')]])}
+    ${n('z_owe',t('zOwe'),z.owe)}
+    <div class="row">${sel('z_nisab',t('zNisabB'),z.nisab,[['gold',t('zNisabG')],['silver',t('zNisabS')]],t('zNisabH'))}${sel('z_year',t('zYear'),z.year,[['hijri',t('zYearH')],['greg',t('zYearG')]])}</div>
+    <div class="f"><label for="z_hawl">${t('zHawl')}</label><input id="z_hawl" type="date" value="${esc(z.hawl)}"><span class="hint">${t('zHawlH')}</span></div>
+    <label class="chk"><input type="checkbox" id="z_addToPlan" ${z.addToPlan?'checked':''}> ${t('zAdd')}</label>
+  </div><div id="zres"></div></div>`;
+}
+const hijri=s=>{try{return new Intl.DateTimeFormat((LANG==='ar'?'ar':'en')+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(parse(s))}catch(e){return ''}};
+function zResults(){
+  const z=zk(),r=zCalc(z);
+  if(r.nisab==null)return `<p class="empty">${z.nisab==='silver'?t('zNeedSilver'):t('zNeedGold')}</p>`;
+  const mx=Math.max(1,...r.parts.map(p=>p[1]));
+  const bars=r.parts.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar" style="cursor:default"><span>${t(k)}</span><span class="t"><div style="width:${v/mx*100}%;background:var(--acc)"></div></span><span class="num small">${money(v)}</span></div>`).join('');
+  const when=r.next?t('zOn',long(r.next),hijri(r.next)):t('zSetHawl');
+  return `<span class="mut small">${r.due?t('zDue'):t('zNotDue')}</span>
+  <div class="big">${money(r.zakat)}</div>
+  <p style="margin:6px 0 0">${r.due?when:t('zBelow',money(r.nisab),money(r.net))}</p>
+  <div class="prog"><div class="${r.due?'':'short'}" style="width:${Math.min(100,r.net/r.nisab*100)}%"></div></div>
+  <div class="kv"><div><b>${money(r.total)}</b><span>${t('zTotal')}</span></div><div><b>${money(r.ded)}</b><span>${t('zLess')}</span></div><div><b>${money(r.net)}</b><span>${t('zNet')}</span></div><div><b>${money(r.nisab)}</b><span>${t('zNisab')}</span></div></div>
+  ${bars?`<h3 style="margin:8px 0 10px">${t('zBreak')}</h3><div class="bars">${bars}</div>`:''}
+  <div class="notes"><div class="note info"><b>${t('zRules')}</b><p>${t('zR1')} ${t('zR2')} ${t('zR3')}</p></div><div class="note"><p style="margin:0">${t('zDisc')}</p></div></div>`;
 }
 function debtTable(){
   const L=debts();if(!L.length)return `<p class="mut small">${t('noDebt')}</p>`;
@@ -966,9 +1066,9 @@ function example(){
     {kind:'debt',id:'d'+uid(),name:x.card,owed:12000,apr:28,payment:1000,start:on(10,1),cat:'debt',inPlan:true,note:''},E(x.laptop,18000,'other','once',on(15,2),{timing:'delay',maxDelay:60,split:'ifNeeded',parts:6})
   ];
 }
-function loadDocs(settings,retire,items){
+function loadDocs(settings,retire,items,zakat=defZakat()){
   const old=Object.keys(S.items);
-  put('settings',settings);put('retire',retire);
+  put('settings',settings);put('retire',retire);put('zakat',zakat);
   old.filter(id=>!items[id]).forEach(drop);
   Object.entries(items).forEach(([id,o])=>put(id,o));
 }
@@ -993,13 +1093,14 @@ document.addEventListener('click',e=>{
     case 'addcat':{const nm=$('s_newcat').value.trim();if(!nm)return toast(t('tCatName'));put('settings',{...st(),cats:[...cats(),{id:'c'+uid(),name:nm}]});$('s_newcat').value='';$('s_newcat').blur();render();break}
     case 'example':{if(!isEmpty()&&confirmKey!=='example'){confirmKey='example';render();break}confirmKey='';
       const items={};example().forEach(o=>items[o.id]=o);
-      loadDocs({...st(),balance:25000,buffer:2000,lang:LANG},{...defRetire(),age:38,retireAge:60,lifeAge:85,saved:150000,monthly:2000,want:20000},items);VIEW='expenses';toast(t('tExample'));render();break}
+      loadDocs({...st(),balance:25000,buffer:2000,lang:LANG},{...defRetire(),age:38,retireAge:60,lifeAge:85,saved:150000,monthly:2000,want:20000},items,{...defZakat(),bank:60000,goldG:20,goldK:21});VIEW='expenses';toast(t('tExample'));render();break}
     case 'wipe':if(confirmKey!=='wipe'){confirmKey='wipe';render();break}confirmKey='';loadDocs(defSettings(),defRetire(),{});toast(t('tWiped'));render();break;
-    case 'copy':navigator.clipboard.writeText(JSON.stringify({settings:st(),retire:rt(),items:S.items})).then(()=>toast(t('tCopied')),()=>toast(t('tCopyFail')));break;
+    case 'copy':navigator.clipboard.writeText(JSON.stringify({settings:st(),retire:rt(),zakat:zk(),items:S.items})).then(()=>toast(t('tCopied')),()=>toast(t('tCopyFail')));break;
     case 'import':{try{const d=JSON.parse($('s_imp').value);if(!d||typeof d.items!=='object')throw 0;
       const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
-      loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items);$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
+      loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items,{...defZakat(),...(d.zakat||{}),kind:'zakat'});$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
     case 'all':showAll=true;render();break;
+    case 'zbal':put('zakat',{...zk(),bank:+st().balance||0});render();break;
     case 'fxauto':{const fxm={...(st().fx||{})};delete fxm[id];put('settings',{...st(),fx:fxm});render();break}
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
   }
@@ -1015,10 +1116,12 @@ const RF={r_age:'age',r_ra:'retireAge',r_la:'lifeAge',r_want:'want',r_saved:'sav
 $('view').addEventListener('input',e=>{
   const x=e.target;
   if(RF[x.id]){put('retire',{...rt(),[RF[x.id]]:+x.value||0},700);renderTop();partial()}
+  else if(x.id.startsWith('z_')&&x.type!=='checkbox'){const k=x.id.slice(2),v=x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0;put('zakat',{...zk(),[k]:v},700);renderTop();partial()}
 });
 $('view').addEventListener('change',e=>{
   const x=e.target,s=st();
   if(x.id==='r_add'){put('retire',{...rt(),addToPlan:x.checked});render();return}
+  if(x.id.startsWith('z_')){if(x.type==='checkbox')put('zakat',{...zk(),[x.id.slice(2)]:x.checked});else{const k=x.id.slice(2);put('zakat',{...zk(),[k]:x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0})}renderTop();partial();return}
   if(x.id==='s_lang'){x.blur();setLang(x.value);return}
   if(x.id==='s_bal')put('settings',{...s,balance:+x.value||0});
   else if(x.id==='s_buf')put('settings',{...s,buffer:+x.value||0});
