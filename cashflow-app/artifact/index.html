@@ -174,6 +174,7 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line)}
   <button class="tab" data-v="assets">Assets</button>
   <button class="tab" data-v="debts">Debts</button>
   <button class="tab" data-v="plan">Payment plan</button>
+  <button class="tab" data-v="five">5-year plan</button>
   <button class="tab" data-v="retirement">Retirement</button>
   <button class="tab" data-v="zakat">Zakat</button>
   <button class="tab" data-v="ideas">Brainstorm</button>
@@ -195,7 +196,7 @@ try{const l=localStorage.getItem(LK);if(l==='ar'||l==='en')LANG=l}catch(e){}
 const TX={
 en:{
   brand:'Cash flow plan',switchTo:'العربية',
-  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_months:'Month by month',tab_assets:'Assets',tab_debts:'Debts',tab_zakat:'Zakat',tab_ideas:'Brainstorm',tab_setup:'Setup & data',
+  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_five:'5-year plan',tab_months:'Month by month',tab_assets:'Assets',tab_debts:'Debts',tab_zakat:'Zakat',tab_ideas:'Brainstorm',tab_setup:'Setup & data',
   loading:'Loading your plan…',loadErr:'Your saved plan could not be loaded.',loadSlow:'This is taking longer than usual.',loadWait:' You can keep waiting, or use the planner in this browser only.',fetching:'Fetching what you saved last time.',useLocal:'Use in this browser only',
   emptyH:'See every payment coming, and when you can afford it.',
   emptyP:'Add what comes in and what goes out. Mark which expenses must be paid on the day, which can wait, and which can be split into installments. The plan reschedules the flexible ones so your balance never runs dry, and the Retirement tab sets a goal for later life.',
@@ -321,6 +322,17 @@ en:{
   adj:'Adjust',adjTitle:'Adjust this payment',adjOrig:(d,m)=>`Due ${d} · ${m}`,adjKeep:'Keep it on its date',adjMove:'Move it to another date',adjSplit:'Split it into installments',adjSkip:'Skip it this time',
   adjAmt:c=>`Amount for this time only (${c})`,adjAmtH:'Leave as is to keep the usual amount.',adjReset:'Back to original',adjNoPast:'Pick a date from today on.',
   adjMovedT:d=>`Moved by you from ${d}`,adjSplitT:'Your installment',adjSkipT:'Skipped',adjAmtT:m=>`Amount changed to ${m}`,adjToT:d=>`Moved to ${d}`,adjSplitN:(n,e)=>`Split into ${n} installments, ${e}`,
+  fTitle:'5-year plan',fDesc:'Your next five years, year by year, from the income, expenses, debts and assets you entered, with the growth you expect.',
+  fAssume:'What you expect each year',fIncG:'Income rise % / year',fExpG:'Expense rise % / year',fAssetG:'Asset value rise % / year',
+  fYear:n=>`Year ${n}`,fSpan:(a,b)=>`${a} – ${b}`,fIn:'Income',fOut:'Expenses',fNet:'Net',fCash:'Cash at year end',fLowM:'Lowest month end',fDebt:'Debts left',fWorth:'Net worth',
+  fToday:'Today',fSum:(c,w,w0)=>`In five years: cash ${c}, net worth ${w} (today ${w0}).`,fChart:'Cash and net worth by year',fCashL:'Cash',fWorthL:'Net worth',
+  fGoals:'Goals',fGoalsH:'Big things you plan to pay for, like a car, a deposit or a wedding. Each is paid at the end of its year.',fGoal:'Goal',fGoalYear:'Year',fGoalAmt:'Amount',fAddGoal:'Add goal',fNoGoals:'No goals yet.',
+  fGoalOk:'Affordable',fGoalShort:(m,x)=>`Short by ${m}. Put aside ${x} a month from now to cover it.`,
+  fNote:'Uses your items as they are now, grown by the rates above. One-off changes made in Month by month are not included.',
+  fWorthH:'Net worth = cash + assets + retirement savings − debts.',
+  rAssets:'Count my assets in the retirement plan',rAssetT:'From your assets',rAssetInc:m=>`Assets keep bringing ${m} a month (after running costs) in retirement, so you need that much less from savings.`,
+  rAssetCap:m=>`Assets worth ${m} are counted as retirement savings.`,rAssetAll:'Your assets cover the whole income you want.',rAssetNone:'No asset is set to help your retirement. In the Assets tab, choose its role in retirement.',
+  aRet:'Role in retirement',aRetInc:'Its income continues in retirement',aRetCap:'Its value counts as retirement savings',aRetNone:'Not part of retirement',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -333,7 +345,7 @@ en:{
 },
 ar:{
   brand:'خطة التدفق النقدي',switchTo:'English',
-  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_months:'شهر بشهر',tab_assets:'الأصول',tab_debts:'الديون',tab_zakat:'الزكاة',tab_ideas:'عصف ذهني',tab_setup:'الإعدادات والبيانات',
+  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_five:'الخطة الخمسية',tab_months:'شهر بشهر',tab_assets:'الأصول',tab_debts:'الديون',tab_zakat:'الزكاة',tab_ideas:'عصف ذهني',tab_setup:'الإعدادات والبيانات',
   loading:'جاري تحميل خطتك…',loadErr:'تعذّر تحميل خطتك المحفوظة.',loadSlow:'التحميل بياخد وقت أطول من المعتاد.',loadWait:' تقدر تستنى، أو تستخدم الخطة في المتصفح ده بس.',fetching:'بنجيب آخر حاجة حفظتها.',useLocal:'استخدمها في المتصفح ده بس',
   emptyH:'شوف كل مدفوعاتك الجاية، وإمتى تقدر تدفعها.',
   emptyP:'سجّل اللي داخل لك واللي خارج منك. حدّد أي مصروف لازم يتدفع في ميعاده، وأي مصروف ممكن يستنى، وأيه اللي ممكن يتقسّط. الخطة بتعيد جدولة المصروفات المرنة عشان رصيدك ما يخلصش، وتبويب التقاعد بيحدد لك هدف للمستقبل.',
@@ -459,6 +471,17 @@ ar:{
   adj:'تعديل',adjTitle:'عدّل الدفعة دي',adjOrig:(d,m)=>`ميعادها ${d} · ${m}`,adjKeep:'خليها في ميعادها',adjMove:'انقلها لتاريخ تاني',adjSplit:'قسّطها',adjSkip:'شيلها المرة دي',
   adjAmt:c=>`المبلغ للمرة دي بس (${c})`,adjAmtH:'سيبه زي ما هو عشان يفضل المبلغ المعتاد.',adjReset:'رجّعها زي ما كانت',adjNoPast:'اختار تاريخ من النهارده أو بعده.',
   adjMovedT:d=>`نقلتها من ${d}`,adjSplitT:'قسطك',adjSkipT:'اتشالت',adjAmtT:m=>`المبلغ بقى ${m}`,adjToT:d=>`اتنقلت لـ ${d}`,adjSplitN:(n,e)=>`اتقسّطت على ${n} أقساط، ${e}`,
+  fTitle:'الخطة الخمسية',fDesc:'الخمس سنين الجايين سنة بسنة، من الدخل والمصروفات والديون والأصول اللي سجلتها، بنسب الزيادة اللي متوقعها.',
+  fAssume:'اللي متوقعه كل سنة',fIncG:'زيادة الدخل % في السنة',fExpG:'زيادة المصروفات % في السنة',fAssetG:'زيادة قيمة الأصول % في السنة',
+  fYear:n=>`السنة ${n}`,fSpan:(a,b)=>`${a} – ${b}`,fIn:'الدخل',fOut:'المصروفات',fNet:'الصافي',fCash:'الرصيد آخر السنة',fLowM:'أقل رصيد آخر شهر',fDebt:'الديون المتبقية',fWorth:'صافي الثروة',
+  fToday:'النهارده',fSum:(c,w,w0)=>`بعد خمس سنين: رصيدك ${c}، وصافي ثروتك ${w} (النهارده ${w0}).`,fChart:'الرصيد وصافي الثروة كل سنة',fCashL:'الرصيد',fWorthL:'صافي الثروة',
+  fGoals:'الأهداف',fGoalsH:'حاجات كبيرة ناوي تدفعها، زي عربية أو مقدم شقة أو جواز. كل هدف بيتدفع آخر سنته.',fGoal:'الهدف',fGoalYear:'السنة',fGoalAmt:'المبلغ',fAddGoal:'إضافة هدف',fNoGoals:'لسه مفيش أهداف.',
+  fGoalOk:'تقدر عليه',fGoalShort:(m,x)=>`ناقصك ${m}. حوّش ${x} في الشهر من دلوقتي عشان تغطيه.`,
+  fNote:'بتستخدم بنودك زي ما هي دلوقتي، مع نسب الزيادة اللي فوق. التعديلات اللي عملتها لمرة واحدة في «شهر بشهر» مش محسوبة هنا.',
+  fWorthH:'صافي الثروة = الرصيد + الأصول + مدخرات التقاعد − الديون.',
+  rAssets:'احسب أصولي في خطة التقاعد',rAssetT:'من أصولك',rAssetInc:m=>`أصولك هتفضل تجيب ${m} في الشهر (بعد مصاريف التشغيل) وقت التقاعد، فهتحتاج من مدخراتك أقل بالمبلغ ده.`,
+  rAssetCap:m=>`أصول قيمتها ${m} محسوبة ضمن مدخرات التقاعد.`,rAssetAll:'أصولك بتغطي الدخل اللي عايزه كله.',rAssetNone:'مفيش أصل محدد إنه يساعد في التقاعد. من تبويب الأصول اختار دوره في التقاعد.',
+  aRet:'دوره في التقاعد',aRetInc:'دخله بيكمّل معايا في التقاعد',aRetCap:'قيمته تتحسب من مدخرات التقاعد',aRetNone:'ملوش دخل في التقاعد',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -509,7 +532,7 @@ const DEFAULT_CATS=['car','home','util','edu','health','food','trans','family','
 const PAL=['#00463c','#ff6f59','#2a7de1','#e0a100','#7b5cd6','#1f9d73','#d4477a','#5b6b73','#0b8fa8','#a86b2d','#4e8a2f','#8a8f98','#c2185b','#00897b','#6d4c41'];
 const defSettings=()=>({kind:'settings',currency:'EGP',balance:0,buffer:0,horizon:12,lang:LANG,cats:DEFAULT_CATS.map(c=>({...c}))});
 const defRetire=()=>({kind:'retire',age:35,retireAge:60,lifeAge:85,saved:0,monthly:0,ret:8,infl:6,want:0,addToPlan:false});
-let S={settings:null,retire:null,zakat:null,brain:null,adjust:null,items:{},rates:null};
+let S={settings:null,retire:null,zakat:null,brain:null,adjust:null,five:null,items:{},rates:null};
 const st=()=>S.settings||defSettings();
 const rt=()=>S.retire||defRetire();
 const defZakat=()=>({kind:'zakat',cash:0,bank:0,goldG:0,goldK:21,jewelG:0,jewelK:21,inclJewel:true,silverG:0,stocks:0,trade:0,recv:0,other:0,goldP:0,silverP:0,ded:'year',owe:0,nisab:'gold',hawl:'',year:'hijri',addToPlan:false});
@@ -541,6 +564,8 @@ const catColor=id=>id==='zakat'?'#0b8fa8':id==='retire'?'#1f9d73':PAL[Math.max(0
 const assets=()=>Object.values(S.items).filter(i=>i.kind==='asset');
 const ACAT={property:'home',land:'home',shop:'home',car:'car'};
 const ZDEF={gold:1,deposit:1,stocks:1};
+const aRet=a=>a.retire||(a.hasInc&&+a.incAmt>0?'income':['deposit','stocks','gold'].includes(a.type)?'capital':'none');
+function assetRetire(){let inc=0,cap=0;assets().forEach(a=>{const r=aRet(a);if(r==='income'){inc+=assetIncome(a).reduce((s,x)=>s+(x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x))),0)-assetCosts(a).reduce((s,x)=>s+(x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x))),0)}else if(r==='capital')cap+=cv(+a.value||0,icur(a))});return {inc:Math.max(0,inc),cap}}
 const aZ=a=>a.zakat??!!ZDEF[a.type];
 function assetZ(a,gp){if(!aZ(a))return 0;if(a.type==='gold'&&+a.grams>0&&gp>0)return (+a.grams)*(+a.karat||24)/24*gp;return cv(+a.value||0,icur(a))}
 function assetIncome(a){return a.hasInc&&+a.incAmt>0?[{kind:'income',id:a.id+'~inc',asset:a.id,name:a.incName||t('aIncDef')[a.type]||'Income',amount:+a.incAmt,cur:a.cur,freq:a.incFreq||'monthly',start:a.incStart||today(),end:'',note:''}]:[]}
@@ -637,10 +662,12 @@ function retCalc(r){
   const age=+r.age||0,ra=Math.max(age,+r.retireAge||0),la=Math.max(ra+1,+r.lifeAge||0);
   const n=ra-age,N=n*12,M=(la-ra)*12;
   const rm=Math.pow(1+(+r.ret||0)/100,1/12)-1,gm=Math.pow(1+(+r.infl||0)/100,1/12)-1;
-  const grow=Math.pow(1+rm,N),saved=+r.saved||0,mon=+r.monthly||0;
+  const AR=r.useAssets===false?{inc:0,cap:0}:assetRetire();
+  const grow=Math.pow(1+rm,N),saved=(+r.saved||0)+AR.cap,mon=+r.monthly||0;
   const fvC=x=>N?(rm?x*(grow-1)/rm:x*N):0;
   const fv=saved*grow+fvC(mon);
-  const wantR=(+r.want||0)*Math.pow(1+(+r.infl||0)/100,n);
+  const wantEff=Math.max(0,(+r.want||0)-AR.inc);
+  const wantR=wantEff*Math.pow(1+(+r.infl||0)/100,n);
   const q=(1+gm)/(1+rm);
   const need=Math.abs(rm-gm)<1e-9?wantR*M/(1+rm):wantR*(1-Math.pow(q,M))/(rm-gm);
   const unit=fvC(1);
@@ -651,17 +678,17 @@ function retCalc(r){
   for(let y=0;y<=n;y++){pts.push([age+y,bb]);for(let k=0;k<12;k++)bb=bb*(1+rm)+mon}
   bb=fv;w=wantR;
   for(let y=1;y<=la-ra;y++){for(let k=0;k<12;k++){bb=bb*(1+rm)-w;w*=1+gm}pts.push([ra+y,Math.max(0,bb)])}
-  return {age,ra,la,n,fv,need,req,wantR,lasts,pts,pct:need>0?fv/need:1,todayNeed:need/Math.pow(1+(+r.infl||0)/100,n)};
+  return {AR,wantEff,age,ra,la,n,fv,need,req,wantR,lasts,pts,pct:need>0?fv/need:1,todayNeed:need/Math.pow(1+(+r.infl||0)/100,n)};
 }
 
 /* ---------- storage ---------- */
 let db=null,base='',mode='loading',slow=false,loadErr=false;
 const LS='cashflow-plan-artifact-v1';
 const timers={},busy={};
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,brain:S.brain,adjust:S.adjust,items:S.items}))}catch(e){}}
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,brain:d.brain||null,adjust:d.adjust||null,items:d.items||{},rates:null}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,brain:S.brain,adjust:S.adjust,five:S.five,items:S.items}))}catch(e){}}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,brain:d.brain||null,adjust:d.adjust||null,five:d.five||null,items:d.items||{},rates:null}}catch(e){}}
 function put(id,obj,delay=0){
-  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else if(id==='brain')S.brain=obj;else if(id==='adjust')S.adjust=obj;else S.items[id]=obj;
+  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else if(id==='brain')S.brain=obj;else if(id==='adjust')S.adjust=obj;else if(id==='five')S.five=obj;else S.items[id]=obj;
   if(mode==='local')return lsSave();
   if(mode!=='db')return;
   clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),delay);
@@ -670,16 +697,16 @@ function drop(id){delete S.items[id];if(mode==='local')return lsSave();if(mode==
 async function flush(id){
   if(busy[id]){busy[id]=2;return}
   busy[id]=1;delete timers[id];
-  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:id==='brain'?S.brain:id==='adjust'?S.adjust:S.items[id];
+  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:id==='brain'?S.brain:id==='adjust'?S.adjust:id==='five'?S.five:S.items[id];
   try{if(obj)await db.doc(base+'/'+id).set(JSON.parse(JSON.stringify(obj)));else await db.doc(base+'/'+id).delete()}
   catch(e){toast(t('tSaveFail'))}
   const again=busy[id]===2;busy[id]=0;if(again)flush(id);
 }
 function fromSnap(snap){
-  const next={settings:null,retire:null,zakat:null,brain:null,adjust:null,items:{},rates:null};
-  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else if(id==='adjust')next.adjust=v;else next.items[id]=v});
+  const next={settings:null,retire:null,zakat:null,brain:null,adjust:null,five:null,items:{},rates:null};
+  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else if(id==='adjust')next.adjust=v;else if(id==='five')next.five=v;else next.items[id]=v});
   for(const id of new Set([...Object.keys(timers),...Object.keys(busy).filter(k=>busy[k])])){
-    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(id==='brain')next.brain=S.brain;else if(id==='adjust')next.adjust=S.adjust;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
+    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(id==='brain')next.brain=S.brain;else if(id==='adjust')next.adjust=S.adjust;else if(id==='five')next.five=S.five;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
   }
   S=next;
   // a language saved on another device wins once, when the plan first loads
@@ -708,7 +735,7 @@ async function init(){
 
 /* ---------- render ---------- */
 let VIEW='expenses',P=null,filter='all',confirmKey='',editor=null,showAll=false;
-const VIEWS=['expenses','income','months','assets','debts','plan','retirement','zakat','ideas','setup'];
+const VIEWS=['expenses','income','months','assets','debts','plan','five','retirement','zakat','ideas','setup'];
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==='ar'?'rtl':'ltr';
   $('brand').textContent=t('brand');$('lang').textContent=t('switchTo');
@@ -818,7 +845,7 @@ chartRO.observe($('top'));
 function renderView(){
   const v=$('view');
   if(mode==='loading'){v.innerHTML=`<p class="empty">${t('loading')}</p>`;return}
-  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,assets:vAssets,debts:vDebts,zakat:vZakat,ideas:vIdeas,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
+  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,assets:vAssets,debts:vDebts,zakat:vZakat,ideas:vIdeas,five:vFive,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
   if(VIEW==='retirement'||VIEW==='zakat')partial();
 }
 function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres')){$('zres').innerHTML=zResults();$('zfa').innerHTML=zFromAssets()}}
@@ -913,6 +940,7 @@ function vRetire(){
     <div class="row">${f('r_saved',t('rSaved',cur()),r.saved)}${f('r_mon',t('rMon',cur()),r.monthly)}</div>
     <div class="row">${f('r_ret',t('rRet'),r.ret,t('rRetH'),'0.1')}${f('r_inf',t('rInf'),r.infl,'','0.1')}</div>
     <label class="chk"><input type="checkbox" id="r_add" ${r.addToPlan?'checked':''}> ${t('rAdd')}</label>
+    <label class="chk"><input type="checkbox" id="r_assets" ${r.useAssets!==false?'checked':''}> ${t('rAssets')}</label>
   </div><div id="rres"></div></div>`;
 }
 function retResults(){
@@ -932,7 +960,7 @@ function retResults(){
    <div class="big">${money(c.fv)} <span class="mut" style="font-size:.5em">${t('of')} ${money(c.need)}</span></div>
    <div class="prog"><div class="${ok?'':'short'}" style="width:${Math.min(100,c.pct*100)}%"></div></div>
    <div class="kv"><div><b>${money(c.wantR)}</b><span>${t('rNeedAt',c.ra)}</span></div><div><b>${money(c.todayNeed)}</b><span>${t('rToday')}</span></div><div><b>${money(c.req)}</b><span>${t('rReq')}</span></div><div><b>${cnt(c.n,'year')}</b><span>${t('rYears')}</span></div></div>
-   <div class="notes">${adv}</div>
+   <div class="notes">${r.useAssets!==false?(c.AR.inc||c.AR.cap?`<div class="note good"><b>${t('rAssetT')}</b><p>${c.AR.inc?t('rAssetInc',money(c.AR.inc)):''} ${c.AR.cap?t('rAssetCap',money(c.AR.cap)):''} ${c.wantEff<=0?t('rAssetAll'):''}</p></div>`:assets().length?`<div class="note"><p style="margin:0">${t('rAssetNone')}</p></div>`:''):''}${adv}</div>
    <div id="rchart"></div><p class="hint">${t('rHint',c.ra,c.la)}</p>`;
 }
 function drawRet(){
@@ -1105,6 +1133,7 @@ function openAsset(id,vals,n){
   <div class="f"><label for="a_value">${t('aVal')}</label><input id="a_value" type="number" inputmode="decimal" min="0" value="${esc(a.value)}"></div>
   <div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',a.cur)}</div></div>
   <div class="row" id="a_goldw"><div class="f"><label for="a_grams">${t('aGrams')}</label><input id="a_grams" type="number" inputmode="decimal" min="0" step="any" value="${esc(a.grams||'')}"><span class="hint">${t('aGramsH')}</span></div><div class="f"><label for="a_karat">${t('zKarat')}</label><select id="a_karat">${[24,22,21,18].map(k=>`<option value="${k}" ${(+a.karat||21)===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
+  <div class="f"><label for="a_ret">${t('aRet')}</label><select id="a_ret"><option value="">—</option>${[['income',t('aRetInc')],['capital',t('aRetCap')],['none',t('aRetNone')]].map(([k,l])=>`<option value="${k}" ${a.retire===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <label class="chk"><input type="checkbox" id="a_zakat" ${aZ(a)?'checked':''}> ${t('aZakat')}</label><p class="hint" style="margin:-6px 0 14px">${t('aZakatH')}</p>
   <div class="f"><label for="a_hasInc">${t('aHasInc')}</label><select id="a_hasInc"><option value="no">${t('aIncNo')}</option><option value="yes" ${a.hasInc?'selected':''}>${t('aIncYes')}</option></select></div>
   <div id="a_incw"><div class="row"><div class="f"><label for="a_incName">${t('aIncName')}</label><input id="a_incName" value="${esc(a.incName)}" placeholder="${esc(t('aIncDef')[a.type]||'')}"></div><div class="f"><label for="a_incAmt">${t('aIncAmt')}</label><input id="a_incAmt" type="number" inputmode="decimal" min="0" value="${esc(a.incAmt)}"></div></div>
@@ -1122,7 +1151,7 @@ function saveAsset(){
   const name=$('a_name').value.trim();if(!name){$('e_err').textContent=t('errAsset');return}
   const costs=[];for(let i=0;i<(editor.n||0);i++){const amt=+$('c_amt_'+i).value;if(amt>0)costs.push({name:$('c_name_'+i).value.trim(),amount:amt,freq:$('c_freq_'+i).value,cat:$('c_cat_'+i).value,start:$('c_start_'+i).value||today(),wait:Math.max(0,+$('c_wait_'+i).value||0)})}
   const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'asset',id:editor.id||'a'+uid(),name,type:$('a_type').value,value:+$('a_value').value||0,cur:$('e_cur').value,
-    zakat:$('a_zakat').checked,grams:+$('a_grams').value||0,karat:+$('a_karat').value,hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
+    retire:$('a_ret').value||undefined,zakat:$('a_zakat').checked,grams:+$('a_grams').value||0,karat:+$('a_karat').value,hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
 }
 const br=()=>({kind:'brain',msgs:[],ideas:[],...(S.brain||{})});
@@ -1210,6 +1239,56 @@ async function askClaude(q){
   chat.busy=false;chat.live='';rerenderChat();
 }
 function rerenderChat(){const el=$('b_chat');if(el&&VIEW==='ideas'){const d=$('b_in')?.value||'';el.innerHTML=chatHTML();if($('b_in'))$('b_in').value=d;const ms=el.querySelector('.msgs');if(ms)ms.scrollTop=ms.scrollHeight}}
+const FY=()=>({kind:'five',incG:0,expG:6,assetG:5,goals:[],...(S.five||{})});
+function debtBalAt(d,date){const i=(+d.apr||0)/1200;let b=+d.owed||0;for(const x of debtCalc(d).sched){if(x.date>=date)break;b=b*(1+i)-x.amount}return Math.max(0,b)}
+function fiveCalc(){
+  const f=FY(),T0=today(),B=[...Array(61)].map((_,k)=>addMonths(T0,k)),end=addDays(B[60],-1);
+  const idx=d=>{let lo=0,hi=59;while(lo<hi){const md=(lo+hi+1)>>1;if(B[md]<=d)lo=md;else hi=md-1}return lo};
+  const inM=Array(60).fill(0),outM=Array(60).fill(0),g=(p,k)=>Math.pow(1+(+p||0)/100,Math.floor(k/12));
+  incomes().forEach(it=>occ(it,T0,end).forEach(d=>{const k=idx(d);inM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.incG,k))}));
+  expenses().forEach(it=>occ(it,T0,end).forEach(d=>{const k=idx(d);outM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.expG,k))}));
+  debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);if(c.never){for(let k=0;k<60;k++)outM[k]+=cv(+d.payment||0,icur(d))}else c.sched.forEach(x=>{if(x.date>=T0&&x.date<=end)outM[idx(x.date)]+=cv(x.amount,icur(d))})});
+  const r=rt(),rmo=r.addToPlan?+r.monthly||0:0;for(let k=0;k<60;k++)outM[k]+=rmo;
+  const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,j=0;d<=end&&j<6;j++,d=zz.year==='greg'?addMonths(zc.next,12*j):addDays(zc.next,HAWL*j))if(d>=T0)outM[idx(d)]+=zc.zakat}
+  (f.goals||[]).forEach(gl=>{const k=Math.min(59,Math.max(0,(+gl.year||1)*12-1));outM[k]+=+gl.amount||0});
+  let bal=+st().balance||0;const me=[];for(let k=0;k<60;k++){bal+=inM[k]-outM[k];me.push(bal)}
+  const rmR=Math.pow(1+(+r.ret||0)/100,1/12)-1;
+  const assetsV=y=>assets().reduce((s,a)=>s+cv(+a.value||0,icur(a)),0)*Math.pow(1+(+f.assetG||0)/100,y);
+  const retS=y=>{let b=+r.saved||0;for(let k=0;k<12*y;k++)b=b*(1+rmR)+rmo;return b};
+  const debtsAt=dt=>debts().reduce((s,d)=>s+cv(debtBalAt(d,dt),icur(d)),0);
+  const worth0=(+st().balance||0)+assetsV(0)+retS(0)-debts().reduce((s,d)=>s+cv(+d.owed||0,icur(d)),0);
+  const Y=[];for(let y=0;y<5;y++){const sl=a=>a.slice(y*12,y*12+12).reduce((s,v)=>s+v,0),endBal=me[y*12+11],low=Math.min(...me.slice(y*12,y*12+12)),dl=debtsAt(B[12*(y+1)]);
+    Y.push({y:y+1,from:B[12*y],to:addDays(B[12*(y+1)],-1),inc:sl(inM),out:sl(outM),endBal,low,debt:dl,assets:assetsV(y+1),ret:retS(y+1),worth:endBal+assetsV(y+1)+retS(y+1)-dl})}
+  const goals=(f.goals||[]).map(gl=>{const k=Math.min(59,Math.max(0,(+gl.year||1)*12-1)),low=Math.min(...me.slice(k)),sh=Math.max(0,P.buf-low);return {...gl,short:sh,perMonth:sh/(k+1)}});
+  return {Y,worth0,goals,f};
+}
+function vFive(){
+  const F=fiveCalc(),{Y,f}=F,last=Y[4];
+  const sp=y=>{const a=parse(y.from),b=parse(y.to);return t('fSpan',t('mon')[a.getMonth()]+' '+String(a.getFullYear()).slice(2),t('mon')[b.getMonth()]+' '+String(b.getFullYear()).slice(2))};
+  const mx=Math.max(1,...Y.map(y=>Math.max(Math.abs(y.endBal),Math.abs(y.worth))),Math.abs(F.worth0));
+  const bar=(v,col)=>`<span class="t"><div style="width:${Math.max(0,v)/mx*100}%;background:${col}"></div></span>`;
+  const n=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="number" step="0.5" value="${esc(v)}"></div>`;
+  const rows=Y.map(y=>{const stt=y.low<0?'bad':y.low<P.buf?'warn':'good',lab={good:t('mOk'),warn:t('mTight'),bad:t('mShort')}[stt],pill={good:'fix',warn:'wait',bad:'moved'}[stt];
+    return `<tr><td><b>${t('fYear',y.y)}</b><br><span class="mut small">${sp(y)}</span><br><span class="pill ${pill}">${lab}</span></td><td class="num pos">${money(y.inc)}</td><td class="num">${money(y.out)}</td><td class="num ${y.inc-y.out<0?'neg':''}">${money(y.inc-y.out,true)}</td><td class="num ${y.endBal<0?'neg':''}">${money(y.endBal)}</td><td class="num ${y.low<0?'neg':y.low<P.buf?'warnc':''}">${money(y.low)}</td><td class="num">${money(y.debt)}</td><td class="num"><b>${money(y.worth)}</b></td></tr>`}).join('');
+  const goalRows=F.goals.map(g=>`<tr><td><b>${esc(g.name)}</b></td><td>${t('fYear',g.year)}</td><td class="num">${money(+g.amount||0)}</td><td class="small">${g.short>0?`<span class="neg">${t('fGoalShort',money(g.short),money(g.perMonth))}</span>`:`<span class="pill fix">${t('fGoalOk')}</span>`}</td><td class="num"><button class="icon" data-act="f-del" data-id="${esc(g.id)}">${t('del')}</button></td></tr>`).join('');
+  return `<div class="head"><div><h2>${t('fTitle')}</h2><p>${t('fDesc')}</p></div></div>
+  <p class="big" style="font-size:clamp(20px,2.4vw,26px);margin:0 0 18px">${t('fSum',money(last.endBal),money(last.worth),money(F.worth0))}</p>
+  <h3 style="margin-bottom:10px">${t('fAssume')}</h3><div class="row" style="max-width:720px">${n('f_incG',t('fIncG'),f.incG)}${n('f_expG',t('fExpG'),f.expG)}${n('f_assetG',t('fAssetG'),f.assetG)}</div>
+  <div id="fres">${fiveTable(F,rows,goalRows,bar,sp)}</div>`;
+}
+function fiveTable(F,rows,goalRows,bar,sp){
+  const {Y}=F;
+  return `<div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>${t('fYear','')}</th><th class="num">${t('fIn')}</th><th class="num">${t('fOut')}</th><th class="num">${t('fNet')}</th><th class="num">${t('fCash')}</th><th class="num">${t('fLowM')}</th><th class="num">${t('fDebt')}</th><th class="num">${t('fWorth')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="hint">${t('fWorthH')} ${t('fNote')}</p>
+  <div class="grid2" style="margin-top:22px"><div><h3 style="margin-bottom:10px">${t('fChart')}</h3><div class="bars">
+   <div class="bar" style="cursor:default"><span>${t('fToday')} · ${t('fWorthL')}</span>${bar(F.worth0,'#7fa89d')}<span class="num small">${money(F.worth0)}</span></div>
+   ${Y.map(y=>`<div class="bar" style="cursor:default"><span>${t('fYear',y.y)} · ${t('fCashL')}</span>${bar(y.endBal,'var(--coral)')}<span class="num small">${money(y.endBal)}</span></div><div class="bar" style="cursor:default"><span>${t('fYear',y.y)} · ${t('fWorthL')}</span>${bar(y.worth,'var(--acc)')}<span class="num small">${money(y.worth)}</span></div>`).join('')}</div></div>
+  <div><h3 style="margin-bottom:4px">${t('fGoals')}</h3><p class="hint" style="margin:0 0 10px">${t('fGoalsH')}</p>
+   ${F.goals.length?`<div class="scroll"><table><tbody>${goalRows}</tbody></table></div>`:`<p class="mut small">${t('fNoGoals')}</p>`}
+   <div class="row" style="margin-top:12px;align-items:end"><div class="f" style="margin:0"><label for="g_name">${t('fGoal')}</label><input id="g_name"></div><div class="f" style="margin:0"><label for="g_year">${t('fGoalYear')}</label><select id="g_year">${[1,2,3,4,5].map(y=>`<option value="${y}">${t('fYear',y)}</option>`).join('')}</select></div><div class="f" style="margin:0"><label for="g_amt">${t('fGoalAmt')}</label><input id="g_amt" type="number" inputmode="decimal" min="0"></div><button class="btn line" data-act="f-add">${t('fAddGoal')}</button></div>
+  </div></div>`;
+}
+function renderFiveLive(){const el=$('fres');if(!el)return;P=plan();const tmp=document.createElement('div');tmp.innerHTML=vFive();el.innerHTML=tmp.querySelector('#fres').innerHTML;const b=$('view').querySelector('.big');if(b)b.innerHTML=tmp.querySelector('.big').innerHTML}
 function vDebts(){
   return `<div class="head"><div><h2>${t('dTitle')}</h2><p>${t('debtsDesc')}</p></div><button class="btn" data-act="add-debt">${t('addDebt')}</button></div>
   ${debts().length?debtTable():`<p class="empty">${t('dEmpty')}</p>`}`;
@@ -1338,7 +1417,8 @@ function openEditor(kind,id,quick,vals){
 }
 function syncEditor(){
   if($('j_amt')){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked));return}
-  if($('a_type')){$('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
+  if($('a_type')){if(!$('a_ret').value){const tmp={type:$('a_type').value,hasInc:$('a_hasInc').value==='yes',incAmt:+$('a_incAmt').value||0};$('a_ret').options[0].textContent='— '+({income:t('aRetInc'),capital:t('aRetCap'),none:t('aRetNone')})[aRet(tmp)]}
+    $('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
   if($('e_owed'))return syncDebt();
   const fq=$('e_freq')?.value;if(!fq)return;
   $('e_endw').style.display=fq==='once'?'none':'';$('e_startl').textContent=fq==='once'?t('date'):t('firstDate');
@@ -1432,7 +1512,7 @@ document.addEventListener('click',e=>{
       const items={};example().forEach(o=>items[o.id]=o);
       const q=fx('EGP')||1,e=v=>Math.round(v*q);loadDocs({...st(),balance:e(25000),buffer:e(2000),lang:LANG},{...defRetire(),age:38,retireAge:60,lifeAge:85,saved:e(150000),monthly:e(2000),want:e(20000)},items,{...defZakat(),bank:e(60000),goldG:20,goldK:21});VIEW='expenses';toast(t('tExample'));render();break}
     case 'wipe':if(confirmKey!=='wipe'){confirmKey='wipe';render();break}confirmKey='';loadDocs(defSettings(),defRetire(),{});toast(t('tWiped'));render();break;
-    case 'copy':navigator.clipboard.writeText(JSON.stringify({settings:st(),retire:rt(),zakat:zk(),items:S.items})).then(()=>toast(t('tCopied')),()=>toast(t('tCopyFail')));break;
+    case 'copy':navigator.clipboard.writeText(JSON.stringify({settings:st(),retire:rt(),zakat:zk(),five:S.five,items:S.items})).then(()=>toast(t('tCopied')),()=>toast(t('tCopyFail')));break;
     case 'import':{try{const d=JSON.parse($('s_imp').value);if(!d||typeof d.items!=='object')throw 0;
       const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt'||o.kind==='asset')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
       loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items,{...defZakat(),...(d.zakat||{}),kind:'zakat'});$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
@@ -1450,6 +1530,8 @@ document.addEventListener('click',e=>{
     case 'b-q':askClaude(t(id));break;
     case 'b-send':{const v=$('b_in').value;$('b_in').value='';askClaude(v);break}
     case 'b-clear':{if(confirmKey!=='bclear'){confirmKey='bclear';rerenderChat();break}confirmKey='';put('brain',{...br(),msgs:[]});rerenderChat();break}
+    case 'f-add':{const nm=$('g_name').value.trim(),am=+$('g_amt').value;if(!nm||!(am>0))break;const f=FY();put('five',{...f,goals:[...(f.goals||[]),{id:'g'+uid(),name:nm,year:+$('g_year').value,amount:am}]});document.activeElement?.blur();render();break}
+    case 'f-del':{const f=FY();put('five',{...f,goals:(f.goals||[]).filter(g=>g.id!==id)});render();break}
     case 'zbal':put('zakat',{...zk(),bank:+st().balance||0});render();break;
     case 'fxauto':{const fxm={...(st().fx||{})};delete fxm[id];put('settings',{...st(),fx:fxm});render();break}
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
@@ -1466,6 +1548,7 @@ $('sheet').addEventListener('submit',e=>{e.preventDefault();saveEditor()});
 const RF={r_age:'age',r_ra:'retireAge',r_la:'lifeAge',r_want:'want',r_saved:'saved',r_mon:'monthly',r_ret:'ret',r_inf:'infl'};
 $('view').addEventListener('input',e=>{
   const x=e.target;if(x.id==='b_in'){snap();return}
+  if(/^f_(incG|expG|assetG)$/.test(x.id)){put('five',{...FY(),[x.id.slice(2)]:+x.value||0},700);const v=$('view').querySelector('.big');renderFiveLive();return}
   if(RF[x.id]){put('retire',{...rt(),[RF[x.id]]:+x.value||0},700);renderTop();partial()}
   else if(x.id.startsWith('z_')&&x.type!=='checkbox'){const k=x.id.slice(2),v=x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0;put('zakat',{...zk(),[k]:v},700);renderTop();partial()}
 });
@@ -1474,6 +1557,7 @@ $('view').addEventListener('change',e=>{
   if(x.id==='b_month'){bMonth=x.value;x.blur();render();return}
   if(x.dataset.bst){const b=br();put('brain',{...b,ideas:(b.ideas||[]).map(i=>i.id===x.dataset.bst?{...i,status:x.value}:i)});x.blur();render();return}
   if(x.id==='r_add'){put('retire',{...rt(),addToPlan:x.checked});render();return}
+  if(x.id==='r_assets'){put('retire',{...rt(),useAssets:x.checked});render();return}
   if(x.id.startsWith('z_')){if(x.type==='checkbox')put('zakat',{...zk(),[x.id.slice(2)]:x.checked});else{const k=x.id.slice(2);put('zakat',{...zk(),[k]:x.tagName==='SELECT'||x.type==='date'?(/K$/.test(k)?+x.value:x.value):+x.value||0})}renderTop();partial();return}
   if(x.id==='s_lang'){x.blur();setLang(x.value);return}
   if(x.id==='s_bal')put('settings',{...s,balance:+x.value||0});
