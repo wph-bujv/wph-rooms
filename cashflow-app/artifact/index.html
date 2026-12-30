@@ -151,7 +151,7 @@ select[data-bst]{min-height:40px;border:1px solid var(--line);border-radius:8px;
 .mcell.warn{background:light-dark(#fff1d9,#3a2c12);color:var(--warn)}
 .mcell.bad{background:light-dark(#ffe2dc,#4a1f18);color:var(--coralInk)}
 .mcell.sel{box-shadow:inset 0 0 0 3px currentColor}
-.netbox{margin-top:18px;padding:14px 18px}.netbox .big{font-size:clamp(26px,3.4vw,36px)}
+.netbox{margin:4px 0 16px;padding:14px 18px;position:sticky;top:58px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.08)}.netbox .big{font-size:clamp(26px,3.4vw,36px)}
 tfoot td{border-bottom:0;border-top:2px solid var(--line)}
 .hfs{border:0;padding:0;margin:0 0 14px}.hfs legend{padding:0;margin-bottom:6px}
 .hrow{display:grid;grid-template-columns:80px 1fr 110px;gap:10px}
@@ -1099,10 +1099,10 @@ function monthDetail(m){
   const tbl=(L,lbl,tot,cls)=>L.length?`<div class="scroll"><table><tbody>${L.map(row).join('')}</tbody><tfoot><tr><td></td><td><b>${lbl}</b></td><td class="num ${cls}"><b>${money(tot)}</b></td><td></td></tr></tfoot></table></div>`:`<p class="mut small">${t('mdNone')}</p>`;
   const first=m.key+'-01'<today()?today():m.key+'-01';
   return `<section class="mdet" id="mdet"><div class="head" style="margin-bottom:8px"><div><h3>${t('mdTitle',mname)}</h3><p class="small">${t('mdHint')}</p></div><button class="icon" data-act="mclose">${t('mdClose')}</button></div>
+   ${(()=>{const n=m.inc-m.out,k=Math.round(n)>0?'good':Math.round(n)<0?'bad':'info';return `<div class="note ${k} netbox"><span class="small">${t('mdNet')}</span><div class="big ${n<0?'neg':n>0?'pos':''}">${n>0?t('mdSurplus'):n<0?t('mdDeficit'):t('mdEven')} ${money(Math.abs(n))}</div><p class="small mut" style="margin:2px 0 0">${t('mdNetCalc',money(m.inc),money(m.out))}</p>${Math.round(dOut)?`<p class="small" style="margin:6px 0 0">${dOut>0?t('cfMore',money(dOut)):t('cfLess',money(-dOut))}</p>`:''}${Math.round(dIn)?`<p class="small" style="margin:6px 0 0">${dIn>0?t('cfIncMore',money(dIn)):t('cfIncLess',money(-dIn))}</p>`:''}${m.low<0?`<p class="small" style="margin:6px 0 0">${t('mdDip',money(m.low),long(m.lowDate))}</p>`:''}</div>`})()}
    <p class="small mut" style="margin:0 0 10px">${t('cfLegend')} <span class="lg"><i class="cf-ok"></i>${t('cfLgOk')}</span> <span class="lg"><i class="cf-hi"></i>${t('cfLgHi')}</span> <span class="lg"><i class="cf-lo"></i>${t('cfLgLo')}</span></p>
    <div class="mlists"><div><h3 style="margin-bottom:8px">${t('mdIncome')}</h3>${tbl(inc,t('mdTotInc'),m.inc,'pos')}<button class="btn line" style="margin-top:10px" data-act="m-add-inc" data-id="${first}">${t('mdAddInc')}</button></div>
    <div><h3 style="margin-bottom:8px">${t('mdOut')}</h3>${tbl(out,t('mdTotOut'),m.out,'')}<button class="btn line" style="margin-top:10px" data-act="m-add-exp" data-id="${first}">${t('mdAddExp')}</button></div></div>
-   ${(()=>{const n=m.inc-m.out,k=Math.round(n)>0?'good':Math.round(n)<0?'bad':'info';return `<div class="note ${k} netbox"><span class="small">${t('mdNet')}</span><div class="big ${n<0?'neg':n>0?'pos':''}">${n>0?t('mdSurplus'):n<0?t('mdDeficit'):t('mdEven')} ${money(Math.abs(n))}</div><p class="small mut" style="margin:2px 0 0">${t('mdNetCalc',money(m.inc),money(m.out))}</p>${Math.round(dOut)?`<p class="small" style="margin:6px 0 0">${dOut>0?t('cfMore',money(dOut)):t('cfLess',money(-dOut))}</p>`:''}${Math.round(dIn)?`<p class="small" style="margin:6px 0 0">${dIn>0?t('cfIncMore',money(dIn)):t('cfIncLess',money(-dIn))}</p>`:''}${m.low<0?`<p class="small" style="margin:6px 0 0">${t('mdDip',money(m.low),long(m.lowDate))}</p>`:''}</div>`})()}
    ${ch.length?`<h3 style="margin:18px 0 8px">${t('mdChanged')}</h3><div class="scroll"><table><tbody>${ch.map(([k,o])=>(o._k=k,`<tr><td><b>${esc(o.n||'')}</b><br><span class="mut small">${short(k.split('|')[1])}</span></td><td class="small">${adjText(o)}</td><td class="num"><button class="icon" data-act="adj" data-id="${esc(k)}">${t('adj')}</button> <button class="icon" data-act="adj-reset" data-id="${esc(k)}">${t('adjReset')}</button></td></tr>`)).join('')}</tbody></table></div>`:''}
   </section>`;
 }
