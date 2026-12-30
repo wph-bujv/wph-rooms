@@ -161,6 +161,7 @@ td.num:last-child{white-space:nowrap}
   <button class="tab" data-v="expenses">Expenses</button>
   <button class="tab" data-v="income">Income</button>
   <button class="tab" data-v="months">Month by month</button>
+  <button class="tab" data-v="assets">Assets</button>
   <button class="tab" data-v="debts">Debts</button>
   <button class="tab" data-v="plan">Payment plan</button>
   <button class="tab" data-v="retirement">Retirement</button>
@@ -183,7 +184,7 @@ try{const l=localStorage.getItem(LK);if(l==='ar'||l==='en')LANG=l}catch(e){}
 const TX={
 en:{
   brand:'Cash flow plan',switchTo:'العربية',
-  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_months:'Month by month',tab_debts:'Debts',tab_zakat:'Zakat',tab_setup:'Setup & data',
+  tab_expenses:'Expenses',tab_income:'Income',tab_plan:'Payment plan',tab_retirement:'Retirement',tab_months:'Month by month',tab_assets:'Assets',tab_debts:'Debts',tab_zakat:'Zakat',tab_setup:'Setup & data',
   loading:'Loading your plan…',loadErr:'Your saved plan could not be loaded.',loadSlow:'This is taking longer than usual.',loadWait:' You can keep waiting, or use the planner in this browser only.',fetching:'Fetching what you saved last time.',useLocal:'Use in this browser only',
   emptyH:'See every payment coming, and when you can afford it.',
   emptyP:'Add what comes in and what goes out. Mark which expenses must be paid on the day, which can wait, and which can be split into installments. The plan reschedules the flexible ones so your balance never runs dry, and the Retirement tab sets a goal for later life.',
@@ -279,6 +280,16 @@ en:{
   mStart:'Start',mIn:'In',mOut:'Out',mLow:'Lowest',mEnd:'End',mStatus:'Status',mWhy:'Biggest payments',
   mNeed:(m,d)=>`Needs ${m} more by ${d}`,mUnder:(m,d)=>`${m} under the safety limit on ${d}`,mGood:'Stays above the safety limit',
   mEmpty:'Add income and expenses to see each month.',
+  aTitle:'Assets',aDesc:'What you own: property, land, a car, deposits, shares. If an asset brings in money, it is added to Income automatically. Its running costs are added to Expenses automatically.',
+  addAsset:'Add asset',aEmpty:'No assets yet. Add an apartment you rent out, a car, a bank certificate…',
+  aValue:'Total value',aIncM:'Income from assets / month',aCostM:'Running costs / month',aNetM:'Net from assets / month',
+  hAsset:'Asset',hType:'Type',hValue:'Value',hIncM:'Income / month',hCostM:'Costs / month',hNet:'Net / month',hYield:'Yearly return',
+  edAsset:'asset',aName:'Asset name',phAsset:'Apartment in Nasr City, Toyota car, 3-year certificate…',aType:'Type',aVal:'Current value',
+  aHasInc:'Does it bring in income?',aIncNo:'No',aIncYes:'Yes',aIncName:'Income name',aIncAmt:'Income amount',
+  aCosts:'Running costs',aCostsH:'Maintenance, insurance, fees, taxes… each one is added to Expenses.',aCostName:'Cost',aCostAmt:'Amount',aWait:'Can wait (days)',aWaitH:'0 = pay on time',
+  addCost:'Add a cost',rmCost:'Remove',fromAsset:n=>`From asset: ${n}`,editAsset:'Edit asset',errAsset:'Give the asset a name.',
+  aTypes:{property:'Apartment / property',land:'Land',shop:'Shop / office',car:'Car',deposit:'Bank deposit / certificate',stocks:'Shares / fund',gold:'Gold',business:'Business',other:'Other'},
+  aIncDef:{property:'Rent',land:'Rent',shop:'Rent',car:'Rental income',deposit:'Interest',stocks:'Dividends',gold:'Income',business:'Profit',other:'Income'},
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -287,11 +298,11 @@ en:{
   cats:{car:'Car installments',home:'Apartment / housing',util:'Utilities & bills',edu:'Education',health:'Health',food:'Food & groceries',trans:'Transport & fuel',family:'Family',subs:'Subscriptions',fun:'Entertainment & outings',debt:'Loans & debt',other:'Other'},
   months:['January','February','March','April','May','June','July','August','September','October','November','December'],
   mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
-  ex:{salary:'Salary',free:'Freelance projects',freeN:'Rough average',bonus:'Year-end bonus',apt:'Apartment installment',car:'Car installment',ins:'Car insurance',svc:'Car service',school:'School fees',util:'Electricity, water & gas',groc:'Groceries',out:'Eating out',subs:'Streaming & apps',laptop:'New laptop',card:'Credit card'}
+  ex:{flat:'Rented apartment',flatFee:'Building maintenance',flatTax:'Property tax',salary:'Salary',free:'Freelance projects',freeN:'Rough average',bonus:'Year-end bonus',apt:'Apartment installment',car:'Car installment',ins:'Car insurance',svc:'Car service',school:'School fees',util:'Electricity, water & gas',groc:'Groceries',out:'Eating out',subs:'Streaming & apps',laptop:'New laptop',card:'Credit card'}
 },
 ar:{
   brand:'خطة التدفق النقدي',switchTo:'English',
-  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_months:'شهر بشهر',tab_debts:'الديون',tab_zakat:'الزكاة',tab_setup:'الإعدادات والبيانات',
+  tab_expenses:'المصروفات',tab_income:'الدخل',tab_plan:'خطة الدفع',tab_retirement:'التقاعد',tab_months:'شهر بشهر',tab_assets:'الأصول',tab_debts:'الديون',tab_zakat:'الزكاة',tab_setup:'الإعدادات والبيانات',
   loading:'جاري تحميل خطتك…',loadErr:'تعذّر تحميل خطتك المحفوظة.',loadSlow:'التحميل بياخد وقت أطول من المعتاد.',loadWait:' تقدر تستنى، أو تستخدم الخطة في المتصفح ده بس.',fetching:'بنجيب آخر حاجة حفظتها.',useLocal:'استخدمها في المتصفح ده بس',
   emptyH:'شوف كل مدفوعاتك الجاية، وإمتى تقدر تدفعها.',
   emptyP:'سجّل اللي داخل لك واللي خارج منك. حدّد أي مصروف لازم يتدفع في ميعاده، وأي مصروف ممكن يستنى، وأيه اللي ممكن يتقسّط. الخطة بتعيد جدولة المصروفات المرنة عشان رصيدك ما يخلصش، وتبويب التقاعد بيحدد لك هدف للمستقبل.',
@@ -387,6 +398,16 @@ ar:{
   mStart:'البداية',mIn:'داخل',mOut:'خارج',mLow:'أقل رصيد',mEnd:'النهاية',mStatus:'الحالة',mWhy:'أكبر مدفوعات',
   mNeed:(m,d)=>`محتاج ${m} زيادة قبل ${d}`,mUnder:(m,d)=>`تحت حد الأمان بـ ${m} يوم ${d}`,mGood:'فوق حد الأمان طول الشهر',
   mEmpty:'ضيف دخل ومصروفات عشان تشوف كل شهر.',
+  aTitle:'الأصول',aDesc:'اللي تملكه: شقق، أراضي، عربية، شهادات وودائع، أسهم. لو الأصل بيجيب دخل، بيتضاف للدخل تلقائيًا. ومصاريف تشغيله بتتضاف للمصروفات تلقائيًا.',
+  addAsset:'إضافة أصل',aEmpty:'لسه مفيش أصول. ضيف شقة مأجّرة، عربية، شهادة بنك…',
+  aValue:'إجمالي القيمة',aIncM:'دخل الأصول في الشهر',aCostM:'مصاريف التشغيل في الشهر',aNetM:'صافي الأصول في الشهر',
+  hAsset:'الأصل',hType:'النوع',hValue:'القيمة',hIncM:'الدخل / شهر',hCostM:'المصاريف / شهر',hNet:'الصافي / شهر',hYield:'العائد السنوي',
+  edAsset:'أصل',aName:'اسم الأصل',phAsset:'شقة مدينة نصر، عربية تويوتا، شهادة 3 سنين…',aType:'النوع',aVal:'القيمة الحالية',
+  aHasInc:'بيجيب دخل؟',aIncNo:'لأ',aIncYes:'أيوه',aIncName:'اسم الدخل',aIncAmt:'مبلغ الدخل',
+  aCosts:'مصاريف التشغيل',aCostsH:'صيانة، تأمين، رسوم، ضرايب… كل واحدة بتتضاف للمصروفات.',aCostName:'المصروف',aCostAmt:'المبلغ',aWait:'ممكن يستنى (أيام)',aWaitH:'0 = يتدفع في ميعاده',
+  addCost:'إضافة مصروف',rmCost:'حذف',fromAsset:n=>`من الأصل: ${n}`,editAsset:'تعديل الأصل',errAsset:'اكتب اسم الأصل.',
+  aTypes:{property:'شقة / عقار',land:'أرض',shop:'محل / مكتب',car:'عربية',deposit:'شهادة / وديعة بنك',stocks:'أسهم / صندوق',gold:'ذهب',business:'مشروع',other:'أخرى'},
+  aIncDef:{property:'إيجار',land:'إيجار',shop:'إيجار',car:'دخل إيجار العربية',deposit:'عائد',stocks:'توزيعات أرباح',gold:'دخل',business:'أرباح',other:'دخل'},
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -395,7 +416,7 @@ ar:{
   cats:{car:'أقساط العربية',home:'الشقة / السكن',util:'المرافق والفواتير',edu:'التعليم',health:'الصحة',food:'الأكل والبقالة',trans:'المواصلات والبنزين',family:'العيلة',subs:'الاشتراكات',fun:'الترفيه والخروجات',debt:'القروض والديون',other:'أخرى'},
   months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
   mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],wd:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
-  ex:{salary:'المرتب',free:'مشاريع فريلانس',freeN:'متوسط تقريبي',bonus:'مكافأة آخر السنة',apt:'قسط الشقة',car:'قسط العربية',ins:'تأمين العربية',svc:'صيانة العربية',school:'مصاريف المدرسة',util:'كهرباء ومياه وغاز',groc:'البقالة',out:'أكل بره',subs:'اشتراكات وتطبيقات',laptop:'لابتوب جديد',card:'الكريدت كارد'}
+  ex:{flat:'شقة مأجّرة',flatFee:'صيانة العمارة',flatTax:'الضريبة العقارية',salary:'المرتب',free:'مشاريع فريلانس',freeN:'متوسط تقريبي',bonus:'مكافأة آخر السنة',apt:'قسط الشقة',car:'قسط العربية',ins:'تأمين العربية',svc:'صيانة العربية',school:'مصاريف المدرسة',util:'كهرباء ومياه وغاز',groc:'البقالة',out:'أكل بره',subs:'اشتراكات وتطبيقات',laptop:'لابتوب جديد',card:'الكريدت كارد'}
 }};
 const PL={en:{day:['day','days'],payment:['payment','payments'],month:['month','months'],expense:['expense','expenses'],year:['year','years']},
   ar:{day:['يوم','يومين','أيام','يوم'],payment:['دفعة','دفعتين','دفعات','دفعة'],month:['شهر','شهرين','شهور','شهر'],expense:['مصروف','مصروفين','مصروفات','مصروف'],year:['سنة','سنتين','سنين','سنة']}};
@@ -465,8 +486,12 @@ const catName=c=>{if(!c)return t('cats').other;const en=TX.en.cats[c.id],ar=TX.a
 const catById=id=>id==='zakat'?{id,name:t('zakatLbl')}:id==='retire'?{id,name:t('retSaving')}:cats().find(c=>c.id===id)||{id:'other',name:TX.en.cats.other};
 const catLabel=id=>id==='zakat'?t('zakatLbl'):id==='retire'?t('retSaving'):catName(catById(id));
 const catColor=id=>id==='zakat'?'#0b8fa8':id==='retire'?'#1f9d73':PAL[Math.max(0,cats().findIndex(c=>c.id===id))%PAL.length];
-const incomes=()=>Object.values(S.items).filter(i=>i.kind==='income');
-const expenses=()=>Object.values(S.items).filter(i=>i.kind==='expense');
+const assets=()=>Object.values(S.items).filter(i=>i.kind==='asset');
+const ACAT={property:'home',land:'home',shop:'home',car:'car'};
+function assetIncome(a){return a.hasInc&&+a.incAmt>0?[{kind:'income',id:a.id+'~inc',asset:a.id,name:a.incName||t('aIncDef')[a.type]||'Income',amount:+a.incAmt,cur:a.cur,freq:a.incFreq||'monthly',start:a.incStart||today(),end:'',note:''}]:[]}
+function assetCosts(a){return (a.costs||[]).filter(c=>+c.amount>0).map((c,i)=>({kind:'expense',id:a.id+'~c'+i,asset:a.id,name:c.name||t('aCostName'),amount:+c.amount,cur:a.cur,cat:c.cat||ACAT[a.type]||'other',freq:c.freq||'monthly',start:c.start||today(),end:'',timing:+c.wait>0?'delay':'fixed',maxDelay:+c.wait||0,split:'no',parts:2,every:1,reducible:false,note:''}))}
+const incomes=()=>[...Object.values(S.items).filter(i=>i.kind==='income'),...assets().flatMap(assetIncome)];
+const expenses=()=>[...Object.values(S.items).filter(i=>i.kind==='expense'),...assets().flatMap(assetCosts)];
 const debts=()=>Object.values(S.items).filter(i=>i.kind==='debt');
 function debtCalc(d,extra=0){
   const i=(+d.apr||0)/1200,pay=(+d.payment||0)+extra,from=today();let bal=+d.owed||0,k=0,n=0,interest=0;const sched=[];
@@ -622,7 +647,7 @@ async function init(){
 
 /* ---------- render ---------- */
 let VIEW='expenses',P=null,filter='all',confirmKey='',editor=null,showAll=false;
-const VIEWS=['expenses','income','months','debts','plan','retirement','zakat','setup'];
+const VIEWS=['expenses','income','months','assets','debts','plan','retirement','zakat','setup'];
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==='ar'?'rtl':'ltr';
   $('brand').textContent=t('brand');$('lang').textContent=t('switchTo');
@@ -647,7 +672,7 @@ function render(){
   if(a&&$('view').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){partial();return}
   renderView();
 }
-const isEmpty=()=>!incomes().length&&!expenses().length&&!debts().length;
+const isEmpty=()=>!incomes().length&&!expenses().length&&!debts().length&&!assets().length;
 
 function renderTop(){
   const el=$('top');
@@ -731,7 +756,7 @@ chartRO.observe($('top'));
 function renderView(){
   const v=$('view');
   if(mode==='loading'){v.innerHTML=`<p class="empty">${t('loading')}</p>`;return}
-  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
+  v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,assets:vAssets,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
   if(VIEW==='retirement'||VIEW==='zakat')partial();
 }
 function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres'))$('zres').innerHTML=zResults()}
@@ -742,7 +767,7 @@ function timingPill(it){return it.timing==='delay'?`<span class="pill wait">${t(
 function splitPill(it){const n=Math.max(2,+it.parts||2),e=Math.max(1,+it.every||1);
   return it.split==='always'?`<span class="pill inst">${t('pAlways',n,perText(e))}</span>`:it.split==='ifNeeded'?`<span class="pill inst">${t('pIfShort',n)}</span>`:`<span class="mut small">${t('pFull')}</span>`}
 function nextDue(it){const d=occ(it,today(),addMonths(today(),36))[0];return d?long(d):`<span class="mut">${t('ended')}</span>`}
-const rowBtns=id=>`<td class="num"><button class="icon" data-act="edit" data-id="${esc(id)}">${t('edit')}</button> <button class="icon" data-act="del" data-id="${esc(id)}">${confirmKey===id?t('sure'):t('del')}</button></td>`;
+const rowBtns=id=>id.includes('~')?`<td class="num"><button class="icon" data-act="edit" data-id="${esc(id.split('~')[0])}">${t('editAsset')}</button></td>`:`<td class="num"><button class="icon" data-act="edit" data-id="${esc(id)}">${t('edit')}</button> <button class="icon" data-act="del" data-id="${esc(id)}">${confirmKey===id?t('sure'):t('del')}</button></td>`;
 
 function vExpenses(){
   const {by}=monthly();const all=expenses();
@@ -753,7 +778,7 @@ function vExpenses(){
   const usedCats=cats().filter(c=>all.some(e=>e.cat===c.id));
   const chips=`<div class="chips"><button class="chip ${filter==='all'?'on':''}" data-act="filter" data-id="all">${t('all')} (${all.length})</button>${usedCats.map(c=>`<button class="chip ${filter===c.id?'on':''}" data-act="filter" data-id="${esc(c.id)}">${esc(catName(c))} (${all.filter(e=>e.cat===c.id).length})</button>`).join('')}</div>`;
   const list=all.filter(e=>filter==='all'||e.cat===filter).sort((a,b)=>cv(+b.amount*Math.max(perMonth(b),.08),icur(b))-cv(+a.amount*Math.max(perMonth(a),.08),icur(a)));
-  const rows=list.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.reducible?`<br><span class="mut small">${t('reducible')}</span>`:''}${e.note?`<br><span class="mut small">${esc(e.note)}</span>`:''}</td>
+  const rows=list.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.asset?`<br><span class="pill inst">${esc(t('fromAsset',S.items[e.asset]?.name||''))}</span>`:''}${e.reducible?`<br><span class="mut small">${t('reducible')}</span>`:''}${e.note?`<br><span class="mut small">${esc(e.note)}</span>`:''}</td>
     <td><span class="dot" style="background:${catColor(e.cat)}"></span>${esc(catLabel(e.cat))}</td>
     <td class="num">${moneyC(+e.amount,icur(e))}${icur(e)!==baseC()&&fx(icur(e))?`<br><span class="mut small">${t('approx')} ${money(cv(+e.amount,icur(e)))}</span>`:''}<br><span class="mut small">${freqText(e)} · ${t('next')} ${nextDue(e)}</span></td>
     <td>${timingPill(e)}</td><td>${splitPill(e)}</td>${rowBtns(e.id)}</tr>`).join('');
@@ -764,7 +789,7 @@ function vExpenses(){
 
 function vIncome(){
   const list=incomes().sort((a,b)=>cv(b.amount*Math.max(perMonth(b),.08),icur(b))-cv(a.amount*Math.max(perMonth(a),.08),icur(a)));
-  const rows=list.map(i=>`<tr><td><b>${esc(i.name)}</b>${i.note?`<br><span class="mut small">${esc(i.note)}</span>`:''}</td><td class="num">${moneyC(+i.amount,icur(i))}${icur(i)!==baseC()&&fx(icur(i))?`<br><span class="mut small">${t('approx')} ${money(cv(+i.amount,icur(i)))}</span>`:''}</td><td>${freqText(i)}${i.end&&i.freq!=='once'?`<br><span class="mut small">${t('until')} ${long(i.end)}</span>`:''}</td><td>${nextDue(i)}</td><td class="num">${i.freq==='once'?'—':money(cv(i.amount*perMonth(i),icur(i)))}</td>${rowBtns(i.id)}</tr>`).join('');
+  const rows=list.map(i=>`<tr><td><b>${esc(i.name)}</b>${i.asset?`<br><span class="pill inst">${esc(t('fromAsset',S.items[i.asset]?.name||''))}</span>`:''}${i.note?`<br><span class="mut small">${esc(i.note)}</span>`:''}</td><td class="num">${moneyC(+i.amount,icur(i))}${icur(i)!==baseC()&&fx(icur(i))?`<br><span class="mut small">${t('approx')} ${money(cv(+i.amount,icur(i)))}</span>`:''}</td><td>${freqText(i)}${i.end&&i.freq!=='once'?`<br><span class="mut small">${t('until')} ${long(i.end)}</span>`:''}</td><td>${nextDue(i)}</td><td class="num">${i.freq==='once'?'—':money(cv(i.amount*perMonth(i),icur(i)))}</td>${rowBtns(i.id)}</tr>`).join('');
   return `<div class="head"><div><h2>${t('incTitle')}</h2><p>${t('incDesc')}</p></div><div class="actions" style="margin:0"><button class="btn line" data-act="quick-income">${t('justCame')}</button><button class="btn" data-act="add-income">${t('addIncome')}</button></div></div>
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('hSource')}</th><th class="num">${t('hAmount')}</th><th>${t('hRepeats')}</th><th>${t('hNext')}</th><th class="num">${t('hPerMonth')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t('noInc')}</p>`}`;
 }
@@ -928,6 +953,52 @@ function vMonths(){
   <div class="mstrip">${strip}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hDate')}</th><th class="num">${t('mStart')}</th><th class="num">${t('mIn')}</th><th class="num">${t('mOut')}</th><th class="num">${t('mLow')}</th><th class="num">${t('mEnd')}</th><th>${t('mStatus')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
+function vAssets(){
+  const L=assets();
+  const pm=x=>x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x));
+  const rowsD=L.map(a=>{const inc=assetIncome(a).reduce((s,x)=>s+pm(x),0),cost=assetCosts(a).reduce((s,x)=>s+pm(x),0),val=cv(+a.value||0,icur(a)),y=val>0?(inc-cost)*12/val*100:null;return {a,inc,cost,val,y}});
+  const T=k=>rowsD.reduce((s,r)=>s+r[k],0);
+  const rows=rowsD.map(({a,inc,cost,val,y})=>`<tr><td><b>${esc(a.name)}</b>${a.note?`<br><span class="mut small">${esc(a.note)}</span>`:''}</td><td>${esc(t('aTypes')[a.type]||a.type)}</td><td class="num">${moneyC(+a.value||0,icur(a))}</td><td class="num pos">${inc?money(inc):'—'}</td><td class="num">${cost?money(cost):'—'}</td><td class="num ${inc-cost<0?'neg':''}">${money(inc-cost,true)}</td><td class="num">${y==null?'—':`<bdi>${y.toFixed(1)}%</bdi>`}</td>${rowBtns(a.id)}</tr>`).join('');
+  return `<div class="head"><div><h2>${t('aTitle')}</h2><p>${t('aDesc')}</p></div><button class="btn" data-act="add-asset">${t('addAsset')}</button></div>
+  ${L.length?`<div class="kv"><div><b>${money(T('val'))}</b><span>${t('aValue')}</span></div><div><b class="pos">${money(T('inc'))}</b><span>${t('aIncM')}</span></div><div><b>${money(T('cost'))}</b><span>${t('aCostM')}</span></div><div><b class="${T('inc')-T('cost')<0?'neg':''}">${money(T('inc')-T('cost'),true)}</b><span>${t('aNetM')}</span></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hAsset')}</th><th>${t('hType')}</th><th class="num">${t('hValue')}</th><th class="num">${t('hIncM')}</th><th class="num">${t('hCostM')}</th><th class="num">${t('hNet')}</th><th class="num">${t('hYield')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t('aEmpty')}</p>`}`;
+}
+function openAsset(id,vals,n){
+  const a=id&&S.items[id]?{...S.items[id]}:{name:'',type:'property',value:'',cur:baseC(),hasInc:false,incName:'',incAmt:'',incFreq:'monthly',incStart:today(),costs:[],note:''};
+  if(n==null)n=(a.costs||[]).length;
+  editor={kind:'asset',id:id||null,quick:false,n};
+  const fq=v=>Object.keys(FREQ).map(k=>`<option value="${k}" ${v===k?'selected':''}>${t('freq')[k]}</option>`).join('');
+  const cs=v=>cats().map(c=>`<option value="${esc(c.id)}" ${v===c.id?'selected':''}>${esc(catName(c))}</option>`).join('');
+  let costs='';
+  for(let i=0;i<n;i++){const c=(a.costs||[])[i]||{name:'',amount:'',freq:'monthly',cat:ACAT[a.type]||'other',wait:0,start:today()};
+    costs+=`<div class="opt" style="display:block;cursor:default;margin-bottom:8px"><div class="row"><div class="f"><label for="c_name_${i}">${t('aCostName')}</label><input id="c_name_${i}" value="${esc(c.name)}"></div><div class="f"><label for="c_amt_${i}">${t('aCostAmt')}</label><input id="c_amt_${i}" type="number" inputmode="decimal" min="0" value="${esc(c.amount)}"></div><div class="f"><label for="c_freq_${i}">${t('repeats')}</label><select id="c_freq_${i}">${fq(c.freq)}</select></div></div>
+    <div class="row"><div class="f"><label for="c_cat_${i}">${t('category')}</label><select id="c_cat_${i}">${cs(c.cat)}</select></div><div class="f"><label for="c_start_${i}">${t('firstDate')}</label><input id="c_start_${i}" type="date" value="${esc(c.start||today())}"></div><div class="f"><label for="c_wait_${i}">${t('aWait')}</label><input id="c_wait_${i}" type="number" min="0" value="${esc(c.wait||0)}"><span class="hint">${t('aWaitH')}</span></div></div>
+    <button type="button" class="icon" data-act="rm-cost" data-id="${i}">${t('rmCost')}</button></div>`}
+  $('sheet').innerHTML=`<div class="bar2"><h3 style="font-size:22px">${id?t('edEdit'):t('edAdd')} ${t('edAsset')}</h3><button class="icon" data-act="close">${t('close')}</button></div>
+  <form id="ef" novalidate>
+  <div class="f"><label for="a_name">${t('aName')}</label><input id="a_name" value="${esc(a.name)}" placeholder="${esc(t('phAsset'))}"></div>
+  <div class="row"><div class="f"><label for="a_type">${t('aType')}</label><select id="a_type">${Object.keys(TX.en.aTypes).map(k=>`<option value="${k}" ${a.type===k?'selected':''}>${t('aTypes')[k]}</option>`).join('')}</select></div>
+  <div class="f"><label for="a_value">${t('aVal')}</label><input id="a_value" type="number" inputmode="decimal" min="0" value="${esc(a.value)}"></div>
+  <div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',a.cur)}</div></div>
+  <div class="f"><label for="a_hasInc">${t('aHasInc')}</label><select id="a_hasInc"><option value="no">${t('aIncNo')}</option><option value="yes" ${a.hasInc?'selected':''}>${t('aIncYes')}</option></select></div>
+  <div id="a_incw"><div class="row"><div class="f"><label for="a_incName">${t('aIncName')}</label><input id="a_incName" value="${esc(a.incName)}" placeholder="${esc(t('aIncDef')[a.type]||'')}"></div><div class="f"><label for="a_incAmt">${t('aIncAmt')}</label><input id="a_incAmt" type="number" inputmode="decimal" min="0" value="${esc(a.incAmt)}"></div></div>
+  <div class="row"><div class="f"><label for="a_incFreq">${t('repeats')}</label><select id="a_incFreq">${fq(a.incFreq)}</select></div><div class="f"><label for="a_incStart">${t('firstDate')}</label><input id="a_incStart" type="date" value="${esc(a.incStart||today())}"></div></div></div>
+  <h3 style="margin:14px 0 4px">${t('aCosts')}</h3><p class="hint" style="margin:0 0 10px">${t('aCostsH')}</p>
+  ${costs}<button type="button" class="btn line" data-act="add-cost" style="margin-bottom:14px">${t('addCost')}</button>
+  <div class="f"><label for="e_note">${t('note')}</label><input id="e_note" value="${esc(a.note||'')}"></div>
+  <p class="neg small" id="e_err" role="alert"></p>
+  <div class="foot"><button type="button" class="btn line" data-act="close">${t('cancel')}</button><button type="submit" class="btn">${t('save')}</button></div></form>`;
+  $('ov').hidden=false;
+  if(vals)Object.entries(vals).forEach(([k,v])=>{if(k==='_n')return;const e=$(k);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});
+  syncEditor();setTimeout(()=>{if(!vals)$('a_name')?.focus()},30);
+}
+function saveAsset(){
+  const name=$('a_name').value.trim();if(!name){$('e_err').textContent=t('errAsset');return}
+  const costs=[];for(let i=0;i<(editor.n||0);i++){const amt=+$('c_amt_'+i).value;if(amt>0)costs.push({name:$('c_name_'+i).value.trim(),amount:amt,freq:$('c_freq_'+i).value,cat:$('c_cat_'+i).value,start:$('c_start_'+i).value||today(),wait:Math.max(0,+$('c_wait_'+i).value||0)})}
+  const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'asset',id:editor.id||'a'+uid(),name,type:$('a_type').value,value:+$('a_value').value||0,cur:$('e_cur').value,
+    hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
+  put(o.id,o);closeEditor();toast(t('tSaved'));render();
+}
 function vDebts(){
   return `<div class="head"><div><h2>${t('dTitle')}</h2><p>${t('debtsDesc')}</p></div><button class="btn" data-act="add-debt">${t('addDebt')}</button></div>
   ${debts().length?debtTable():`<p class="empty">${t('dEmpty')}</p>`}`;
@@ -1019,6 +1090,7 @@ function saveDebt(){
 }
 function openEditor(kind,id,quick,vals){
   if(kind==='debt')return openDebt(id,vals);
+  if(kind==='asset')return openAsset(id,vals,vals&&vals._n);
   const it=id?S.items[id]:null;
   const d=it?{...it}:kind==='income'?{name:'',amount:'',freq:quick?'once':'monthly',start:today(),end:'',note:''}:{name:'',amount:'',cat:filter!=='all'&&filter!=='retire'?filter:'home',freq:'monthly',start:today(),end:'',timing:'fixed',maxDelay:30,split:'no',parts:4,every:1,reducible:false,note:''};
   editor={kind,id:id||null,quick:!!quick};
@@ -1051,6 +1123,7 @@ function openEditor(kind,id,quick,vals){
   setTimeout(()=>{if(!vals)$('e_name')?.focus()},30);
 }
 function syncEditor(){
+  if($('a_type')){$('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';return}
   if($('e_owed'))return syncDebt();
   const fq=$('e_freq')?.value;if(!fq)return;
   $('e_endw').style.display=fq==='once'?'none':'';$('e_startl').textContent=fq==='once'?t('date'):t('firstDate');
@@ -1064,9 +1137,10 @@ function syncEditor(){
     $('e_maxd').disabled=!$('e_delay').checked;
   }
 }
-function editorVals(){const o={};$('sheet').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value});return o}
+function editorVals(){const o={};if(editor&&editor.kind==='asset')o._n=editor.n||0;$('sheet').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value});return o}
 function closeEditor(){$('ov').hidden=true;editor=null;$('sheet').innerHTML='';snap()}
 function saveEditor(){
+  if(editor.kind==='asset')return saveAsset();
   if(editor.kind==='debt')return saveDebt();
   const name=$('e_name').value.trim(),amt=+$('e_amt').value;
   if(!name||!(amt>0)){$('e_err').textContent=t('errName');return}
@@ -1106,6 +1180,7 @@ function example(){
     E(x.school,24000,'edu','semiannual',on(20,2),{split:'always',parts:4,every:1}),E(x.util,1200,'util','monthly',on(12,1)),
     E(x.groc,900,'food','weekly',addDays(today(),2),{reducible:true}),E(x.out,2000,'fun','monthly',on(28),{reducible:true,timing:'delay',maxDelay:14}),
     E(x.subs,650,'subs','monthly',on(8,1),{reducible:true}),
+    {kind:'asset',id:'a'+uid(),name:x.flat,type:'property',value:1500000,cur:'EGP',hasInc:true,incName:'',incAmt:6000,incFreq:'monthly',incStart:on(1,1),costs:[{name:x.flatFee,amount:400,freq:'monthly',cat:'home',start:on(5,1),wait:0},{name:x.flatTax,amount:1800,freq:'yearly',cat:'home',start:on(1,6),wait:30}],note:''},
     {kind:'debt',id:'d'+uid(),name:x.card,owed:12000,apr:28,payment:1000,start:on(10,1),cat:'debt',inPlan:true,note:''},E(x.laptop,18000,'other','once',on(15,2),{timing:'delay',maxDelay:60,split:'ifNeeded',parts:6})
   ];
 }
@@ -1125,6 +1200,9 @@ document.addEventListener('click',e=>{
     case 'quick-income':openEditor('income',null,true);break;
     case 'add-expense':openEditor('expense');break;
     case 'add-debt':openEditor('debt');break;
+    case 'add-asset':openEditor('asset');break;
+    case 'add-cost':{const v=editorVals();openAsset(editor.id,v,(editor.n||0)+1);break}
+    case 'rm-cost':{const v=editorVals(),k=+id,n=editor.n||0;for(let i=k;i<n-1;i++)['name','amt','freq','cat','wait','start'].forEach(f=>v['c_'+f+'_'+i]=v['c_'+f+'_'+(i+1)]);openAsset(editor.id,v,n-1);break}
     case 'edit':openEditor(S.items[id].kind,id);break;
     case 'close':closeEditor();break;
     case 'local':goLocal();break;
@@ -1140,7 +1218,7 @@ document.addEventListener('click',e=>{
     case 'wipe':if(confirmKey!=='wipe'){confirmKey='wipe';render();break}confirmKey='';loadDocs(defSettings(),defRetire(),{});toast(t('tWiped'));render();break;
     case 'copy':navigator.clipboard.writeText(JSON.stringify({settings:st(),retire:rt(),zakat:zk(),items:S.items})).then(()=>toast(t('tCopied')),()=>toast(t('tCopyFail')));break;
     case 'import':{try{const d=JSON.parse($('s_imp').value);if(!d||typeof d.items!=='object')throw 0;
-      const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
+      const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt'||o.kind==='asset')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
       loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items,{...defZakat(),...(d.zakat||{}),kind:'zakat'});$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
     case 'all':showAll=true;render();break;
     case 'mjump':{const r=$('m-'+id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--coral)';setTimeout(()=>r.style.outline='',1500)}break}
