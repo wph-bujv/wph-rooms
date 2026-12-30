@@ -145,11 +145,13 @@ select[data-bst]{min-height:40px;border:1px solid var(--line);border-radius:8px;
 .msg.user{background:light-dark(#e6f5c8,#22381a)}
 .msg .mt{white-space:pre-wrap;margin-top:2px}
 /* month strip */
-.mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:22px}
+.mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-bottom:22px}
 .mcell{display:block;border:0;cursor:pointer;text-align:start;font:inherit;color:var(--ok);border-radius:10px;padding:8px 10px;min-height:56px;background:light-dark(#e3f3ea,#143a2d)}
 .mcell b{display:block;font-size:14px}.mcell span{font-size:13px}
 .mcell.warn{background:light-dark(#fff1d9,#3a2c12);color:var(--warn)}
 .mcell.bad{background:light-dark(#ffe2dc,#4a1f18);color:var(--coralInk)}
+.mcell.sel{box-shadow:inset 0 0 0 3px currentColor}
+.mdet{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 26px;scroll-margin-top:70px}
 .mcell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.num{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) auto}}
@@ -312,6 +314,11 @@ en:{
   bChat:'Discuss with Claude',bChatH:'Claude sees a summary of your plan: totals, this month’s payments, debts and assets.',bAsk:'Ask',bPh:'For example: how can I cover this month without a loan?',
   bQ1:'How can I cover this month’s gap?',bQ2:'What should I cut first?',bQ3:'Is a loan or selling an asset better here?',bQ4:'How do I avoid this next year?',
   bThinking:'Thinking…',bClear:'Clear discussion',bNoAI:'Discussion with Claude isn’t available in this view. The ideas still work.',bErr:'Claude could not answer right now. Try again in a moment.',bYou:'You',bClaude:'Claude',bPinned:'Added to my ideas',
+  mdTitle:m=>`${m} in detail`,mdHint:'Click Adjust on any payment to change it for this month only. Your other months stay as they are.',mdIncome:'Coming in',mdOut:'Going out',mdNone:'Nothing this month.',
+  mdNet:'Net this month',mdAddInc:'Add income to this month',mdAddExp:'Add expense to this month',mdChanged:'Changed by you',mdClose:'Close details',details:'Details',
+  adj:'Adjust',adjTitle:'Adjust this payment',adjOrig:(d,m)=>`Due ${d} · ${m}`,adjKeep:'Keep it on its date',adjMove:'Move it to another date',adjSplit:'Split it into installments',adjSkip:'Skip it this time',
+  adjAmt:c=>`Amount for this time only (${c})`,adjAmtH:'Leave as is to keep the usual amount.',adjReset:'Back to original',adjNoPast:'Pick a date from today on.',
+  adjMovedT:d=>`Moved by you from ${d}`,adjSplitT:'Your installment',adjSkipT:'Skipped',adjAmtT:m=>`Amount changed to ${m}`,adjToT:d=>`Moved to ${d}`,adjSplitN:(n,e)=>`Split into ${n} installments, ${e}`,
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -445,6 +452,11 @@ ar:{
   bChat:'ناقش مع Claude',bChatH:'Claude بيشوف ملخص خطتك: الإجماليات، ومدفوعات الشهر ده، والديون، والأصول.',bAsk:'اسأل',bPh:'مثلًا: أغطي الشهر ده إزاي من غير قرض؟',
   bQ1:'أغطي عجز الشهر ده إزاي؟',bQ2:'أقلل إيه الأول؟',bQ3:'القرض أحسن ولا بيع أصل هنا؟',bQ4:'أتجنب ده السنة الجاية إزاي؟',
   bThinking:'بيفكر…',bClear:'امسح النقاش',bNoAI:'النقاش مع Claude مش متاح هنا. الأفكار شغالة عادي.',bErr:'Claude مقدرش يرد دلوقتي. جرّب تاني كمان شوية.',bYou:'انت',bClaude:'Claude',bPinned:'اتضافت لأفكاري',
+  mdTitle:m=>`تفاصيل ${m}`,mdHint:'دوس «تعديل» على أي دفعة عشان تغيّرها في الشهر ده بس. باقي الشهور زي ما هي.',mdIncome:'داخل',mdOut:'خارج',mdNone:'مفيش حاجة الشهر ده.',
+  mdNet:'صافي الشهر',mdAddInc:'ضيف دخل للشهر ده',mdAddExp:'ضيف مصروف للشهر ده',mdChanged:'غيّرتها انت',mdClose:'اقفل التفاصيل',details:'التفاصيل',
+  adj:'تعديل',adjTitle:'عدّل الدفعة دي',adjOrig:(d,m)=>`ميعادها ${d} · ${m}`,adjKeep:'خليها في ميعادها',adjMove:'انقلها لتاريخ تاني',adjSplit:'قسّطها',adjSkip:'شيلها المرة دي',
+  adjAmt:c=>`المبلغ للمرة دي بس (${c})`,adjAmtH:'سيبه زي ما هو عشان يفضل المبلغ المعتاد.',adjReset:'رجّعها زي ما كانت',adjNoPast:'اختار تاريخ من النهارده أو بعده.',
+  adjMovedT:d=>`نقلتها من ${d}`,adjSplitT:'قسطك',adjSkipT:'اتشالت',adjAmtT:m=>`المبلغ بقى ${m}`,adjToT:d=>`اتنقلت لـ ${d}`,adjSplitN:(n,e)=>`اتقسّطت على ${n} أقساط، ${e}`,
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -495,7 +507,7 @@ const DEFAULT_CATS=['car','home','util','edu','health','food','trans','family','
 const PAL=['#00463c','#ff6f59','#2a7de1','#e0a100','#7b5cd6','#1f9d73','#d4477a','#5b6b73','#0b8fa8','#a86b2d','#4e8a2f','#8a8f98','#c2185b','#00897b','#6d4c41'];
 const defSettings=()=>({kind:'settings',currency:'EGP',balance:0,buffer:0,horizon:12,lang:LANG,cats:DEFAULT_CATS.map(c=>({...c}))});
 const defRetire=()=>({kind:'retire',age:35,retireAge:60,lifeAge:85,saved:0,monthly:0,ret:8,infl:6,want:0,addToPlan:false});
-let S={settings:null,retire:null,zakat:null,brain:null,items:{},rates:null};
+let S={settings:null,retire:null,zakat:null,brain:null,adjust:null,items:{},rates:null};
 const st=()=>S.settings||defSettings();
 const rt=()=>S.retire||defRetire();
 const defZakat=()=>({kind:'zakat',cash:0,bank:0,goldG:0,goldK:21,jewelG:0,jewelK:21,inclJewel:true,silverG:0,stocks:0,trade:0,recv:0,other:0,goldP:0,silverP:0,ded:'year',owe:0,nisab:'gold',hawl:'',year:'hijri',addToPlan:false});
@@ -572,10 +584,16 @@ function sim(inc,exp){
 }
 function plan(){
   const s=st(),from=today(),to=addMonths(from,+s.horizon||12);
-  const inc=[];incomes().forEach(it=>occ(it,from,to).forEach(d=>inc.push({date:d,due:d,amount:cv(+it.amount||0,icur(it)),name:it.name,sign:1,id:it.id})));
+  const A=(S.adjust&&S.adjust.map)||{};
+  const inc=[];incomes().forEach(it=>occ(it,from,to).forEach(d=>{const o=A[it.id+'|'+d];if(o&&o.skip)return;const dt=o&&o.date&&o.date>=from?o.date:d;if(dt>to)return;inc.push({date:dt,due:d,amount:o&&o.amount!=null?+o.amount:cv(+it.amount||0,icur(it)),name:it.name,sign:1,id:it.id,user:!!o,adjKey:it.id+'|'+d})}));
   let exp=[];
   expenses().forEach(it=>occ(it,from,to).forEach(d=>{
     const e={date:d,due:d,amount:cv(+it.amount||0,icur(it)),name:it.name,cat:it.cat,id:it.id,freq:it.freq,timing:it.timing||'fixed',maxDelay:+it.maxDelay||0,split:it.split||'no',parts:+it.parts||2,every:+it.every||1,reducible:!!it.reducible,sign:-1};
+    const ak=it.id+'|'+d,o=A[ak];e.adjKey=ak;
+    if(o){if(o.skip)return;if(o.amount!=null)e.amount=+o.amount;e.user=true;e.lock=true;e.timing='fixed';
+      if(o.date&&o.date>=from)e.date=o.date;
+      if(+o.parts>1){exp.push(...inst({...e,parts:+o.parts,every:+o.every||1,split:'no'},false).map(x=>({...x,userSplit:true,adjKey:ak})).filter(x=>x.date<=to));return}
+      if(e.date<=to)exp.push(e);return}
     if(e.split==='always')exp.push(...inst(e,false).filter(x=>x.date<=to));else exp.push(e);
   }));
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);let sc=c.sched;
@@ -599,7 +617,7 @@ function plan(){
     if(!done)skip=br.date;
   }
   const res=sim(inc,opt);
-  const moved=opt.filter(e=>!e.part&&e.date!==e.due);
+  const moved=opt.filter(e=>!e.part&&e.date!==e.due&&!e.user);
   const splitNow=[];opt.filter(e=>e.auto&&e.part).forEach(e=>{if(!splitNow.find(x=>x.id===e.id&&x.origDue===e.origDue))splitNow.push(e)});
   return {from,to,inc,exp:opt,base,res,buf,moved,splitNow};
 }
@@ -638,10 +656,10 @@ function retCalc(r){
 let db=null,base='',mode='loading',slow=false,loadErr=false;
 const LS='cashflow-plan-artifact-v1';
 const timers={},busy={};
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,brain:S.brain,items:S.items}))}catch(e){}}
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,brain:d.brain||null,items:d.items||{},rates:null}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,retire:S.retire,zakat:S.zakat,brain:S.brain,adjust:S.adjust,items:S.items}))}catch(e){}}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={settings:d.settings||null,retire:d.retire||null,zakat:d.zakat||null,brain:d.brain||null,adjust:d.adjust||null,items:d.items||{},rates:null}}catch(e){}}
 function put(id,obj,delay=0){
-  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else if(id==='brain')S.brain=obj;else S.items[id]=obj;
+  if(id==='settings')S.settings=obj;else if(id==='retire')S.retire=obj;else if(id==='zakat')S.zakat=obj;else if(id==='brain')S.brain=obj;else if(id==='adjust')S.adjust=obj;else S.items[id]=obj;
   if(mode==='local')return lsSave();
   if(mode!=='db')return;
   clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),delay);
@@ -650,16 +668,16 @@ function drop(id){delete S.items[id];if(mode==='local')return lsSave();if(mode==
 async function flush(id){
   if(busy[id]){busy[id]=2;return}
   busy[id]=1;delete timers[id];
-  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:id==='brain'?S.brain:S.items[id];
+  const obj=id==='settings'?S.settings:id==='retire'?S.retire:id==='zakat'?S.zakat:id==='brain'?S.brain:id==='adjust'?S.adjust:S.items[id];
   try{if(obj)await db.doc(base+'/'+id).set(JSON.parse(JSON.stringify(obj)));else await db.doc(base+'/'+id).delete()}
   catch(e){toast(t('tSaveFail'))}
   const again=busy[id]===2;busy[id]=0;if(again)flush(id);
 }
 function fromSnap(snap){
-  const next={settings:null,retire:null,zakat:null,brain:null,items:{},rates:null};
-  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else next.items[id]=v});
+  const next={settings:null,retire:null,zakat:null,brain:null,adjust:null,items:{},rates:null};
+  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else if(id==='adjust')next.adjust=v;else next.items[id]=v});
   for(const id of new Set([...Object.keys(timers),...Object.keys(busy).filter(k=>busy[k])])){
-    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(id==='brain')next.brain=S.brain;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
+    if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(id==='brain')next.brain=S.brain;else if(id==='adjust')next.adjust=S.adjust;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
   }
   S=next;
   // a language saved on another device wins once, when the plan first loads
@@ -873,7 +891,7 @@ function vPlan(){
   let last='';
   const lim=addMonths(P.from,3),allRows=P.res.rows,shown=showAll?allRows:allRows.filter(r=>r.date<=lim);
   const rows=shown.map(r=>{const d=parse(r.date),mk=t('months')[d.getMonth()]+' '+d.getFullYear();let h='';if(mk!==last){last=mk;h=`<tr class="month"><td colspan="4">${mk}</td></tr>`}
-    const tag=r.sign>0?'':r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:'';
+    const tag=r.userSplit?`<span class="pill inst">${t('adjSplitT')}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.sign>0?'':r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:'';
     return h+`<tr><td>${t('wd')[d.getDay()]} ${short(r.date)}</td><td>${label(r)} ${tag}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num ${r.bal<0?'neg':r.bal<P.buf?'warnc':''}">${money(r.bal)}</td></tr>`}).join('');
   const save=expenses().filter(e=>e.reducible&&active(e)).map(e=>({e,m:cv(e.amount*perMonth(e),icur(e))})).sort((a,b)=>b.m-a.m);
   return `<div class="head"><div><h2>${t('planTitle')}</h2><p>${t('planDesc')}</p></div><button class="btn line" data-act="csv">${t('csvBtn')}</button></div>
@@ -993,19 +1011,68 @@ function monthsData(){
   }
   return out;
 }
+let mSel='';
+const adjMap=()=>((S.adjust&&S.adjust.map)||{});
+function adjText(o){const L=[];if(o.skip)L.push(t('adjSkipT'));if(o.date)L.push(t('adjToT',long(o.date)));if(+o.parts>1)L.push(t('adjSplitN',o.parts,perText(+o.every||1)));if(o.amount!=null)L.push(t('adjAmtT',money(+o.amount)));return L.join(' · ')}
+function monthDetail(m){
+  const mname=t('months')[parse(m.key+'-01').getMonth()]+' '+m.key.slice(0,4);
+  const canAdj=r=>r.adjKey&&!(r.part&&!r.userSplit);
+  const row=r=>{const tag=r.userSplit?`<span class="pill inst">${t('adjSplitT')} ${r.idx}/${r.of}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:'';
+    return `<tr><td style="white-space:nowrap">${short(r.date)}</td><td><b>${esc(itemName(r))}</b> ${tag}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num">${canAdj(r)?`<button class="icon" data-act="adj" data-id="${esc(r.adjKey)}">${t('adj')}</button>`:''}</td></tr>`};
+  const inc=m.rows.filter(r=>r.sign>0),out=m.rows.filter(r=>r.sign<0);
+  const ch=Object.entries(adjMap()).filter(([k])=>k.split('|')[1].slice(0,7)===m.key);
+  const tbl=(L)=>L.length?`<div class="scroll"><table><tbody>${L.map(row).join('')}</tbody></table></div>`:`<p class="mut small">${t('mdNone')}</p>`;
+  const first=m.key+'-01'<today()?today():m.key+'-01';
+  return `<section class="mdet" id="mdet"><div class="head" style="margin-bottom:8px"><div><h3>${t('mdTitle',mname)}</h3><p class="small">${t('mdHint')}</p></div><button class="icon" data-act="mclose">${t('mdClose')}</button></div>
+   <div class="kv" style="margin:8px 0 14px"><div><b class="pos">${money(m.inc)}</b><span>${t('mdIncome')}</span></div><div><b>${money(m.out)}</b><span>${t('mdOut')}</span></div><div><b class="${m.inc-m.out<0?'neg':''}">${money(m.inc-m.out,true)}</b><span>${t('mdNet')}</span></div><div><b class="${m.low<0?'neg':m.low<P.buf?'warnc':''}">${money(m.low)}</b><span>${t('mLow')} · ${short(m.lowDate)}</span></div></div>
+   <div class="grid2"><div><h3 style="margin-bottom:8px">${t('mdIncome')}</h3>${tbl(inc)}<button class="btn line" style="margin-top:10px" data-act="m-add-inc" data-id="${first}">${t('mdAddInc')}</button></div>
+   <div><h3 style="margin-bottom:8px">${t('mdOut')}</h3>${tbl(out)}<button class="btn line" style="margin-top:10px" data-act="m-add-exp" data-id="${first}">${t('mdAddExp')}</button></div></div>
+   ${ch.length?`<h3 style="margin:18px 0 8px">${t('mdChanged')}</h3><div class="scroll"><table><tbody>${ch.map(([k,o])=>`<tr><td><b>${esc(o.n||'')}</b><br><span class="mut small">${short(k.split('|')[1])}</span></td><td class="small">${adjText(o)}</td><td class="num"><button class="icon" data-act="adj" data-id="${esc(k)}">${t('adj')}</button> <button class="icon" data-act="adj-reset" data-id="${esc(k)}">${t('adjReset')}</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  </section>`;
+}
+function findOcc(key){const [id,d]=[key.slice(0,key.lastIndexOf('|')),key.slice(key.lastIndexOf('|')+1)];const it=[...incomes(),...expenses()].find(x=>x.id===id);return it?{it,d,amount:cv(+it.amount||0,icur(it))}:null}
+function openAdj(key,vals){
+  const f=findOcc(key);if(!f)return;const o=adjMap()[key]||{};
+  editor={kind:'adj',id:key,quick:false};
+  const mode=o.skip?'skip':+o.parts>1?'split':o.date?'move':'keep',isInc=f.it.kind==='income';
+  const opt=(v,l,extra='')=>`<label class="opt"><input type="radio" name="adjm" id="j_${v}" value="${v}" ${mode===v?'checked':''}><div><b>${l}</b>${extra}</div></label>`;
+  $('sheet').innerHTML=`<div class="bar2"><h3 style="font-size:22px">${t('adjTitle')}</h3><button class="icon" data-act="close">${t('close')}</button></div>
+  <form id="ef" novalidate><p style="margin:0 0 12px"><b>${esc(f.it.name)}</b><br><span class="mut">${t('adjOrig',long(f.d),money(f.amount))}</span></p>
+  <div class="opts" style="margin-bottom:14px">${opt('keep',t('adjKeep'))}${opt('move',t('adjMove'),`<div class="sub"><input id="j_date" type="date" style="width:auto" min="${today()}" value="${esc(o.date||f.d)}"></div>`)}
+  ${isInc?'':opt('split',t('adjSplit'),`<div class="sub">${t('splitInto')} <input id="j_parts" type="number" min="2" value="${esc(o.parts||3)}"> ${t('instWord')} <input id="j_every" type="number" min="1" value="${esc(o.every||1)}"> ${t('monthsW')}</div>`)}
+  ${opt('skip',t('adjSkip'))}</div>
+  <div class="f"><label for="j_amt">${t('adjAmt',cur())}</label><input id="j_amt" type="number" inputmode="decimal" min="0" value="${o.amount!=null?esc(o.amount):Math.round(f.amount)}"><span class="hint">${t('adjAmtH')}</span></div>
+  <p class="neg small" id="e_err" role="alert"></p>
+  <div class="foot">${adjMap()[key]?`<button type="button" class="btn line" data-act="adj-reset" data-id="${esc(key)}">${t('adjReset')}</button>`:''}<button type="button" class="btn line" data-act="close">${t('cancel')}</button><button type="submit" class="btn">${t('save')}</button></div></form>`;
+  $('ov').hidden=false;
+  if(vals)Object.entries(vals).forEach(([k,v])=>{const e=$(k);if(!e)return;if(e.type==='radio'||e.type==='checkbox')e.checked=v;else e.value=v});
+  syncEditor();
+}
+function saveAdj(){
+  const key=editor.id,f=findOcc(key);if(!f)return closeEditor();
+  const mode=document.querySelector('input[name=adjm]:checked')?.value||'keep',amt=+$('j_amt').value;
+  const o={n:f.it.name};
+  if(mode==='skip')o.skip=true;
+  if(mode==='move'){const d=$('j_date').value;if(!d||d<today()){$('e_err').textContent=t('adjNoPast');return}if(d!==f.d)o.date=d}
+  if(mode==='split'){o.parts=Math.max(2,+$('j_parts').value||2);o.every=Math.max(1,+$('j_every').value||1)}
+  if(mode!=='skip'&&$('j_amt').value!==''&&Math.abs(amt-f.amount)>=.5)o.amount=amt;
+  const map={...adjMap()};if(Object.keys(o).length>1)map[key]=o;else delete map[key];
+  put('adjust',{kind:'adjust',map});closeEditor();toast(t('tSaved'));render();
+}
 function vMonths(){
   if(!P.res.rows.length)return `<div class="head"><div><h2>${t('mTitle')}</h2><p>${t('mEmpty')}</p></div></div>`;
   const M=monthsData(),buf=P.buf,c={good:0,warn:0,bad:0};M.forEach(m=>c[m.st]++);
   const lab={good:t('mOk'),warn:t('mTight'),bad:t('mShort')},pill={good:'fix',warn:'wait',bad:'moved'};
   const mname=k=>{const d=parse(k+'-01');return t('mon')[d.getMonth()]+' '+d.getFullYear()};
-  const strip=M.map(m=>`<button class="mcell ${m.st}" data-act="mjump" data-id="${m.key}" title="${esc(mname(m.key)+' · '+lab[m.st])}"><b>${esc(t('mon')[parse(m.key+'-01').getMonth()])} <bdi>${m.key.slice(2,4)}</bdi></b><span>${lab[m.st]}</span></button>`).join('');
+  const strip=M.map(m=>`<button class="mcell ${m.st} ${m.key===mSel?'sel':''}" data-act="mjump" data-id="${m.key}" title="${esc(mname(m.key)+' · '+lab[m.st])}"><b>${esc(t('mon')[parse(m.key+'-01').getMonth()])} <bdi>${m.key.slice(2,4)}</bdi></b><span>${lab[m.st]}</span></button>`).join('');
   const rows=M.map(m=>{
     const why=m.rows.filter(r=>r.sign<0).sort((a,b)=>b.amount-a.amount).slice(0,2).map(r=>`${label(r)} <bdi>${num(r.amount)}</bdi>`).join(LANG==='ar'?'، ':', ');
     const msg=m.st==='bad'?t('mNeed',money(-m.low),long(m.lowDate)):m.st==='warn'?t('mUnder',money(buf-m.low),long(m.lowDate)):t('mGood');
-    return `<tr id="m-${m.key}"><td><b>${mname(m.key)}</b><br><span class="pill ${pill[m.st]}">${lab[m.st]}</span></td><td class="num">${money(m.start)}</td><td class="num pos"><bdi>${m.inc?"+":""}${num(m.inc)}</bdi></td><td class="num"><bdi>${m.out?"−":""}${num(m.out)}</bdi></td><td class="num ${m.low<0?'neg':m.low<buf?'warnc':''}">${money(m.low)}</td><td class="num">${money(m.end)}</td><td class="small">${msg}${why?`<br><span class="mut">${t('mWhy')}: ${why}</span>`:''}</td></tr>`}).join('');
+    return `<tr id="m-${m.key}"><td><b>${mname(m.key)}</b><br><span class="pill ${pill[m.st]}">${lab[m.st]}</span> <button class="icon" data-act="mjump" data-id="${m.key}">${t('details')}</button></td><td class="num">${money(m.start)}</td><td class="num pos"><bdi>${m.inc?"+":""}${num(m.inc)}</bdi></td><td class="num"><bdi>${m.out?"−":""}${num(m.out)}</bdi></td><td class="num ${m.low<0?'neg':m.low<buf?'warnc':''}">${money(m.low)}</td><td class="num">${money(m.end)}</td><td class="small">${msg}${why?`<br><span class="mut">${t('mWhy')}: ${why}</span>`:''}</td></tr>`}).join('');
   return `<div class="head"><div><h2>${t('mTitle')}</h2><p>${t('mDesc')}</p></div></div>
   <p style="margin:0 0 12px"><b>${t('mSum',c.good,c.warn,c.bad)}</b></p>
   <div class="mstrip">${strip}</div>
+  ${mSel&&M.find(x=>x.key===mSel)?monthDetail(M.find(x=>x.key===mSel)):''}
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hDate')}</th><th class="num">${t('mStart')}</th><th class="num">${t('mIn')}</th><th class="num">${t('mOut')}</th><th class="num">${t('mLow')}</th><th class="num">${t('mEnd')}</th><th>${t('mStatus')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function vAssets(){
@@ -1235,6 +1302,7 @@ function saveDebt(){
 function openEditor(kind,id,quick,vals){
   if(kind==='debt')return openDebt(id,vals);
   if(kind==='asset')return openAsset(id,vals,vals&&vals._n);
+  if(kind==='adj')return openAdj(id,vals);
   const it=id?S.items[id]:null;
   const d=it?{...it}:kind==='income'?{name:'',amount:'',freq:quick?'once':'monthly',start:today(),end:'',note:''}:{name:'',amount:'',cat:filter!=='all'&&filter!=='retire'?filter:'home',freq:'monthly',start:today(),end:'',timing:'fixed',maxDelay:30,split:'no',parts:4,every:1,reducible:false,note:''};
   editor={kind,id:id||null,quick:!!quick};
@@ -1267,6 +1335,7 @@ function openEditor(kind,id,quick,vals){
   setTimeout(()=>{if(!vals)$('e_name')?.focus()},30);
 }
 function syncEditor(){
+  if($('j_amt')){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked));return}
   if($('a_type')){$('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
   if($('e_owed'))return syncDebt();
   const fq=$('e_freq')?.value;if(!fq)return;
@@ -1284,6 +1353,7 @@ function syncEditor(){
 function editorVals(){const o={};if(editor&&editor.kind==='asset')o._n=editor.n||0;$('sheet').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value});return o}
 function closeEditor(){$('ov').hidden=true;editor=null;$('sheet').innerHTML='';snap()}
 function saveEditor(){
+  if(editor.kind==='adj')return saveAdj();
   if(editor.kind==='asset')return saveAsset();
   if(editor.kind==='debt')return saveDebt();
   const name=$('e_name').value.trim(),amt=+$('e_amt').value;
@@ -1330,7 +1400,7 @@ function example(){
 }
 function loadDocs(settings,retire,items,zakat=defZakat()){
   const old=Object.keys(S.items);
-  put('settings',settings);put('retire',retire);put('zakat',zakat);
+  put('adjust',{kind:'adjust',map:{}});put('settings',settings);put('retire',retire);put('zakat',zakat);
   old.filter(id=>!items[id]).forEach(drop);
   Object.entries(items).forEach(([id,o])=>put(id,o));
 }
@@ -1365,7 +1435,12 @@ document.addEventListener('click',e=>{
       const items={};Object.values(d.items).forEach(o=>{if(o&&(o.kind==='income'||o.kind==='expense'||o.kind==='debt'||o.kind==='asset')){const n={...o,id:String(o.id||uid()).replace(/[^\w-]/g,'')||uid()};items[n.id]=n}});
       loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items,{...defZakat(),...(d.zakat||{}),kind:'zakat'});$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
     case 'all':showAll=true;render();break;
-    case 'mjump':{const r=$('m-'+id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--coral)';setTimeout(()=>r.style.outline='',1500)}break}
+    case 'mjump':mSel=id;render();setTimeout(()=>$('mdet')?.scrollIntoView({block:'start',behavior:'smooth'}),30);snap();break;
+    case 'mclose':mSel='';render();snap();break;
+    case 'adj':openEditor('adj',id);break;
+    case 'adj-reset':{const map={...adjMap()};delete map[id];put('adjust',{kind:'adjust',map});if(editor)closeEditor();toast(t('tSaved'));render();break}
+    case 'm-add-inc':openEditor('income',null,false,{e_freq:'once',e_start:id});break;
+    case 'm-add-exp':openEditor('expense',null,false,{e_freq:'once',e_start:id});break;
     case 'go-assets':go('assets');break;
     case 'b-pin':{const m=monthsData().find(x=>x.key===bMonth),a=autoIdeas(m)[+id];if(!a)break;const b=br();put('brain',{...b,ideas:[...(b.ideas||[]),{id:'i'+uid(),month:bMonth,text:a[0],amount:Math.round(a[1]),status:'try'}]});toast(t('bPinned'));render();break}
     case 'b-add':{const tx=$('b_txt').value.trim();if(!tx)break;const b=br();put('brain',{...b,ideas:[...(b.ideas||[]),{id:'i'+uid(),month:bMonth,text:tx,amount:+$('b_amt').value||0,status:'try'}]});$('b_txt').value='';$('b_amt').value='';document.activeElement?.blur();render();break}
@@ -1411,14 +1486,14 @@ $('view').addEventListener('change',e=>{
 
 /* keep view and an open form across page updates */
 const hot=window.claude?.hot;
-function snap(){hot?.snapshot?.(()=>({view:VIEW,bm:bMonth,draft:$('b_in')?.value||'',ed:editor?{...editor,vals:editorVals()}:null}))}
+function snap(){hot?.snapshot?.(()=>({view:VIEW,bm:bMonth,ms:mSel,draft:$('b_in')?.value||'',ed:editor?{...editor,vals:editorVals()}:null}))}
 window.claude?.use?.('sample').then(x=>{chat.ai=x?true:null;rerenderChat()},()=>{chat.ai=null;rerenderChat()});
 function start(d){
   applyLang();
   const h=location.hash.slice(1);
   VIEW=VIEWS.includes(h)?h:(d&&VIEWS.includes(d.view)?d.view:'expenses');
   init();
-  if(d&&d.bm)bMonth=d.bm;if(d&&d.draft)setTimeout(()=>{if($('b_in'))$('b_in').value=d.draft},300);
+  if(d&&d.bm)bMonth=d.bm;if(d&&d.ms)mSel=d.ms;if(d&&d.draft)setTimeout(()=>{if($('b_in'))$('b_in').value=d.draft},300);
   if(d&&d.ed)openEditor(d.ed.kind,d.ed.id,d.ed.quick,d.ed.vals);
   snap();
 }
