@@ -290,6 +290,8 @@ en:{
   addCost:'Add a cost',rmCost:'Remove',fromAsset:n=>`From asset: ${n}`,editAsset:'Edit asset',errAsset:'Give the asset a name.',
   aTypes:{property:'Apartment / property',land:'Land',shop:'Shop / office',car:'Car',deposit:'Bank deposit / certificate',stocks:'Shares / fund',gold:'Gold',business:'Business',other:'Other'},
   aIncDef:{property:'Rent',land:'Rent',shop:'Rent',car:'Rental income',deposit:'Interest',stocks:'Dividends',gold:'Income',business:'Profit',other:'Income'},
+  aZakat:'Count it in zakat',aZakatH:'On by default for gold, deposits and shares. Your home, car and rented property are not zakatable. Their saved income is counted through your cash. Turn it on for land or goods you hold to sell.',
+  aGrams:'Weight (grams)',aGramsH:'With today’s gold price in the Zakat tab, zakat uses the weight. Otherwise it uses the value.',zFromA:'From your Assets tab',zFromAH:'Counted automatically. Don’t enter these again above.',zAPill:'Zakat',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -408,6 +410,8 @@ ar:{
   addCost:'إضافة مصروف',rmCost:'حذف',fromAsset:n=>`من الأصل: ${n}`,editAsset:'تعديل الأصل',errAsset:'اكتب اسم الأصل.',
   aTypes:{property:'شقة / عقار',land:'أرض',shop:'محل / مكتب',car:'عربية',deposit:'شهادة / وديعة بنك',stocks:'أسهم / صندوق',gold:'ذهب',business:'مشروع',other:'أخرى'},
   aIncDef:{property:'إيجار',land:'إيجار',shop:'إيجار',car:'دخل إيجار العربية',deposit:'عائد',stocks:'توزيعات أرباح',gold:'دخل',business:'أرباح',other:'دخل'},
+  aZakat:'يتحسب في الزكاة',aZakatH:'متعلّم تلقائيًا للذهب والشهادات والأسهم. بيتك وعربيتك والعقار المأجّر ملهمش زكاة، ودخلهم اللي بيتحوّش بيتحسب مع فلوسك. علّمه للأرض أو البضاعة اللي ناوي تبيعها.',
+  aGrams:'الوزن (جرام)',aGramsH:'لو كتبت سعر الذهب في تبويب الزكاة، الزكاة بتتحسب بالوزن. غير كده بالقيمة.',zFromA:'من تبويب الأصول',zFromAH:'بيتحسبوا تلقائيًا. ما تكتبهمش تاني فوق.',zAPill:'زكاة',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -469,6 +473,7 @@ function zCalc(z=zk()){
   const gp=+z.goldP||0,sp=+z.silverP||0;
   const gold=(+z.goldG||0)*(+z.goldK||24)/24*gp,jewel=z.inclJewel?(+z.jewelG||0)*(+z.jewelK||24)/24*gp:0,silver=(+z.silverG||0)*sp;
   const parts=[['zCash',+z.cash||0],['zBank',+z.bank||0],['zGoldV',gold],['zJewelV',jewel],['zSilverV',silver],['zStocks',+z.stocks||0],['zTrade',+z.trade||0],['zRecv',+z.recv||0],['zOther',+z.other||0]];
+  assets().filter(aZ).forEach(a=>parts.push(['',assetZ(a,gp),a.name,1]));
   const total=parts.reduce((a,p)=>a+p[1],0);
   let ded=+z.owe||0;
   if(z.ded==='all')ded+=debts().reduce((a,d)=>a+cv(+d.owed||0,icur(d)),0);
@@ -488,6 +493,9 @@ const catLabel=id=>id==='zakat'?t('zakatLbl'):id==='retire'?t('retSaving'):catNa
 const catColor=id=>id==='zakat'?'#0b8fa8':id==='retire'?'#1f9d73':PAL[Math.max(0,cats().findIndex(c=>c.id===id))%PAL.length];
 const assets=()=>Object.values(S.items).filter(i=>i.kind==='asset');
 const ACAT={property:'home',land:'home',shop:'home',car:'car'};
+const ZDEF={gold:1,deposit:1,stocks:1};
+const aZ=a=>a.zakat??!!ZDEF[a.type];
+function assetZ(a,gp){if(!aZ(a))return 0;if(a.type==='gold'&&+a.grams>0&&gp>0)return (+a.grams)*(+a.karat||24)/24*gp;return cv(+a.value||0,icur(a))}
 function assetIncome(a){return a.hasInc&&+a.incAmt>0?[{kind:'income',id:a.id+'~inc',asset:a.id,name:a.incName||t('aIncDef')[a.type]||'Income',amount:+a.incAmt,cur:a.cur,freq:a.incFreq||'monthly',start:a.incStart||today(),end:'',note:''}]:[]}
 function assetCosts(a){return (a.costs||[]).filter(c=>+c.amount>0).map((c,i)=>({kind:'expense',id:a.id+'~c'+i,asset:a.id,name:c.name||t('aCostName'),amount:+c.amount,cur:a.cur,cat:c.cat||ACAT[a.type]||'other',freq:c.freq||'monthly',start:c.start||today(),end:'',timing:+c.wait>0?'delay':'fixed',maxDelay:+c.wait||0,split:'no',parts:2,every:1,reducible:false,note:''}))}
 const incomes=()=>[...Object.values(S.items).filter(i=>i.kind==='income'),...assets().flatMap(assetIncome)];
@@ -759,7 +767,7 @@ function renderView(){
   v.innerHTML=({months:vMonths,expenses:vExpenses,income:vIncome,assets:vAssets,debts:vDebts,zakat:vZakat,plan:vPlan,retirement:vRetire,setup:vSetup}[VIEW])();
   if(VIEW==='retirement'||VIEW==='zakat')partial();
 }
-function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres'))$('zres').innerHTML=zResults()}
+function partial(){if(VIEW==='retirement'&&$('rres')){$('rres').innerHTML=retResults();drawRet()}if(VIEW==='zakat'&&$('zres')){$('zres').innerHTML=zResults();$('zfa').innerHTML=zFromAssets()}}
 
 const freqText=it=>t('freq')[it.freq]||'';
 const perText=e=>e===1?t('monthlyW'):t('everyM',e);
@@ -958,7 +966,7 @@ function vAssets(){
   const pm=x=>x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x));
   const rowsD=L.map(a=>{const inc=assetIncome(a).reduce((s,x)=>s+pm(x),0),cost=assetCosts(a).reduce((s,x)=>s+pm(x),0),val=cv(+a.value||0,icur(a)),y=val>0?(inc-cost)*12/val*100:null;return {a,inc,cost,val,y}});
   const T=k=>rowsD.reduce((s,r)=>s+r[k],0);
-  const rows=rowsD.map(({a,inc,cost,val,y})=>`<tr><td><b>${esc(a.name)}</b>${a.note?`<br><span class="mut small">${esc(a.note)}</span>`:''}</td><td>${esc(t('aTypes')[a.type]||a.type)}</td><td class="num">${moneyC(+a.value||0,icur(a))}</td><td class="num pos">${inc?money(inc):'—'}</td><td class="num">${cost?money(cost):'—'}</td><td class="num ${inc-cost<0?'neg':''}">${money(inc-cost,true)}</td><td class="num">${y==null?'—':`<bdi>${y.toFixed(1)}%</bdi>`}</td>${rowBtns(a.id)}</tr>`).join('');
+  const rows=rowsD.map(({a,inc,cost,val,y})=>`<tr><td><b>${esc(a.name)}</b>${aZ(a)?` <span class="pill fix">${t('zAPill')}</span>`:''}${a.note?`<br><span class="mut small">${esc(a.note)}</span>`:''}</td><td>${esc(t('aTypes')[a.type]||a.type)}</td><td class="num">${moneyC(+a.value||0,icur(a))}</td><td class="num pos">${inc?money(inc):'—'}</td><td class="num">${cost?money(cost):'—'}</td><td class="num ${inc-cost<0?'neg':''}">${money(inc-cost,true)}</td><td class="num">${y==null?'—':`<bdi>${y.toFixed(1)}%</bdi>`}</td>${rowBtns(a.id)}</tr>`).join('');
   return `<div class="head"><div><h2>${t('aTitle')}</h2><p>${t('aDesc')}</p></div><button class="btn" data-act="add-asset">${t('addAsset')}</button></div>
   ${L.length?`<div class="kv"><div><b>${money(T('val'))}</b><span>${t('aValue')}</span></div><div><b class="pos">${money(T('inc'))}</b><span>${t('aIncM')}</span></div><div><b>${money(T('cost'))}</b><span>${t('aCostM')}</span></div><div><b class="${T('inc')-T('cost')<0?'neg':''}">${money(T('inc')-T('cost'),true)}</b><span>${t('aNetM')}</span></div></div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hAsset')}</th><th>${t('hType')}</th><th class="num">${t('hValue')}</th><th class="num">${t('hIncM')}</th><th class="num">${t('hCostM')}</th><th class="num">${t('hNet')}</th><th class="num">${t('hYield')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t('aEmpty')}</p>`}`;
@@ -980,6 +988,8 @@ function openAsset(id,vals,n){
   <div class="row"><div class="f"><label for="a_type">${t('aType')}</label><select id="a_type">${Object.keys(TX.en.aTypes).map(k=>`<option value="${k}" ${a.type===k?'selected':''}>${t('aTypes')[k]}</option>`).join('')}</select></div>
   <div class="f"><label for="a_value">${t('aVal')}</label><input id="a_value" type="number" inputmode="decimal" min="0" value="${esc(a.value)}"></div>
   <div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',a.cur)}</div></div>
+  <div class="row" id="a_goldw"><div class="f"><label for="a_grams">${t('aGrams')}</label><input id="a_grams" type="number" inputmode="decimal" min="0" step="any" value="${esc(a.grams||'')}"><span class="hint">${t('aGramsH')}</span></div><div class="f"><label for="a_karat">${t('zKarat')}</label><select id="a_karat">${[24,22,21,18].map(k=>`<option value="${k}" ${(+a.karat||21)===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
+  <label class="chk"><input type="checkbox" id="a_zakat" ${aZ(a)?'checked':''}> ${t('aZakat')}</label><p class="hint" style="margin:-6px 0 14px">${t('aZakatH')}</p>
   <div class="f"><label for="a_hasInc">${t('aHasInc')}</label><select id="a_hasInc"><option value="no">${t('aIncNo')}</option><option value="yes" ${a.hasInc?'selected':''}>${t('aIncYes')}</option></select></div>
   <div id="a_incw"><div class="row"><div class="f"><label for="a_incName">${t('aIncName')}</label><input id="a_incName" value="${esc(a.incName)}" placeholder="${esc(t('aIncDef')[a.type]||'')}"></div><div class="f"><label for="a_incAmt">${t('aIncAmt')}</label><input id="a_incAmt" type="number" inputmode="decimal" min="0" value="${esc(a.incAmt)}"></div></div>
   <div class="row"><div class="f"><label for="a_incFreq">${t('repeats')}</label><select id="a_incFreq">${fq(a.incFreq)}</select></div><div class="f"><label for="a_incStart">${t('firstDate')}</label><input id="a_incStart" type="date" value="${esc(a.incStart||today())}"></div></div></div>
@@ -996,7 +1006,7 @@ function saveAsset(){
   const name=$('a_name').value.trim();if(!name){$('e_err').textContent=t('errAsset');return}
   const costs=[];for(let i=0;i<(editor.n||0);i++){const amt=+$('c_amt_'+i).value;if(amt>0)costs.push({name:$('c_name_'+i).value.trim(),amount:amt,freq:$('c_freq_'+i).value,cat:$('c_cat_'+i).value,start:$('c_start_'+i).value||today(),wait:Math.max(0,+$('c_wait_'+i).value||0)})}
   const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'asset',id:editor.id||'a'+uid(),name,type:$('a_type').value,value:+$('a_value').value||0,cur:$('e_cur').value,
-    hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
+    zakat:$('a_zakat').checked,grams:+$('a_grams').value||0,karat:+$('a_karat').value,hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
 }
 function vDebts(){
@@ -1018,6 +1028,7 @@ function vZakat(){
     <div class="row">${n('z_silverG',t('zSilver'),z.silverG)}${n('z_trade',t('zTrade'),z.trade)}</div>
     ${n('z_stocks',t('zStocks'),z.stocks,t('zStocksH'))}
     <div class="row">${n('z_recv',t('zRecv'),z.recv)}${n('z_other',t('zOther'),z.other)}</div>
+    <div id="zfa">${zFromAssets()}</div>
     <h3 style="margin:22px 0 12px">${t('zPrices')}</h3>
     <div class="row">${n('z_goldP',t('zGoldP',c),z.goldP)}${n('z_silverP',t('zSilverP',c),z.silverP)}</div><p class="hint" style="margin:-6px 0 0">${t('zPriceH')}</p>
     <h3 style="margin:22px 0 12px">${t('zDed')}</h3>
@@ -1028,12 +1039,13 @@ function vZakat(){
     <label class="chk"><input type="checkbox" id="z_addToPlan" ${z.addToPlan?'checked':''}> ${t('zAdd')}</label>
   </div><div id="zres"></div></div>`;
 }
+const zFromAssets=()=>{const z=zk();return assets().some(aZ)?`<div class="note info" style="margin:6px 0 4px"><b>${t('zFromA')}</b><p>${assets().filter(aZ).map(a=>`${esc(a.name)}: ${money(assetZ(a,+z.goldP||0))}`).join('<br>')}</p><p class="small mut">${t('zFromAH')} <button class="icon" data-act="go-assets">${t('tab_assets')}</button></p></div>`:''};
 const hijri=s=>{try{return new Intl.DateTimeFormat((LANG==='ar'?'ar':'en')+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(parse(s))}catch(e){return ''}};
 function zResults(){
   const z=zk(),r=zCalc(z);
   if(r.nisab==null)return `<p class="empty">${z.nisab==='silver'?t('zNeedSilver'):t('zNeedGold')}</p>`;
   const mx=Math.max(1,...r.parts.map(p=>p[1]));
-  const bars=r.parts.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar" style="cursor:default"><span>${t(k)}</span><span class="t"><div style="width:${v/mx*100}%;background:var(--acc)"></div></span><span class="num small">${money(v)}</span></div>`).join('');
+  const bars=r.parts.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v,nm])=>`<div class="bar" style="cursor:default"><span>${k?t(k):esc(nm)}</span><span class="t"><div style="width:${v/mx*100}%;background:var(--acc)"></div></span><span class="num small">${money(v)}</span></div>`).join('');
   const when=r.next?t('zOn',long(r.next),hijri(r.next)):t('zSetHawl');
   return `<span class="mut small">${r.due?t('zDue'):t('zNotDue')}</span>
   <div class="big">${money(r.zakat)}</div>
@@ -1123,7 +1135,7 @@ function openEditor(kind,id,quick,vals){
   setTimeout(()=>{if(!vals)$('e_name')?.focus()},30);
 }
 function syncEditor(){
-  if($('a_type')){$('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';return}
+  if($('a_type')){$('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
   if($('e_owed'))return syncDebt();
   const fq=$('e_freq')?.value;if(!fq)return;
   $('e_endw').style.display=fq==='once'?'none':'';$('e_startl').textContent=fq==='once'?t('date'):t('firstDate');
@@ -1222,6 +1234,7 @@ document.addEventListener('click',e=>{
       loadDocs({...defSettings(),...(d.settings||{}),kind:'settings',lang:LANG},{...defRetire(),...(d.retire||{}),kind:'retire'},items,{...defZakat(),...(d.zakat||{}),kind:'zakat'});$('s_imp').value='';toast(t('tRestored'));render()}catch(err){toast(t('tBadBackup'))}break}
     case 'all':showAll=true;render();break;
     case 'mjump':{const r=$('m-'+id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--coral)';setTimeout(()=>r.style.outline='',1500)}break}
+    case 'go-assets':go('assets');break;
     case 'zbal':put('zakat',{...zk(),bank:+st().balance||0});render();break;
     case 'fxauto':{const fxm={...(st().fx||{})};delete fxm[id];put('settings',{...st(),fx:fxm});render();break}
     case 'csv':download('cash-flow-plan-'+today()+'.csv',csv());break;
@@ -1229,7 +1242,7 @@ document.addEventListener('click',e=>{
 });
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEditor()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor)closeEditor()});
-$('sheet').addEventListener('input',()=>{syncEditor();snap()});
+$('sheet').addEventListener('input',e=>{if(e.target.id==='a_zakat'&&editor)editor.zTouched=1;syncEditor();snap()});
 $('sheet').addEventListener('change',syncEditor);
 $('sheet').addEventListener('submit',e=>{e.preventDefault();saveEditor()});
 
