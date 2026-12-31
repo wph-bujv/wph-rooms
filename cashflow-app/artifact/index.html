@@ -365,6 +365,8 @@ en:{
   kSched:'Next statements',hStmt:'Statement',hNew:'New charges',hInt:'Interest',hStBal:'Statement balance',hDuePay:'You pay',hCarry:'Carried over',kComing:'Charges coming on this card',kNoCh:'No payments are set to this card.',
   kMinWarn:(i,y)=>`Paying the minimum costs about ${i} in interest over the next year. Paying in full costs nothing.`,kTotOwe:'Owed on all cards',kTotPay:'Card payments next 30 days',
   srcLbl:'Paid with',srcCash:'Cash / bank',srcH:'If you pick a card, this expense is added to the card and paid with its statement.',cardPayN:n=>`${n} card payment`,onCard:n=>`On ${n}`,cardChM:(m)=>`Charged to cards this month: ${m}. Not counted here; it is paid with each card's statement.`,cardPayPill:'Card statement',
+  hHold:'Shares you own',hHoldH:'One row per stock. The current price updates automatically from the market; type a price only if you want to set it yourself.',hSym:'Symbol',hSymH:'Market code, e.g. 2222.SR (Saudi), QNBK.QA (Qatar), COMI.CA (Egypt), AAPL (US).',hSh:'Number of shares',hBuy:'Buy price per share',hPx:'Current price (optional)',hPxH:'Leave empty to use the market price.',addHold:'Add a stock',rmHold:'Remove',
+  hNow:'now',hBought:'bought',hNoPx:'no market price yet, using buy price',hPxAt:d=>`Market prices updated ${d}.`,hPxNone:'Market prices have not arrived yet. The buy price is used until they do.',hGain:'Gain / loss',hCost:'Cost',hValNow:'Value now',hValAuto:'The value is worked out from your shares.',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -537,6 +539,8 @@ ar:{
   kSched:'الكشوف الجاية',hStmt:'الكشف',hNew:'مشتريات جديدة',hInt:'الفايدة',hStBal:'رصيد الكشف',hDuePay:'هتدفع',hCarry:'المتبقي',kComing:'المدفوعات الجاية على الكارت ده',kNoCh:'مفيش مدفوعات متحددة على الكارت ده.',
   kMinWarn:(i,y)=>`سداد الحد الأدنى هيكلّفك حوالي ${i} فوايد في السنة الجاية. السداد بالكامل مش بيكلّفك حاجة.`,kTotOwe:'المديونية على كل الكروت',kTotPay:'سداد الكروت في 30 يوم الجايين',
   srcLbl:'بتتدفع بـ',srcCash:'كاش / بنك',srcH:'لو اخترت كارت، المصروف ده بيتضاف على الكارت ويتدفع مع الكشف بتاعه.',cardPayN:n=>`سداد كارت ${n}`,onCard:n=>`على ${n}`,cardChM:(m)=>`اتدفع بالكروت الشهر ده: ${m}. مش محسوب هنا؛ بيتدفع مع كشف كل كارت.`,cardPayPill:'كشف كارت',
+  hHold:'الأسهم اللي معاك',hHoldH:'سطر لكل سهم. السعر الحالي بيتحدّث لوحده من البورصة؛ اكتب سعر بس لو عايز تحدده بنفسك.',hSym:'رمز السهم',hSymH:'رمز البورصة، مثلاً 2222.SR (السعودية)، QNBK.QA (قطر)، COMI.CA (مصر)، AAPL (أمريكا).',hSh:'عدد الأسهم',hBuy:'سعر الشراء للسهم',hPx:'السعر الحالي (اختياري)',hPxH:'سيبه فاضي عشان يستخدم سعر البورصة.',addHold:'إضافة سهم',rmHold:'حذف',
+  hNow:'دلوقتي',hBought:'اشتريته بـ',hNoPx:'لسه مفيش سعر من البورصة، بنستخدم سعر الشراء',hPxAt:d=>`أسعار البورصة اتحدّثت ${d}.`,hPxNone:'أسعار البورصة لسه موصلتش. بنستخدم سعر الشراء لحد ما توصل.',hGain:'المكسب / الخسارة',hCost:'التكلفة',hValNow:'القيمة دلوقتي',hValAuto:'القيمة بتتحسب من الأسهم.',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -587,7 +591,7 @@ const DEFAULT_CATS=['car','home','util','edu','health','food','trans','family','
 const PAL=['#00463c','#ff6f59','#2a7de1','#e0a100','#7b5cd6','#1f9d73','#d4477a','#5b6b73','#0b8fa8','#a86b2d','#4e8a2f','#8a8f98','#c2185b','#00897b','#6d4c41'];
 const defSettings=()=>({kind:'settings',currency:'EGP',balance:0,buffer:0,horizon:12,lang:LANG,cats:DEFAULT_CATS.map(c=>({...c}))});
 const defRetire=()=>({kind:'retire',age:35,retireAge:60,lifeAge:85,saved:0,monthly:0,ret:8,infl:6,want:0,addToPlan:false});
-let S={settings:null,retire:null,zakat:null,brain:null,adjust:null,five:null,items:{},rates:null};
+let S={settings:null,retire:null,zakat:null,brain:null,adjust:null,five:null,items:{},rates:null,prices:null};
 const st=()=>S.settings||defSettings();
 const rt=()=>S.retire||defRetire();
 const defZakat=()=>({kind:'zakat',cash:0,bank:0,goldG:0,goldK:21,jewelG:0,jewelK:21,inclJewel:true,silverG:0,stocks:0,trade:0,recv:0,other:0,goldP:0,silverP:0,ded:'year',owe:0,nisab:'gold',hawl:'',year:'hijri',addToPlan:false});
@@ -627,10 +631,14 @@ const catColor=id=>id==='zakat'?'#0b8fa8':id==='retire'?'#1f9d73':PAL[Math.max(0
 const assets=()=>Object.values(S.items).filter(i=>i.kind==='asset');
 const ACAT={property:'home',land:'home',shop:'home',car:'car'};
 const ZDEF={gold:1,deposit:1,stocks:1};
+const holds=a=>a.type==='stocks'&&Array.isArray(a.holds)?a.holds.filter(h=>h.sym&&+h.sh>0):[];
+function mktPx(sym,acur){const q=S.prices&&S.prices.q&&S.prices.q[String(sym).toUpperCase()];if(!q||!(+q.p>0))return null;const a=fx(q.c||acur),b=fx(acur);return a&&b?+q.p*a/b:null}
+function holdPx(h,acur){if(+h.px>0)return {p:+h.px,src:'manual'};const m=mktPx(h.sym,acur);if(m)return {p:m,src:'mkt'};return {p:+h.buy||0,src:'buy'}}
+function aValue(a){const H=holds(a);if(!H.length)return +a.value||0;return H.reduce((s,h)=>s+(+h.sh)*holdPx(h,icur(a)).p,0)}
 const aRet=a=>a.retire||(a.hasInc&&+a.incAmt>0?'income':['deposit','stocks','gold'].includes(a.type)?'capital':'none');
-function assetRetire(){let inc=0,cap=0;assets().forEach(a=>{const r=aRet(a);if(r==='income'){inc+=assetIncome(a).reduce((s,x)=>s+(x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x))),0)-assetCosts(a).reduce((s,x)=>s+(x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x))),0)}else if(r==='capital')cap+=cv(+a.value||0,icur(a))});return {inc:Math.max(0,inc),cap}}
+function assetRetire(){let inc=0,cap=0;assets().forEach(a=>{const r=aRet(a);if(r==='income'){inc+=assetIncome(a).reduce((s,x)=>s+(x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x))),0)-assetCosts(a).reduce((s,x)=>s+(x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x))),0)}else if(r==='capital')cap+=cv(aValue(a),icur(a))});return {inc:Math.max(0,inc),cap}}
 const aZ=a=>a.zakat??!!ZDEF[a.type];
-function assetZ(a,gp){if(!aZ(a))return 0;if(a.type==='gold'&&+a.grams>0&&gp>0)return (+a.grams)*(+a.karat||24)/24*gp;return cv(+a.value||0,icur(a))}
+function assetZ(a,gp){if(!aZ(a))return 0;if(a.type==='gold'&&+a.grams>0&&gp>0)return (+a.grams)*(+a.karat||24)/24*gp;return cv(aValue(a),icur(a))}
 function assetIncome(a){return a.hasInc&&+a.incAmt>0?[{kind:'income',id:a.id+'~inc',asset:a.id,name:a.incName||t('aIncDef')[a.type]||'Income',amount:+a.incAmt,cur:a.cur,freq:a.incFreq||'monthly',start:a.incStart||today(),end:'',note:''}]:[]}
 function assetCosts(a){return (a.costs||[]).filter(c=>+c.amount>0).map((c,i)=>({kind:'expense',id:a.id+'~c'+i,asset:a.id,name:c.name||t('aCostName'),amount:+c.amount,cur:a.cur,cat:c.cat||ACAT[a.type]||'other',freq:c.freq||'monthly',start:c.start||today(),end:'',timing:+c.wait>0?'delay':'fixed',maxDelay:+c.wait||0,split:'no',parts:2,every:1,reducible:false,note:''}))}
 const incomes=()=>[...Object.values(S.items).filter(i=>i.kind==='income'),...assets().flatMap(assetIncome)];
@@ -807,8 +815,8 @@ async function flush(id){
   const again=busy[id]===2;busy[id]=0;if(again)flush(id);
 }
 function fromSnap(snap){
-  const next={settings:null,retire:null,zakat:null,brain:null,adjust:null,five:null,items:{},rates:null};
-  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else if(id==='adjust')next.adjust=v;else if(id==='five')next.five=v;else next.items[id]=v});
+  const next={settings:null,retire:null,zakat:null,brain:null,adjust:null,five:null,items:{},rates:null,prices:null};
+  snap.docs.forEach(d=>{const v={...d.data()};const id=d.id;if(id==='settings')next.settings=v;else if(id==='retire')next.retire=v;else if(id==='rates')next.rates=v;else if(id==='prices')next.prices=v;else if(id==='zakat')next.zakat=v;else if(id==='brain')next.brain=v;else if(id==='adjust')next.adjust=v;else if(id==='five')next.five=v;else next.items[id]=v});
   for(const id of new Set([...Object.keys(timers),...Object.keys(busy).filter(k=>busy[k])])){
     if(id==='settings')next.settings=S.settings;else if(id==='retire')next.retire=S.retire;else if(id==='zakat')next.zakat=S.zakat;else if(id==='brain')next.brain=S.brain;else if(id==='adjust')next.adjust=S.adjust;else if(id==='five')next.five=S.five;else if(S.items[id])next.items[id]=S.items[id];else delete next.items[id];
   }
@@ -1227,6 +1235,11 @@ function vMonths(){
   ${mSel&&M.find(x=>x.key===mSel)?monthDetail(M.find(x=>x.key===mSel)):''}
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hDate')}</th><th class="num">${t('mStart')}</th><th class="num">${t('mIn')}</th><th class="num">${t('mOut')}</th><th class="num">${t('mLow')}</th><th class="num">${t('mEnd')}</th><th>${t('mStatus')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
+const pnum=v=>(+v||0).toLocaleString('en',{maximumFractionDigits:2});
+function holdLines(a){const H=holds(a);if(!H.length)return '';const c=icur(a);let cost=0,val=0;
+  const L=H.map(h=>{const px=holdPx(h,c),v=(+h.sh)*px.p,co=(+h.sh)*(+h.buy||0);cost+=co;val+=v;const g=co>0?(v-co)/co*100:null;
+    return `<br><span class="small"><b>${esc(h.sym)}</b> · ${pnum(+h.sh)} × <bdi>${pnum(px.p)} ${esc(c)}</bdi> ${px.src==='buy'?`<span class="mut">(${t('hNoPx')})</span>`:''} <span class="mut">· ${t('hBought')} ${pnum(+h.buy||0)}</span> ${g!=null?`<b class="${g<0?'neg':'pos'}"><bdi>${g>=0?'+':'−'}${Math.abs(g).toFixed(1)}%</bdi></b>`:''}</span>`}).join('');
+  const g=val-cost;return L+(cost>0?`<br><span class="small">${t('hGain')}: <b class="${g<0?'neg':'pos'}">${moneyC(g,c).replace('<bdi>','<bdi>'+(g>0?'+':''))}</b></span>`:'')}
 function payStatus(a){if(a.own!=='paying')return ` <span class="pill fix">${t('aPaidPill')}</span>`;const ow=assetOwedAt(a,today()),it=assetPay(a)[0],pr=cv(+a.price||0,icur(a));
   const lk=linkedPays(a).length,last=lk?linkPayoff(a):it?newEndAsset(it):'';const pct=pr>0?Math.round(Math.min(100,Math.max(0,(pr-ow)/pr*100))):null;
   return ` <span class="pill moved">${t('aPayingPill')}</span><br><span class="small">${last?t('aOwedLeft',money(ow),long(last)):money(ow)}${lk?`<br><span class="mut small">${linkedPays(a).map(x=>esc(x.name)).join('، ')}</span>`:''}</span>${pct!=null?`<div class="prog" style="height:6px;margin:4px 0 0;max-width:220px" title="${t('aPaidPct',pct)}"><div style="width:${pct}%"></div></div><span class="mut small">${t('aPaidPct',pct)}</span>`:''}`}
@@ -1234,17 +1247,22 @@ const newEndAsset=it=>{const L=occAdj(it,it.start,'2200-01-01');return L.length?
 function vAssets(){
   const L=assets();
   const pm=x=>x.freq==='once'?0:cv(x.amount*perMonth(x),icur(x));
-  const rowsD=L.map(a=>{const inc=assetIncome(a).reduce((s,x)=>s+pm(x),0),cost=assetCosts(a).reduce((s,x)=>s+pm(x),0),val=cv(+a.value||0,icur(a)),y=val>0?(inc-cost)*12/val*100:null;return {a,inc,cost,val,y}});
+  const rowsD=L.map(a=>{const inc=assetIncome(a).reduce((s,x)=>s+pm(x),0),cost=assetCosts(a).reduce((s,x)=>s+pm(x),0),val=cv(aValue(a),icur(a)),y=val>0?(inc-cost)*12/val*100:null;return {a,inc,cost,val,y}});
   const T=k=>rowsD.reduce((s,r)=>s+r[k],0);
-  const rows=rowsD.map(({a,inc,cost,val,y})=>`<tr><td><b>${esc(a.name)}</b>${aZ(a)?` <span class="pill fix">${t('zAPill')}</span>`:''}${payStatus(a)}${a.note?`<br><span class="mut small">${esc(a.note)}</span>`:''}</td><td>${esc(t('aTypes')[a.type]||a.type)}</td><td class="num">${moneyC(+a.value||0,icur(a))}</td><td class="num pos">${inc?money(inc):'—'}</td><td class="num">${cost?money(cost):'—'}</td><td class="num ${inc-cost<0?'neg':''}">${money(inc-cost,true)}</td><td class="num">${y==null?'—':`<bdi>${y.toFixed(1)}%</bdi>`}</td>${rowBtns(a.id)}</tr>`).join('');
-  return `<div class="head"><div><h2>${t('aTitle')}</h2><p>${t('aDesc')}</p></div><button class="btn" data-act="add-asset">${t('addAsset')}</button></div>
+  const rows=rowsD.map(({a,inc,cost,val,y})=>`<tr><td><b>${esc(a.name)}</b>${aZ(a)?` <span class="pill fix">${t('zAPill')}</span>`:''}${payStatus(a)}${holdLines(a)}${a.note?`<br><span class="mut small">${esc(a.note)}</span>`:''}</td><td>${esc(t('aTypes')[a.type]||a.type)}</td><td class="num">${moneyC(aValue(a),icur(a))}</td><td class="num pos">${inc?money(inc):'—'}</td><td class="num">${cost?money(cost):'—'}</td><td class="num ${inc-cost<0?'neg':''}">${money(inc-cost,true)}</td><td class="num">${y==null?'—':`<bdi>${y.toFixed(1)}%</bdi>`}</td>${rowBtns(a.id)}</tr>`).join('');
+  const pxNote=L.some(a=>holds(a).length)?`<p class="hint" style="margin:-6px 0 12px">${S.prices&&S.prices.date?t('hPxAt',long(S.prices.date)):t('hPxNone')}</p>`:'';
+  return `<div class="head"><div><h2>${t('aTitle')}</h2><p>${t('aDesc')}</p></div><button class="btn" data-act="add-asset">${t('addAsset')}</button></div>${pxNote}
   ${L.length?`<div class="kv"><div><b>${money(T('val'))}</b><span>${t('aValue')}</span></div><div><b class="pos">${money(T('inc'))}</b><span>${t('aIncM')}</span></div><div><b>${money(T('cost'))}</b><span>${t('aCostM')}</span></div><div><b class="${T('inc')-T('cost')<0?'neg':''}">${money(T('inc')-T('cost'),true)}</b><span>${t('aNetM')}</span></div>${assetsOwed()>0?`<div><b class="neg">${money(assetsOwed())}</b><span>${t('aOwedT')}</span></div><div><b>${money(T('val')-assetsOwed())}</b><span>${t('aEquity')}</span></div>`:''}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hAsset')}</th><th>${t('hType')}</th><th class="num">${t('hValue')}</th><th class="num">${t('hIncM')}</th><th class="num">${t('hCostM')}</th><th class="num">${t('hNet')}</th><th class="num">${t('hYield')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">${t('aEmpty')}</p>`}`;
 }
 function openAsset(id,vals,n){
   const a=id&&S.items[id]?{...S.items[id]}:{name:'',type:'property',value:'',cur:baseC(),hasInc:false,incName:'',incAmt:'',incFreq:'monthly',incStart:today(),costs:[],note:''};
   if(n==null)n=(a.costs||[]).length;
-  editor={kind:'asset',id:id||null,quick:false,n};
+  let hn=vals&&vals._hn!=null?vals._hn:(a.holds||[]).length;if(hn==null)hn=0;
+  editor={kind:'asset',id:id||null,quick:false,n,hn};
+  let hrows='';for(let i=0;i<hn;i++){const h=(a.holds||[])[i]||{sym:'',sh:'',buy:'',px:''};
+    hrows+=`<div class="opt" style="display:block;cursor:default;margin-bottom:8px"><div class="row"><div class="f"><label for="h_sym_${i}">${t('hSym')}</label><input id="h_sym_${i}" value="${esc(h.sym)}" placeholder="2222.SR" style="text-transform:uppercase"></div><div class="f"><label for="h_sh_${i}">${t('hSh')}</label><input id="h_sh_${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(h.sh)}"></div><div class="f"><label for="h_buy_${i}">${t('hBuy')}</label><input id="h_buy_${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(h.buy)}"></div><div class="f"><label for="h_px_${i}">${t('hPx')}</label><input id="h_px_${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(h.px||'')}" placeholder="${(()=>{const m=h.sym?mktPx(h.sym,a.cur||baseC()):null;return m?num(m):''})()}"></div></div>
+    <p class="hint" style="margin:-4px 0 6px">${i===0?t('hSymH')+' ':''}${t('hPxH')}</p><button type="button" class="icon" data-act="rm-hold" data-id="${i}">${t('rmHold')}</button></div>`}
   const fq=v=>Object.keys(FREQ).map(k=>`<option value="${k}" ${v===k?'selected':''}>${t('freq')[k]}</option>`).join('');
   const cs=v=>cats().map(c=>`<option value="${esc(c.id)}" ${v===c.id?'selected':''}>${esc(catName(c))}</option>`).join('');
   let costs='';
@@ -1259,6 +1277,7 @@ function openAsset(id,vals,n){
   <div class="f"><label for="a_value">${t('aVal')}</label><input id="a_value" type="number" inputmode="decimal" min="0" value="${esc(a.value)}"></div>
   <div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',a.cur)}</div></div>
   <div class="row" id="a_goldw"><div class="f"><label for="a_grams">${t('aGrams')}</label><input id="a_grams" type="number" inputmode="decimal" min="0" step="any" value="${esc(a.grams||'')}"><span class="hint">${t('aGramsH')}</span></div><div class="f"><label for="a_karat">${t('zKarat')}</label><select id="a_karat">${[24,22,21,18].map(k=>`<option value="${k}" ${(+a.karat||21)===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
+  <div id="a_holdw" style="margin-bottom:14px"><h3 style="margin:4px 0 4px">${t('hHold')}</h3><p class="hint" style="margin:0 0 10px">${t('hHoldH')}</p>${hrows}<button type="button" class="btn line" data-act="add-hold">${t('addHold')}</button><p class="hint" id="a_holdv"></p></div>
   <div class="f"><label for="a_own">${t('aOwn')}</label><select id="a_own"><option value="paid">${t('aOwnPaid')}</option><option value="paying" ${a.own==='paying'?'selected':''}>${t('aOwnPaying')}</option></select></div>
   <div id="a_payw" class="opt" style="display:block;cursor:default;margin-bottom:14px"><div class="row"><div class="f"><label for="a_owed">${id&&linkedPays(a).length?t('aOwedNow'):t('aRem')}</label><input id="a_owed" type="number" inputmode="decimal" min="0" value="${esc(a.owed||'')}"><span class="hint">${t('aRemH')}</span></div><div class="f"><label for="a_price">${t('aPrice')}</label><input id="a_price" type="number" inputmode="decimal" min="0" value="${esc(a.price||'')}"><span class="hint">${t('aPriceH')}</span></div></div>
    ${id&&linkedPays(a).length?`<div class="note info" style="margin:0 0 12px"><b>${t('aLinked')}</b><p style="margin:4px 0">${linkedPays(a).map(x=>`${esc(x.name)} · ${moneyC(+x.amount,icur(x))} ${esc(t('freq')[x.freq]||'')}`).join('<br>')}</p><p class="small mut" style="margin:0">${t('aLinkedH')}</p></div>`:''}
@@ -1275,13 +1294,14 @@ function openAsset(id,vals,n){
   <p class="neg small" id="e_err" role="alert"></p>
   <div class="foot"><button type="button" class="btn line" data-act="close">${t('cancel')}</button><button type="submit" class="btn">${t('save')}</button></div></form>`;
   $('ov').hidden=false;
-  if(vals)Object.entries(vals).forEach(([k,v])=>{if(k==='_n')return;const e=$(k);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});
+  if(vals)Object.entries(vals).forEach(([k,v])=>{if(k==='_n'||k==='_hn')return;const e=$(k);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});
   syncEditor();setTimeout(()=>{if(!vals)$('a_name')?.focus()},30);
 }
 function saveAsset(){
   const name=$('a_name').value.trim();if(!name){$('e_err').textContent=t('errAsset');return}
   const costs=[];for(let i=0;i<(editor.n||0);i++){const amt=+$('c_amt_'+i).value;if(amt>0)costs.push({name:$('c_name_'+i).value.trim(),amount:amt,freq:$('c_freq_'+i).value,cat:$('c_cat_'+i).value,start:$('c_start_'+i).value||today(),wait:Math.max(0,+$('c_wait_'+i).value||0)})}
   const o={...(editor.id&&S.items[editor.id]?S.items[editor.id]:{}),kind:'asset',id:editor.id||'a'+uid(),name,type:$('a_type').value,value:+$('a_value').value||0,cur:$('e_cur').value,
+    holds:$('a_type').value==='stocks'?[...Array(editor.hn||0)].map((_,i)=>({sym:$('h_sym_'+i).value.trim().toUpperCase(),sh:+$('h_sh_'+i).value||0,buy:+$('h_buy_'+i).value||0,px:+$('h_px_'+i).value||0})).filter(h=>h.sym&&h.sh>0):[],
     own:$('a_own').value,owed:+$('a_owed').value||0,owedAsOf:(()=>{const pr=editor.id&&S.items[editor.id];return pr&&pr.owedAsOf&&+pr.owed===(+$('a_owed').value||0)?pr.owedAsOf:today()})(),price:+$('a_price').value||0,instAmt:+$('a_instAmt').value||0,instFreq:$('a_instFreq').value,instStart:$('a_instStart').value||today(),
     retire:$('a_ret').value||undefined,zakat:$('a_zakat').checked,grams:+$('a_grams').value||0,karat:+$('a_karat').value,hasInc:$('a_hasInc').value==='yes',incName:$('a_incName').value.trim(),incAmt:+$('a_incAmt').value||0,incFreq:$('a_incFreq').value,incStart:$('a_incStart').value||today(),costs,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
@@ -1300,7 +1320,7 @@ function autoIdeas(m){
     if(r.split!=='always'&&!r.part&&!r.debt&&!r.reducible&&r.amount>=gap*.5)out.push([t('iSplit',itemName(r),4),r.amount*.75]);});
   const later=P.inc.filter(e=>e.date>m.lowDate&&diff(m.lowDate,e.date)<=90).sort((a,b)=>b.amount-a.amount)[0];
   if(later)out.push([t('iBring',later.name,short(later.date)),later.amount]);
-  assets().forEach(a=>{if(['deposit','stocks','gold'].includes(a.type))out.push([t('iAsset',a.name),Math.min(gap||0,cv(+a.value||0,icur(a)))]);if(a.hasInc&&['property','shop','land'].includes(a.type))out.push([t('iRent',a.name),cv(+a.incAmt||0,icur(a))])});
+  assets().forEach(a=>{if(['deposit','stocks','gold'].includes(a.type))out.push([t('iAsset',a.name),Math.min(gap||0,cv(aValue(a),icur(a)))]);if(a.hasInc&&['property','shop','land'].includes(a.type))out.push([t('iRent',a.name),cv(+a.incAmt||0,icur(a))])});
   if(P.buf>0&&m.low>=0)out.push([t('iBuf'),Math.min(P.buf,gap)]);
   out.push([t('iSide'),0],[t('iSell'),0]);
   return out.slice(0,12);
@@ -1348,7 +1368,7 @@ function planSummary(m){
   L.push('Income sources: '+incomes().map(i=>`${i.name} ${f(cv(+i.amount,icur(i)))} ${i.freq}`).join('; ')+'.');
   L.push('Expenses: '+expenses().map(e=>`${e.name} (${catLabel(e.cat)}) ${f(cv(+e.amount,icur(e)))} ${e.freq}${e.timing==='delay'?`, can wait ${e.maxDelay} days`:', fixed date'}${e.split!=='no'?`, installments: ${e.split}`:''}${e.reducible?', could be reduced':''}`).join('; ')+'.');
   if(debts().length)L.push('Debts: '+debts().map(d=>`${d.name} owed ${f(cv(+d.owed,icur(d)))}, ${d.apr||0}% a year, pays ${f(cv(+d.payment,icur(d)))}/month`).join('; ')+'.');
-  if(assets().length)L.push('Assets: '+assets().map(a=>`${a.name} (${a.type}) worth ${f(cv(+a.value||0,icur(a)))}${a.hasInc?`, brings ${f(cv(+a.incAmt||0,icur(a)))} ${a.incFreq}`:''}`).join('; ')+'.');
+  if(assets().length)L.push('Assets: '+assets().map(a=>`${a.name} (${a.type}) worth ${f(cv(aValue(a),icur(a)))}${a.hasInc?`, brings ${f(cv(+a.incAmt||0,icur(a)))} ${a.incFreq}`:''}`).join('; ')+'.');
   L.push('Months: '+monthsData().map(x=>`${x.key} ${x.st==='bad'?'SHORT':x.st==='warn'?'tight':'ok'} (lowest ${f(x.low)})`).join(', ')+'.');
   if(m){L.push(`Selected month ${m.key}: starts at ${f(m.start)}, in ${f(m.inc)}, out ${f(m.out)}, lowest ${f(m.low)} on ${m.lowDate}, ends at ${f(m.end)}.`);
     L.push('Payments in that month (after the plan moved or split flexible ones): '+m.rows.map(r=>`${r.date} ${r.sign>0?'+':'-'}${f(r.amount)} ${itemName(r)}${r.date!==r.due&&!r.part?` (moved from ${r.due})`:''}${r.part?` (installment ${r.idx}/${r.of})`:''}`).join('; ')+'.')}
@@ -1386,7 +1406,7 @@ function fiveCalc(){
   (f.goals||[]).forEach(gl=>{const k=Math.min(59,Math.max(0,(+gl.year||1)*12-1));outM[k]+=+gl.amount||0});
   let bal=+st().balance||0;const me=[];for(let k=0;k<60;k++){bal+=inM[k]-outM[k];me.push(bal)}
   const rmR=Math.pow(1+(+r.ret||0)/100,1/12)-1;
-  const assetsV=y=>assets().reduce((s,a)=>s+cv(+a.value||0,icur(a)),0)*Math.pow(1+(+f.assetG||0)/100,y);
+  const assetsV=y=>assets().reduce((s,a)=>s+cv(aValue(a),icur(a)),0)*Math.pow(1+(+f.assetG||0)/100,y);
   const retS=y=>{let b=+r.saved||0;for(let k=0;k<12*y;k++)b=b*(1+rmR)+rmo;return b};
   const debtsAt=dt=>debts().reduce((s,d)=>s+cv(debtBalAt(d,dt),icur(d)),0)+assetsOwed(dt)+fsims.reduce((s,[k,sm])=>s+cardOwedAt(sm,k,dt),0);
   const worth0=(+st().balance||0)+assetsV(0)+retS(0)-debts().reduce((s,d)=>s+cv(+d.owed||0,icur(d)),0)-assetsOwed()-cardsOwed();
@@ -1613,7 +1633,7 @@ function syncEditor(){
   if($('a_type')){const pay=$('a_own').value==='paying';$('a_payw').style.display=pay?'block':'none';if(pay&&editor.id&&linkedPays(S.items[editor.id]||{}).length){$('a_instw').style.display='none';const o={...S.items[editor.id],own:'paying',owed:+$('a_owed').value,owedAsOf:today()};const pd=o.owed>0?linkPayoff(o):null;$('a_payprev').textContent=o.owed>0?(pd?t('aLinkPrev',long(pd)):t('aLinkShort')):t('aPayNeed')}
     else if(pay){$('a_instw').style.display='';const o={own:'paying',owed:+$('a_owed').value,instAmt:+$('a_instAmt').value,instFreq:$('a_instFreq').value,instStart:$('a_instStart').value};const pe=o.owed>0&&o.instAmt>0&&o.instStart?payEnd(o):null;$('a_payprev').textContent=pe?t('aPayPrev',pe.n,long(pe.end)):t('aPayNeed')}
     if(!$('a_ret').value){const tmp={type:$('a_type').value,hasInc:$('a_hasInc').value==='yes',incAmt:+$('a_incAmt').value||0};$('a_ret').options[0].textContent='— '+({income:t('aRetInc'),capital:t('aRetCap'),none:t('aRetNone')})[aRet(tmp)]}
-    $('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
+    $('a_incw').style.display=$('a_hasInc').value==='yes'?'':'none';$('a_goldw').style.display=$('a_type').value==='gold'?'':'none';$('a_holdw').style.display=$('a_type').value==='stocks'?'':'none';if($('a_type').value==='stocks'&&editor.hn){const tmp={type:'stocks',cur:$('e_cur').value,holds:[...Array(editor.hn)].map((_,i)=>({sym:$('h_sym_'+i).value.trim(),sh:+$('h_sh_'+i).value,buy:+$('h_buy_'+i).value,px:+$('h_px_'+i).value}))};const hv=holds(tmp).length;$('a_value').readOnly=!!hv;if(hv){$('a_value').value=Math.round(aValue(tmp));$('a_holdv').textContent=t('hValAuto')}else $('a_holdv').textContent=''}else{$('a_value').readOnly=false}if(!editor.id&&!editor.zTouched)$('a_zakat').checked=!!ZDEF[$('a_type').value];return}
   if($('e_owed'))return syncDebt();
   const fq=$('e_freq')?.value;if(!fq)return;
   $('e_endw').style.display=fq==='once'?'none':'';$('e_startl').textContent=fq==='once'?t('date'):t('firstDate');
@@ -1627,7 +1647,7 @@ function syncEditor(){
     $('e_maxd').disabled=!$('e_delay').checked;
   }
 }
-function editorVals(){const o={};if(editor&&editor.kind==='asset')o._n=editor.n||0;$('sheet').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value});return o}
+function editorVals(){const o={};if(editor&&editor.kind==='asset'){o._n=editor.n||0;o._hn=editor.hn||0}$('sheet').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value});return o}
 function closeEditor(){$('ov').hidden=true;editor=null;$('sheet').innerHTML='';snap()}
 function saveEditor(){
   if(editor.kind==='act'){const v=+$('j_act').value;if(!($('j_act').value!==''&&v>=0))return;const k=editor.id;closeEditor();setConf(k,'diff',v);toast(t('tSaved'));return}
@@ -1698,6 +1718,8 @@ document.addEventListener('click',e=>{
     case 'add-card':openEditor('card');break;
     case 'add-asset':openEditor('asset');break;
     case 'add-cost':{const v=editorVals();openAsset(editor.id,v,(editor.n||0)+1);break}
+    case 'add-hold':{const v=editorVals();v._hn=(editor.hn||0)+1;openAsset(editor.id,v,editor.n||0);break}
+    case 'rm-hold':{const v=editorVals(),k=+id,n=editor.hn||0;for(let i=k;i<n-1;i++)['sym','sh','buy','px'].forEach(f=>v['h_'+f+'_'+i]=v['h_'+f+'_'+(i+1)]);v._hn=n-1;openAsset(editor.id,v,editor.n||0);break}
     case 'rm-cost':{const v=editorVals(),k=+id,n=editor.n||0;for(let i=k;i<n-1;i++)['name','amt','freq','cat','wait','start'].forEach(f=>v['c_'+f+'_'+i]=v['c_'+f+'_'+(i+1)]);openAsset(editor.id,v,n-1);break}
     case 'edit':openEditor(S.items[id].kind,id);break;
     case 'close':closeEditor();break;
