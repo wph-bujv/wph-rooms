@@ -122,6 +122,8 @@ td.num:last-child{white-space:nowrap}
 
 .ov{position:fixed;inset:0;background:rgba(5,20,16,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
 .ov[hidden]{display:none}
+.dq{position:sticky;bottom:0;margin-top:14px;padding:14px;border-radius:12px;background:var(--bg);border:2px solid var(--neg,#c0392b);box-shadow:0 -8px 24px rgba(0,0,0,.15)}.dq p{margin:0 0 10px;font-weight:600}.dq .foot{margin:0}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.nudge{animation:nudge .25s}
 .sheet{background:var(--bg);border-radius:16px;width:min(640px,100%);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .sheet .bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
 .sheet .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;flex-wrap:wrap}
@@ -367,6 +369,7 @@ en:{
   srcLbl:'Paid with',srcCash:'Cash / bank',srcH:'If you pick a card, this expense is added to the card and paid with its statement.',cardPayN:n=>`${n} card payment`,onCard:n=>`On ${n}`,cardChM:(m)=>`Charged to cards this month: ${m}. Not counted here; it is paid with each card's statement.`,cardPayPill:'Card statement',
   hHold:'Shares you own',hHoldH:'One row per stock. The current price updates automatically from the market; type a price only if you want to set it yourself.',hSym:'Symbol',hSymH:'Market code: US stocks as they are (AAPL, MSFT); Egypt with .CA (COMI.CA); Saudi with .SR (2222.SR); Qatar with .QA (QNBK.QA).',hSh:'Number of shares',hBuy:'Buy price per share',hPx:'Current price (optional)',hPxH:'Leave empty to use the market price.',addHold:'Add a stock',rmHold:'Remove',
   hNow:'now',hOld:d=>`last market price ${d}`,hBought:'bought',hNoPx:'no market price yet, using buy price',hPxAt:d=>`Market prices updated ${d}.`,hPxNone:'Market prices have not arrived yet. The buy price is used until they do.',hGain:'Gain / loss',hCost:'Cost',hValNow:'Value now',hValAuto:'The value is worked out from your shares.',
+  dqQ:'Close without saving? What you typed will be lost.',dqKeep:'Keep editing',dqClose:'Close without saving',
   tSaved:'Saved',tDeleted:'Deleted',tSaveFail:'Could not save that change. Check your connection.',tCatGone:'Category removed; its expenses moved to Other',tCatName:'Type a category name first',
   tExample:'Example loaded. Replace it with your own numbers any time',tWiped:'Everything erased',tCopied:'Backup copied. Paste it somewhere safe',tCopyFail:'Copy was blocked here',tRestored:'Backup restored',tBadBackup:'That does not look like a backup from this page',
   tNoDl:'Downloads are not available here.',tDlFail:'The file could not be saved here.',
@@ -541,6 +544,7 @@ ar:{
   srcLbl:'بتتدفع بـ',srcCash:'كاش / بنك',srcH:'لو اخترت كارت، المصروف ده بيتضاف على الكارت ويتدفع مع الكشف بتاعه.',cardPayN:n=>`سداد كارت ${n}`,onCard:n=>`على ${n}`,cardChM:(m)=>`اتدفع بالكروت الشهر ده: ${m}. مش محسوب هنا؛ بيتدفع مع كشف كل كارت.`,cardPayPill:'كشف كارت',
   hHold:'الأسهم اللي معاك',hHoldH:'سطر لكل سهم. السعر الحالي بيتحدّث لوحده من البورصة؛ اكتب سعر بس لو عايز تحدده بنفسك.',hSym:'رمز السهم',hSymH:'رمز البورصة: الأمريكي زي ما هو (AAPL، MSFT)؛ المصري وبعده .CA (COMI.CA)؛ السعودي .SR (2222.SR)؛ القطري .QA (QNBK.QA).',hSh:'عدد الأسهم',hBuy:'سعر الشراء للسهم',hPx:'السعر الحالي (اختياري)',hPxH:'سيبه فاضي عشان يستخدم سعر البورصة.',addHold:'إضافة سهم',rmHold:'حذف',
   hNow:'دلوقتي',hOld:d=>`آخر سعر من البورصة ${d}`,hBought:'اشتريته بـ',hNoPx:'لسه مفيش سعر من البورصة، بنستخدم سعر الشراء',hPxAt:d=>`أسعار البورصة اتحدّثت ${d}.`,hPxNone:'أسعار البورصة لسه موصلتش. بنستخدم سعر الشراء لحد ما توصل.',hGain:'المكسب / الخسارة',hCost:'التكلفة',hValNow:'القيمة دلوقتي',hValAuto:'القيمة بتتحسب من الأسهم.',
+  dqQ:'تقفل من غير حفظ؟ اللي كتبته هيضيع.',dqKeep:'كمّل تعديل',dqClose:'اقفل من غير حفظ',
   tSaved:'اتحفظ',tDeleted:'اتحذف',tSaveFail:'ما قدرناش نحفظ التغيير. اتأكد من الإنترنت.',tCatGone:'التصنيف اتحذف، ومصروفاته اتنقلت لـ «أخرى»',tCatName:'اكتب اسم التصنيف الأول',
   tExample:'المثال اتحمّل. تقدر تستبدله بأرقامك في أي وقت',tWiped:'كل حاجة اتمسحت',tCopied:'النسخة الاحتياطية اتنسخت. الصقها في مكان آمن',tCopyFail:'النسخ مش مسموح هنا',tRestored:'البيانات اترجعت',tBadBackup:'ده مش شكل نسخة احتياطية من الصفحة دي',
   tNoDl:'التنزيل مش متاح هنا.',tDlFail:'ما قدرناش نحفظ الملف هنا.',
@@ -1648,7 +1652,9 @@ function syncEditor(){
   }
 }
 function editorVals(){const o={};if(editor&&editor.kind==='asset'){o._n=editor.n||0;o._hn=editor.hn||0}$('sheet').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id)o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value});return o}
-function closeEditor(){$('ov').hidden=true;editor=null;$('sheet').innerHTML='';snap()}
+let sheetDirty=false;
+function closeEditor(){$('ov').hidden=true;editor=null;sheetDirty=false;$('sheet').innerHTML='';snap()}
+function tryClose(){if(!sheetDirty)return closeEditor();if($('dq'))return;const d=document.createElement('div');d.className='dq';d.id='dq';d.innerHTML=`<p>${t('dqQ')}</p><div class="foot"><button type="button" class="btn line" data-act="dq-keep">${t('dqKeep')}</button><button type="button" class="btn" data-act="dq-close" style="background:var(--neg,#c0392b);border-color:var(--neg,#c0392b)">${t('dqClose')}</button></div>`;$('sheet').appendChild(d);d.scrollIntoView({block:'nearest'});d.querySelector('[data-act=dq-keep]').focus()}
 function saveEditor(){
   if(editor.kind==='act'){const v=+$('j_act').value;if(!($('j_act').value!==''&&v>=0))return;const k=editor.id;closeEditor();setConf(k,'diff',v);toast(t('tSaved'));return}
   if(editor.kind==='adj')return saveAdj();
@@ -1722,7 +1728,9 @@ document.addEventListener('click',e=>{
     case 'rm-hold':{const v=editorVals(),k=+id,n=editor.hn||0;for(let i=k;i<n-1;i++)['sym','sh','buy','px'].forEach(f=>v['h_'+f+'_'+i]=v['h_'+f+'_'+(i+1)]);v._hn=n-1;openAsset(editor.id,v,editor.n||0);break}
     case 'rm-cost':{const v=editorVals(),k=+id,n=editor.n||0;for(let i=k;i<n-1;i++)['name','amt','freq','cat','wait','start'].forEach(f=>v['c_'+f+'_'+i]=v['c_'+f+'_'+(i+1)]);openAsset(editor.id,v,n-1);break}
     case 'edit':openEditor(S.items[id].kind,id);break;
-    case 'close':closeEditor();break;
+    case 'close':tryClose();break;
+    case 'dq-keep':{const d=$('dq');if(d)d.remove();break}
+    case 'dq-close':closeEditor();break;
     case 'local':goLocal();break;
     case 'filter':filter=filter===id?'all':id;render();break;
     case 'del':if(confirmKey!==id){confirmKey=id;render();break}confirmKey='';drop(id);toast(t('tDeleted'));render();break;
@@ -1763,8 +1771,9 @@ document.addEventListener('click',e=>{
   }
 });
 $('top').addEventListener('change',e=>{if(e.target.id==='top_cur'){e.target.blur();changeBase(e.target.value)}});
-$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEditor()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor)closeEditor();if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='b_in'){e.preventDefault();const v=e.target.value;e.target.value='';askClaude(v)}});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')){const sh=$('sheet');sh.classList.remove('nudge');void sh.offsetWidth;sh.classList.add('nudge')}});
+['input','change'].forEach(ev=>$('sheet').addEventListener(ev,e=>{if(e.target.closest&&!e.target.closest('#dq'))sheetDirty=true}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor){if($('dq'))$('dq').remove();else tryClose()}if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='b_in'){e.preventDefault();const v=e.target.value;e.target.value='';askClaude(v)}});
 $('sheet').addEventListener('input',e=>{if(e.target.id==='a_zakat'&&editor)editor.zTouched=1;syncEditor();snap()});
 $('sheet').addEventListener('change',syncEditor);
 $('sheet').addEventListener('submit',e=>{e.preventDefault();saveEditor()});
