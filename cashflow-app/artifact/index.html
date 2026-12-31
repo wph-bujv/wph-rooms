@@ -357,6 +357,7 @@ en:{
   aPaidPill:'Paid off',aPayingPill:'Still paying',aOwedLeft:(m,d)=>`${m} left · last installment ${d}`,aPaidPct:p=>`${p}% paid`,aOwedT:'Still owed on assets',aEquity:'What you own of them',
   ePayFor:'Payment toward an asset',ePayNone:'No, a normal expense',ePayForH:'Pick the asset this pays for. Each payment lowers what you still owe on it, and the payments stop once it is paid off.',
   payForPill:n=>`Pays for ${n}`,aLinked:'Installments come from these expenses',aLinkedH:'The installment fields are not used while expenses are linked. Link more from an expense\'s editor.',aLinkPrev:d=>`Paid off on ${d}, then the linked payments stop.`,aLinkShort:'The linked payments never cover the amount owed. Check their end dates.',aOwedNow:'Amount still owed today',
+  kDueNow:'Statement amount still to pay',kDueNowH:'If a statement is already issued and not paid yet, enter it here. Leave 0 if not.',kDueNowDate:'Its due date',kCurSt:'Issued',cardDueT:d=>`Due ${d}`,
   kTitle:'Credit cards',kDesc:'Your cards, what you owe on each, and what each statement will ask you to pay. Payments you put on a card leave your cash on the card\'s due date, not on the day you pay.',kAdd:'Add card',kEmpty:'No cards yet. Add one, then choose it as the payment source for expenses.',
   edCard:'card',kName:'Card name',kPh:'e.g. Visa Platinum',kLimit:'Credit limit',kBal:'Amount you owe on it now',kBalH:'From your banking app. Payments you put on it from today on are added to this.',kApr:'Interest % a year',kAprH:'Charged on what you carry after the due date.',
   kStmt:'Statement day',kStmtH:'Day of the month the statement closes (1–28).',kDue:'Payment due day',kDueH:'Day of the month you pay the statement.',kMode:'How you pay each statement',kFull:'Pay it in full',kMin:'Pay the minimum',kFixed:'Pay a fixed amount',kMinPct:'Minimum %',kMinAmt:'Minimum at least',kFixedAmt:'Fixed amount',
@@ -528,6 +529,7 @@ ar:{
   aPaidPill:'متسدد',aPayingPill:'لسه بدفع',aOwedLeft:(m,d)=>`متبقي ${m} · آخر قسط ${d}`,aPaidPct:p=>`دفعت ${p}%`,aOwedT:'المتبقي على الأصول',aEquity:'اللي تملكه منها فعلًا',
   ePayFor:'دفعة من تمن أصل',ePayNone:'لا، مصروف عادي',ePayForH:'اختار الأصل اللي الدفعة دي من تمنه. كل دفعة بتقلل المتبقي عليه، والدفعات بتقف لما يتسدد.',
   payForPill:n=>`من تمن ${n}`,aLinked:'الأقساط جاية من المصروفات دي',aLinkedH:'خانات القسط هنا مش مستخدمة طول ما فيه مصروفات مربوطة. تقدر تربط أكتر من شاشة تعديل المصروف.',aLinkPrev:d=>`هيتسدد يوم ${d}، وبعدها الدفعات المربوطة بتقف.`,aLinkShort:'الدفعات المربوطة مش هتغطي المتبقي أبدًا. راجع تواريخ نهايتها.',aOwedNow:'المبلغ المتبقي عليه النهارده',
+  kDueNow:'مبلغ كشف صادر ولسه متدفعش',kDueNowH:'لو فيه كشف نزل ولسه ما دفعتوش اكتبه هنا. سيبه 0 لو مفيش.',kDueNowDate:'ميعاد سداده',kCurSt:'صادر',cardDueT:d=>`مستحق ${d}`,
   kTitle:'الكريديت كارد',kDesc:'كروتك، والمديونية على كل كارت، وكل كشف هيطلب منك تدفع كام. المدفوعات اللي بتدفعها بالكارت بتخرج من فلوسك يوم سداد الكشف، مش يوم الشراء.',kAdd:'إضافة كارت',kEmpty:'لسه مفيش كروت. ضيف كارت، وبعدين اختاره كمصدر دفع للمصروفات.',
   edCard:'كارت',kName:'اسم الكارت',kPh:'مثلاً فيزا بلاتينيوم',kLimit:'الحد الائتماني',kBal:'المديونية عليه دلوقتي',kBalH:'من تطبيق البنك. المدفوعات اللي هتدفعها بيه من النهارده بتتضاف عليها.',kApr:'الفايدة % في السنة',kAprH:'بتتحسب على المبلغ اللي بيتبقى بعد ميعاد السداد.',
   kStmt:'يوم الكشف',kStmtH:'اليوم اللي الكشف بيقفل فيه كل شهر (1–28).',kDue:'يوم السداد',kDueH:'اليوم اللي بتدفع فيه الكشف كل شهر.',kMode:'بتسدد الكشف إزاي',kFull:'بالكامل',kMin:'الحد الأدنى',kFixed:'مبلغ ثابت',kMinPct:'الحد الأدنى %',kMinAmt:'الحد الأدنى مش أقل من',kFixedAmt:'المبلغ الثابت',
@@ -648,18 +650,22 @@ const debts=()=>Object.values(S.items).filter(i=>i.kind==='debt');
 const cards=()=>Object.values(S.items).filter(i=>i.kind==='card');
 const dayIn=(ym,d)=>ym.slice(0,8)+String(Math.min(28,Math.max(1,+d||1))).padStart(2,'0');
 function cardSim(k,charges,T){
-  const start=k.balAsOf||today(),apr=(+k.apr||0)/1200,st=[];let carry=cv(+k.balance||0,icur(k));
+  const start=k.balAsOf||today(),apr=(+k.apr||0)/1200,st=[],AM=adjMap();let carry=cv(+k.balance||0,icur(k)),extra=0;
+  const payOf=b=>b<=0?0:k.mode==='full'?b:k.mode==='min'?Math.min(b,Math.max(+k.minAmt||0,b*(+k.minPct||5)/100)):Math.min(b,+k.fixed||0);
+  const adjPay=(D,b,p)=>{const o=AM[k.id+'|'+D];if(!o)return {pay:p,PD:D};if(o.skip)return {pay:0,PD:D};return {pay:o.amount!=null?Math.min(b,+o.amount):p,PD:o.date||D}};
+  const dn=Math.min(carry,cv(+k.dueNow||0,icur(k)));
+  if(dn>0&&k.dueNowDate){const a=adjPay(k.dueNowDate,dn,payOf(dn));st.push({S:null,D:k.dueNowDate,PD:a.PD,nw:0,int:0,bal:dn,pay:a.pay,carry:dn-a.pay,cc:[],pending:true});extra=carry-dn;carry=dn-a.pay}
   let S0=dayIn(start,k.stmtDay);if(S0<start)S0=addMonths(S0,1);
   const ch=charges.filter(c=>c.date>=start).sort((a,b)=>a.date.localeCompare(b.date));
   for(let i=0;i<240;i++){const Sd=addMonths(S0,i),prev=i?addMonths(S0,i-1):addDays(start,-1);if(Sd>addMonths(T,1))break;
-    const cc=ch.filter(c=>c.date>prev&&c.date<=Sd),nw=cc.reduce((a,c)=>a+c.amount,0),int=carry*apr,bal=carry+nw+int;
+    const cc=ch.filter(c=>c.date>prev&&c.date<=Sd),nw=cc.reduce((a,c)=>a+c.amount,0)+(i?0:extra),int=carry*apr,bal=carry+nw+int;
     let D=dayIn(Sd,k.dueDay);if(D<=Sd)D=addMonths(D,1);
-    const pay=bal<=0?0:k.mode==='full'?bal:k.mode==='min'?Math.min(bal,Math.max(+k.minAmt||0,bal*(+k.minPct||5)/100)):Math.min(bal,+k.fixed||0);
-    st.push({S:Sd,D,nw,int,bal,pay,carry:bal-pay,cc});carry=bal-pay}
+    const a=adjPay(D,bal,payOf(bal)),pay=a.pay;
+    st.push({S:Sd,D,PD:a.PD,nw,int,bal,pay,carry:bal-pay,cc});carry=bal-pay}
   return {st,ch,start};
 }
-function cardOwedAt(sim,k,x){let v=cv(+k.balance||0,icur(k)),last=null;for(const s of sim.st){if(s.S<=x)last=s}
-  if(last){v=last.bal-(last.D<=x?last.pay:0);sim.ch.filter(c=>c.date>last.S&&c.date<=x).forEach(c=>v+=c.amount)}else sim.ch.filter(c=>c.date<=x).forEach(c=>v+=c.amount);return Math.max(0,v)}
+function cardOwedAt(sim,k,x){let v=cv(+k.balance||0,icur(k)),last=null;const pe=sim.st.find(s=>s.pending);if(pe){const ed=pe.PD>sim.start?pe.PD:sim.start;if(ed<x)v-=pe.pay}for(const s of sim.st){if(!s.pending&&s.S<=x)last=s}
+  if(last){v=last.bal-(last.PD<=x?last.pay:0);sim.ch.filter(c=>c.date>last.S&&c.date<=x).forEach(c=>v+=c.amount)}else sim.ch.filter(c=>c.date<=x).forEach(c=>v+=c.amount);return Math.max(0,v)}
 const srcOf=(it,o)=>{const v=o&&o.src?o.src:it.paySrc;return v&&v!=='cash'&&S.items[v]&&S.items[v].kind==='card'?v:''};
 const defDates=id=>{const A=(S.adjust&&S.adjust.map)||{};return Object.keys(A).filter(k=>k.slice(0,k.lastIndexOf('|'))===id&&A[k].defer).map(k=>k.slice(k.lastIndexOf('|')+1))};
 function occAdj(it,from,to){const D=defDates(it.id);if(!D.length||!it.end||it.freq==='once')return occ(it,from,to).map(d=>({d}));
@@ -722,7 +728,7 @@ function plan(){
     if(c.never){sc=[];for(let k=c.k;k<c.k+600;k++){const dt=addMonths(c.st0,k);if(dt>to)break;sc.push({date:dt,amount:+d.payment||0})}}
     sc.filter(x=>x.date>=from&&x.date<=to).forEach(x=>exp.push({date:x.date,due:x.date,amount:cv(x.amount,icur(d)),name:d.name,cat:d.cat||'debt',id:d.id,timing:'fixed',split:'no',sign:-1,debt:true,adjKey:d.id+'|'+x.date}))});
   const cardCh=exp.filter(e=>e.card);exp=exp.filter(e=>!e.card);const cardSims={};
-  cards().forEach(k=>{const sm=cardSim(k,cardCh.filter(c=>c.card===k.id),to);cardSims[k.id]=sm;sm.st.forEach(x=>{if(x.pay>0.5&&x.D>=from&&x.D<=to)exp.push({date:x.D,due:x.D,amount:x.pay,name:t('cardPayN',k.name),cat:'debt',id:k.id,timing:'fixed',split:'no',sign:-1,debt:true,cardPay:true,lock:true})})});
+  cards().forEach(k=>{const sm=cardSim(k,cardCh.filter(c=>c.card===k.id),to);cardSims[k.id]=sm;sm.st.forEach(x=>{const dt=x.PD<from?from:x.PD;if(x.pay>0.5&&dt<=to&&(x.PD>=from||x.pending))exp.push({date:dt,due:x.D,amount:x.pay,name:t('cardPayN',k.name),cat:'debt',id:k.id,timing:'fixed',split:'no',sign:-1,debt:true,cardPay:true,lock:true,adjKey:k.id+'|'+x.D,user:!!adjMap()[k.id+'|'+x.D]})})});
   const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,k=0;d<=to&&k<5;k++,d=zAnniv(zz,zc.next,k))if(d>=from)exp.push({date:d,due:d,amount:zc.zakat,name:'Zakat',cat:'zakat',timing:'fixed',split:'no',sign:-1})}
   const r=rt();
   if(r.addToPlan&&+r.monthly>0){for(let d=addMonths(from.slice(0,8)+'01',1);d<=to;d=addMonths(d,1))exp.push({date:d,due:d,amount:+r.monthly,name:'Retirement saving',cat:'retire',timing:'fixed',split:'no',sign:-1})}
@@ -1148,7 +1154,7 @@ function monthDetail(m){
   const canConf=r=>r.adjKey&&!r.part&&!r.debt&&!r.userSplit;
   void 0;
   const dOut=m.rows.filter(r=>r.sign<0&&r.conf==='diff').reduce((a,r)=>a+r.amount-r.planned,0),dIn=m.rows.filter(r=>r.sign>0&&r.conf==='diff').reduce((a,r)=>a+r.amount-r.planned,0);
-  const row=r=>{const tag=(r.onCard?`<span class="pill wait">${esc(t('onCard',S.items[r.card]?.name||''))}</span> `:'')+(r.cardPay?`<span class="pill fix">${t('cardPayPill')}</span>`:r.deferEnd?`<span class="pill moved">${t('deferEndT')}</span>`:r.userSplit?`<span class="pill inst">${t('adjSplitT')} ${r.idx}/${r.of}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:'');
+  const row=r=>{const tag=(r.onCard?`<span class="pill wait">${esc(t('onCard',S.items[r.card]?.name||''))}</span> `:'')+(r.cardPay?`<span class="pill fix">${t('cardPayPill')}</span>${r.date!==r.due?` <span class="pill moved">${t('cardDueT',short(r.due))}</span>`:''}`:r.deferEnd?`<span class="pill moved">${t('deferEndT')}</span>`:r.userSplit?`<span class="pill inst">${t('adjSplitT')} ${r.idx}/${r.of}</span>`:r.user&&r.date!==r.due?`<span class="pill moved">${t('adjMovedT',short(r.due))}</span>`:r.part?`<span class="pill inst">${r.auto?t('splitPlan'):t('inst')}</span>`:r.date!==r.due?`<span class="pill moved">${t('movedFrom',short(r.due))}</span>`:r.debt?`<span class="pill fix">${t('debtLbl')}</span>`:'');
     const cls=r.onCard?'oncard '+(r.conf==='ok'?'cf-ok':r.conf==='diff'?((r.amount>r.planned)?'cf-hi':'cf-lo'):''):r.conf==='ok'?'cf-ok':r.conf==='diff'?((r.amount>r.planned)===(r.sign<0)?'cf-hi':'cf-lo'):'';
     return `<tr class="${cls}"><td style="white-space:nowrap">${short(r.date)}</td><td><b>${esc(itemName(r))}</b> ${tag}${r.conf==='diff'?`<br><span class="small">${t('cfPlanned',money(r.planned))}</span>`:''}<br><span class="mut small">${r.sign>0?t('incomeLbl'):esc(catLabel(r.cat))}</span></td><td class="num ${r.sign>0?'pos':''}"><bdi>${r.sign>0?'+':'−'}${num(r.amount)}</bdi></td><td class="num cfb">${cards().length&&canConf(r)&&r.sign<0?`<select class="srcsel" data-src="${esc(r.adjKey)}" aria-label="${t('srcLbl')}"><option value="cash">${t('srcCash')}</option>${cards().map(k=>`<option value="${esc(k.id)}" ${r.card===k.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`:''}${canConf(r)?`<button class="icon cf1 ${r.conf==='ok'?'on':''}" data-act="cf-ok" data-id="${esc(r.adjKey)}" aria-pressed="${r.conf==='ok'}">✓ ${r.sign>0?t('cfOkIn'):t('cfOk')}</button><button class="icon cf2 ${r.conf==='diff'?'on':''}" data-act="cf-diff" data-id="${esc(r.adjKey)}">≠ ${t('cfDiff')}</button>`:''}${canAdj(r)?`<button class="icon" data-act="adj" data-id="${esc(r.adjKey)}">${t('adj')}</button>`:''}</td></tr>`};
   const chM=(P.cardCh||[]).filter(r=>r.date.slice(0,7)===m.key).map(r=>({...r,onCard:true})),chSum=chM.reduce((a,r)=>a+r.amount,0);
@@ -1164,11 +1170,11 @@ function monthDetail(m){
    ${ch.length?`<h3 style="margin:18px 0 8px">${t('mdChanged')}</h3><div class="scroll"><table><tbody>${ch.map(([k,o])=>(o._k=k,`<tr><td><b>${esc(o.n||'')}</b><br><span class="mut small">${short(k.split('|')[1])}</span></td><td class="small">${adjText(o)}</td><td class="num"><button class="icon" data-act="adj" data-id="${esc(k)}">${t('adj')}</button> <button class="icon" data-act="adj-reset" data-id="${esc(k)}">${t('adjReset')}</button></td></tr>`)).join('')}</tbody></table></div>`:''}
   </section>`;
 }
-function findOcc(key){const [id,d]=[key.slice(0,key.lastIndexOf('|')),key.slice(key.lastIndexOf('|')+1)];const it=[...incomes(),...expenses()].find(x=>x.id===id);if(it)return {it,d,amount:cv(+it.amount||0,icur(it))};const db=debts().find(x=>x.id===id);return db?{it:{...db,kind:'debt'},d,amount:cv(+db.payment||0,icur(db)),debt:true}:null}
+function findOcc(key){const [id,d]=[key.slice(0,key.lastIndexOf('|')),key.slice(key.lastIndexOf('|')+1)];const it=[...incomes(),...expenses()].find(x=>x.id===id);if(it)return {it,d,amount:cv(+it.amount||0,icur(it))};const kc=cards().find(x=>x.id===id);if(kc){const st=((P&&P.cardSims&&P.cardSims[id])||{st:[]}).st.find(x=>x.D===d);return {it:{...kc,kind:'card',name:t('cardPayN',kc.name)},d,amount:st?st.pay:0,card:true}}const db=debts().find(x=>x.id===id);return db?{it:{...db,kind:'debt'},d,amount:cv(+db.payment||0,icur(db)),debt:true}:null}
 function openAdj(key,vals){
   const f=findOcc(key);if(!f)return;const o=adjMap()[key]||{};
   editor={kind:'adj',id:key,quick:false};
-  const mode=o.defer?'defer':o.skip?'skip':+o.parts>1?'split':o.date?'move':'keep',isInc=f.it.kind==='income'||f.debt,canDef=f.debt||(!isInc&&f.it.end&&f.it.freq!=='once');
+  const mode=o.defer?'defer':o.skip?'skip':+o.parts>1?'split':o.date?'move':'keep',isInc=f.it.kind==='income'||f.debt||f.card,canDef=f.debt||(!isInc&&f.it.end&&f.it.freq!=='once');
   const opt=(v,l,extra='')=>`<label class="opt"><input type="radio" name="adjm" id="j_${v}" value="${v}" ${mode===v?'checked':''}><div><b>${l}</b>${extra}</div></label>`;
   $('sheet').innerHTML=`<div class="bar2"><h3 style="font-size:22px">${t('adjTitle')}</h3><button class="icon" data-act="close">${t('close')}</button></div>
   <form id="ef" novalidate><p style="margin:0 0 12px"><b>${esc(f.it.name)}</b><br><span class="mut">${t('adjOrig',long(f.d),money(f.amount))}</span></p>
@@ -1372,7 +1378,7 @@ function fiveCalc(){
   const inM=Array(60).fill(0),outM=Array(60).fill(0),g=(p,k)=>Math.pow(1+(+p||0)/100,Math.floor(k/12));
   incomes().forEach(it=>occ(it,T0,end).forEach(d=>{const k=idx(d);inM[k]+=cv(+it.amount||0,icur(it))*(it.freq==='once'?1:g(f.incG,k))}));
   const fch=[];expenses().forEach(it=>occAdj(it,T0,end).forEach(({d})=>{const k=idx(d),v=cv(+it.amount||0,icur(it))*(it.freq==='once'||it.noGrow?1:g(f.expG,k)),c=srcOf(it,null);if(c)fch.push({date:d,amount:v,card:c});else outM[k]+=v}));
-  const fsims=cards().map(k=>{const sm=cardSim(k,fch.filter(c=>c.card===k.id),end);sm.st.forEach(x=>{if(x.pay>0&&x.D>=T0&&x.D<=end)outM[idx(x.D)]+=x.pay});return [k,sm]});
+  const fsims=cards().map(k=>{const sm=cardSim(k,fch.filter(c=>c.card===k.id),end);sm.st.forEach(x=>{const dt=x.PD<T0?T0:x.PD;if(x.pay>0&&dt<=end&&(x.PD>=T0||x.pending))outM[idx(dt)]+=x.pay});return [k,sm]});
   debts().filter(debtOn).forEach(d=>{const c=debtCalc(d);if(c.never){for(let k=0;k<60;k++)outM[k]+=cv(+d.payment||0,icur(d))}else c.sched.forEach(x=>{if(x.date>=T0&&x.date<=end)outM[idx(x.date)]+=cv(x.amount,icur(d))})});
   const r=rt(),rmo=r.addToPlan?+r.monthly||0:0;for(let k=0;k<60;k++)outM[k]+=rmo;
   const zz=zk();if(zz.addToPlan){const zc=zCalc(zz);if(zc.zakat>0&&zc.next)for(let d=zc.next,j=0;d<=end&&j<6;j++,d=zAnniv(zz,zc.next,j))if(d>=T0)outM[idx(d)]+=zc.zakat}
@@ -1417,21 +1423,21 @@ function fiveTable(F,rows,goalRows,bar,sp){
 function renderFiveLive(){const el=$('fres');if(!el)return;P=plan();const tmp=document.createElement('div');tmp.innerHTML=vFive();el.innerHTML=tmp.querySelector('#fres').innerHTML;const b=$('view').querySelector('.big');if(b)b.innerHTML=tmp.querySelector('.big').innerHTML}
 function vCards(){
   const K=cards(),T=today(),sims=P.cardSims||{};
-  const tot=cardsOwed(),pay30=K.reduce((a,k)=>a+((sims[k.id]||{st:[]}).st.filter(x=>x.D>=T&&x.D<=addDays(T,30)).reduce((b,x)=>b+x.pay,0)),0);
+  const tot=cardsOwed(),pay30=K.reduce((a,k)=>a+((sims[k.id]||{st:[]}).st.filter(x=>(x.pending||x.PD>=T)&&x.PD<=addDays(T,30)).reduce((b,x)=>b+x.pay,0)),0);
   const box=k=>{const sm=sims[k.id]||cardSim(k,[],addMonths(T,12)),lim=cv(+k.limit||0,icur(k)),ow=cardOwedAt(sm,k,T),pct=lim>0?Math.round(ow/lim*100):0;
-    const nx=sm.st.find(x=>x.S>=T),np=sm.st.find(x=>x.D>=T&&x.pay>0.5);
+    const nx=sm.st.find(x=>!x.pending&&x.S>=T),np=sm.st.find(x=>(x.pending||x.PD>=T)&&x.pay>0.5);
     let peak=0;const days=[...new Set([...sm.ch.map(c=>c.date),...sm.st.map(x=>x.D),...sm.st.map(x=>x.S)])].filter(d=>d>=T).sort();days.forEach(d=>{peak=Math.max(peak,cardOwedAt(sm,k,d))});
-    const po=sm.st.find(x=>x.S>=T&&x.carry<1);const yInt=sm.st.filter(x=>x.S>=T&&x.S<=addMonths(T,12)).reduce((a,x)=>a+x.int,0);
+    const po=sm.st.find(x=>!x.pending&&x.S>=T&&x.carry<1);const yInt=sm.st.filter(x=>x.S>=T&&x.S<=addMonths(T,12)).reduce((a,x)=>a+x.int,0);
     const coming=sm.ch.filter(c=>c.date>=T).slice(0,8);
     return `<section class="cvb" style="margin:0 0 22px"><div class="head" style="margin-bottom:10px"><div><h3>${esc(k.name)}</h3><p class="small mut" style="margin:0">${t('kStmt')}: ${k.stmtDay} · ${t('kDue')}: ${k.dueDay} · ${({full:t('kFull'),min:t('kMin'),fixed:t('kFixed')})[k.mode||'full']}${k.mode==='fixed'?' '+money(+k.fixed||0):''}${+k.apr?` · ${k.apr}%`:''}</p></div><div><button class="icon" data-act="edit" data-id="${esc(k.id)}">${t('edit')}</button> <button class="icon" data-act="del" data-id="${esc(k.id)}">${confirmKey===k.id?t('sure'):t('del')}</button></div></div>
     <div class="kv"><div><b class="${ow>0?'neg':''}">${money(ow)}</b><span>${t('kOwe')}</span></div><div><b>${money(Math.max(0,lim-ow))}</b><span>${t('kAvail')}</span></div>
-     <div><b>${nx?money(nx.bal):'—'}</b><span>${t('kNextSt')}${nx?' · '+short(nx.S):''}</span></div><div><b>${np?money(np.pay):'—'}</b><span>${t('kNextPay')}${np?' · '+short(np.D):''}</span></div>
+     <div><b>${nx?money(nx.bal):'—'}</b><span>${t('kNextSt')}${nx?' · '+short(nx.S):''}</span></div><div><b>${np?money(np.pay):'—'}</b><span>${t('kNextPay')}${np?' · '+short(np.PD<T?T:np.PD):''}</span></div>
      <div><b>${po?long(po.D):`<span class="neg">${t('kNever')}</span>`}</b><span>${t('kPayoff')}</span></div></div>
     <div class="prog" style="height:10px"><div class="${pct>90?'short':''}" style="width:${Math.min(100,pct)}%"></div></div><p class="small mut" style="margin:0 0 10px">${t('kUsed',pct)}</p>
     ${lim>0&&peak>lim?`<div class="note bad" style="margin-bottom:10px"><p style="margin:0">${t('kOver',money(peak-lim))}</p></div>`:''}
     ${k.mode!=='full'&&yInt>1?`<div class="note warn" style="margin-bottom:10px"><p style="margin:0">${t('kMinWarn',money(yInt))}</p></div>`:''}
     <div class="grid2"><div><h3 style="margin-bottom:8px">${t('kSched')}</h3><div class="scroll"><table><thead><tr><th>${t('hStmt')}</th><th class="num">${t('hNew')}</th><th class="num">${t('hInt')}</th><th class="num">${t('hStBal')}</th><th class="num">${t('hDuePay')}</th><th class="num">${t('hCarry')}</th></tr></thead><tbody>
-     ${sm.st.filter(x=>x.S>=addDays(T,-31)).slice(0,12).map(x=>`<tr><td style="white-space:nowrap">${short(x.S)}</td><td class="num">${num(x.nw)}</td><td class="num">${x.int>.5?num(x.int):'—'}</td><td class="num">${num(x.bal)}</td><td class="num"><b>${num(x.pay)}</b><br><span class="mut small">${short(x.D)}</span></td><td class="num ${x.carry>1?'neg':''}">${num(x.carry)}</td></tr>`).join('')}</tbody></table></div></div>
+     ${sm.st.filter(x=>x.pending||x.S>=addDays(T,-31)).slice(0,12).map(x=>`<tr><td style="white-space:nowrap">${x.pending?t('kCurSt'):short(x.S)}</td><td class="num">${num(x.nw)}</td><td class="num">${x.int>.5?num(x.int):'—'}</td><td class="num">${num(x.bal)}</td><td class="num"><b>${num(x.pay)}</b><br><span class="mut small">${short(x.PD)}</span></td><td class="num ${x.carry>1?'neg':''}">${num(x.carry)}</td></tr>`).join('')}</tbody></table></div></div>
     <div><h3 style="margin-bottom:8px">${t('kComing')}</h3>${coming.length?`<div class="scroll"><table><tbody>${coming.map(c=>`<tr><td style="white-space:nowrap">${short(c.date)}</td><td><b>${esc(itemName(c))}</b></td><td class="num">${num(c.amount)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="mut small">${t('kNoCh')}</p>`}</div></div></section>`};
   return `<div class="head"><div><h2>${t('kTitle')}</h2><p>${t('kDesc')}</p></div><button class="btn" data-act="add-card">${t('kAdd')}</button></div>
   ${K.length?`<div class="kv" style="margin-bottom:18px"><div><b class="${tot>0?'neg':''}">${money(tot)}</b><span>${t('kTotOwe')}</span></div><div><b>${money(pay30)}</b><span>${t('kTotPay')}</span></div></div>${K.map(box).join('')}`:`<p class="empty">${t('kEmpty')}</p>`}`;
@@ -1444,6 +1450,7 @@ function openCard(id,vals){
   <form id="ef" novalidate><div class="f"><label for="k_name">${t('kName')}</label><input id="k_name" value="${esc(k.name)}" placeholder="${esc(t('kPh'))}"></div>
   <div class="row">${n('k_limit',t('kLimit'),k.limit)}${n('k_bal',t('kBal'),k.balance,t('kBalH'))}<div class="f"><label for="e_cur">${t('cur')}</label>${curSel('e_cur',k.cur)}</div></div>
   <div class="row">${n('k_stmt',t('kStmt'),k.stmtDay,t('kStmtH'),'max="28" min="1"')}${n('k_due',t('kDue'),k.dueDay,t('kDueH'),'max="28" min="1"')}${n('k_apr',t('kApr'),k.apr,t('kAprH'),'step="0.1"')}</div>
+  <div class="row"><div class="f"><label for="k_dueNow">${t('kDueNow')}</label><input id="k_dueNow" type="number" inputmode="decimal" min="0" value="${esc(k.dueNow||'')}"><span class="hint">${t('kDueNowH')}</span></div><div class="f"><label for="k_dueNowDate">${t('kDueNowDate')}</label><input id="k_dueNowDate" type="date" value="${esc(k.dueNowDate||(()=>{let d=dayIn(today(),k.dueDay||15);if(d>today())d=addMonths(d,-1);return d})())}"></div></div>
   <div class="f"><label for="k_mode">${t('kMode')}</label><select id="k_mode">${[['full',t('kFull')],['min',t('kMin')],['fixed',t('kFixed')]].map(([v,l])=>`<option value="${v}" ${k.mode===v?'selected':''}>${l}</option>`).join('')}</select></div>
   <div class="row" id="k_minw">${n('k_minPct',t('kMinPct'),k.minPct,'','step="0.5"')}${n('k_minAmt',t('kMinAmt'),k.minAmt)}</div><div id="k_fixw">${n('k_fixed',t('kFixedAmt'),k.fixed)}</div>
   <div class="f"><label for="e_note">${t('note')}</label><input id="e_note" value="${esc(k.note||'')}"></div>
@@ -1456,7 +1463,7 @@ function openCard(id,vals){
 function saveCard(){
   const name=$('k_name').value.trim(),lim=+$('k_limit').value;if(!name||!(lim>0)){$('e_err').textContent=t('kErr');return}
   const prev=editor.id&&S.items[editor.id]?S.items[editor.id]:{},bal=+$('k_bal').value||0,cl=v=>Math.min(28,Math.max(1,Math.round(+v||1)));
-  const o={...prev,kind:'card',id:editor.id||'k'+uid(),name,cur:$('e_cur').value,limit:lim,balance:bal,balAsOf:prev.balAsOf&&+prev.balance===bal?prev.balAsOf:today(),apr:Math.max(0,+$('k_apr').value||0),stmtDay:cl($('k_stmt').value),dueDay:cl($('k_due').value),mode:$('k_mode').value,minPct:+$('k_minPct').value||5,minAmt:+$('k_minAmt').value||0,fixed:+$('k_fixed').value||0,note:$('e_note').value.trim()};
+  const o={...prev,kind:'card',id:editor.id||'k'+uid(),name,cur:$('e_cur').value,limit:lim,balance:bal,balAsOf:prev.balAsOf&&+prev.balance===bal?prev.balAsOf:today(),apr:Math.max(0,+$('k_apr').value||0),stmtDay:cl($('k_stmt').value),dueDay:cl($('k_due').value),dueNow:+$('k_dueNow').value||0,dueNowDate:$('k_dueNowDate').value||'',mode:$('k_mode').value,minPct:+$('k_minPct').value||5,minAmt:+$('k_minAmt').value||0,fixed:+$('k_fixed').value||0,note:$('e_note').value.trim()};
   put(o.id,o);closeEditor();toast(t('tSaved'));render();
 }
 function setSrc(key,v){const f=findOcc(key);if(!f)return;const def=f.it.paySrc||'cash',map={...adjMap()},o={n:f.it.name,...(map[key]||{})};if(v===def)delete o.src;else o.src=v;const ks=Object.keys(o).filter(q=>q!=='n'&&q!=='_k');if(ks.length)map[key]=o;else delete map[key];put('adjust',{kind:'adjust',map});render()}
